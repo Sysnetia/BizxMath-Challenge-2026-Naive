@@ -1,48 +1,41 @@
-# BizxMath-Challenge-2026---Naive
-**Đề bài:**  tạo Platform về các Chỉ số kinh tế cơ bản và chuyên sâu, như Biến động Doanh nghiệp theo các tháng/năm (từ dữ liệu Tổng cục Thống kê, các nguồn khác), các Dữ liệu liên quan đến kinh tế Việt Nam, và cần xác định thêm các ý tưởng, mục tiêu hướng tới thu hút các Nhà nghiên cứu và cơ quan chính phủ kết nối dữ liệu để phát triển các Module phân tích riêng.
-
-Chủ đề
-
-**INTRODUCTION**
-
 ## Contributors
 
 <table>
   <tr>
-    <td align="center">
-      <a href="https://github.com">
-        <img src="https://githubusercontent.com" width="100px;" alt="To Hong Ha"/><br />
-        <sub><b>To Hong Ha</b></sub>
+    <td align="center" width="165px">
+      <a href="https://github.com/tohonghawork-wq">
+        <img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/315422426?v=4&w=100&h=100&fit=cover&mask=circle&bg=white" width="90px" alt="To Hong Ha"/><br />
+        <b>To Hong Ha</b>
       </a><br />
-      <sub>@tohonghawork-wq</sub>
+      <sub><code>@tohonghawork-wq</code></sub>
     </td>
-    <td align="center">
-      <a href="https://github.com">
-        <img src="https://githubusercontent.com" width="100px;" alt="HO PHUNG MINH NAM"/><br />
-        <sub><b>HO PHUNG MINH NAM</b></sub>
+    <td align="center" width="165px">
+      <a href="https://github.com/NamDevUEL">
+        <img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/207364163?v=4&w=100&h=100&fit=cover&mask=circle&bg=white" width="90px" alt="Ho Phung Minh Nam"/><br />
+        <b>Ho Phung Minh Nam</b>
       </a><br />
-      <sub>@NamDevUEL</sub>
+      <sub><code>@NamDevUEL</code></sub>
     </td>
-    <td align="center">
-      <a href="https://github.com">
-        <img src="https://githubusercontent.com" width="100px;" alt="Quynh Huynh"/><br />
-        <sub><b>Quynh Huynh</b></sub>
+    <td align="center" width="165px">
+      <a href="https://github.com/tiwie-analytics">
+        <img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/325950061?v=4&w=100&h=100&fit=cover&mask=circle&bg=white" width="90px" alt="Quynh Huynh"/><br />
+        <b>Quynh Huynh</b>
       </a><br />
-      <sub>@tiwie-analytics</sub>
+      <sub><code>@tiwie-analytics</code></sub>
     </td>
-    <td align="center">
-      <a href="https://github.com">
-        <img src="https://githubusercontent.com" width="100px;" alt="Tan"/><br />
-        <sub><b>Tan</b></sub>
+    <td align="center" width="165px">
+      <a href="https://github.com/ThatsntSunday">
+        <img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/187052347?v=4&w=100&h=100&fit=cover&mask=circle&bg=white" width="90px" alt="Tan"/><br />
+        <b>Tan</b>
       </a><br />
-      <sub>@ThatsntSunday</sub>
+      <sub><code>@ThatsntSunday</code></sub>
     </td>
-    <td align="center">
-      <a href="https://github.com">
-        <img src="https://githubusercontent.com" width="100px;" alt="Minh Pham Dang Duy"/><br />
-        <sub><b>Minh Pham Dang Duy</b></sub>
+    <td align="center" width="165px">
+      <a href="https://github.com/Sysnetia">
+        <img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/183995389?v=4&w=100&h=100&fit=cover&mask=circle&bg=white" width="90px" alt="Minh Pham Dang Duy"/><br />
+        <b>Minh Pham Dang Duy</b>
       </a><br />
-      <sub>@Sysnetia</sub>
+      <sub><code>@Sysnetia</code></sub>
     </td>
   </tr>
 </table>
