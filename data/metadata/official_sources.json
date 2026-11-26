@@ -1,0 +1,277 @@
+{
+  "checked_on": "2026-11-25",
+  "ledger": {
+    "source": "SBV decisions",
+    "attribution": "Ngân hàng Nhà nước Việt Nam; Cục Thông tin và Truyền thông Chính phủ (Chinhphu.vn), hoặc cổng cơ quan công bố tại source_url.",
+    "license_url": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
+    "rights_status": "permitted_manual_facts",
+    "rights": "Điều 15 khoản 2, 3 Luật Sở hữu trí tuệ. Sổ do BIZMATH tự lập từ các mức lãi suất và ngày hiệu lực do NHNN ấn định. Có thể lưu, tính toán, hiển thị, phân phối lại và dùng các số liệu này trong sản phẩm thương mại. Chỉ ghi số liệu, ký hiệu và nguồn. Quyền đối với bài báo, ảnh, bố cục bảng và truy cập tự động các website không thuộc phạm vi này.",
+    "update_method": "Đối chiếu thông báo của NHNN, ngày hiệu lực trong quyết định và các mức quy định. Thêm một mục khi có quyết định mới. Pipeline đọc lại sổ khi chạy. Chưa xác minh feed tra cứu tự động cho quyết định mới.",
+    "current_table": "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1",
+    "current_check": "Bảng NHNN tại lần kiểm tra dẫn QĐ 1123/QĐ-NHNN cho tái cấp vốn và tái chiết khấu. Ngày hiển thị 19/03/2023 trên bảng mâu thuẫn với ngày ký; thông báo chính thức xác định ngày hiệu lực 19/06/2023.",
+    "date_convention": "effective là ngày có hiệu lực, signed là ngày ký, published_at là ngày của thông báo công khai có thể xác minh. Ghi đủ 3 mức trong mỗi quyết định kể cả mức được tái xác nhận. Giá trị năm 2014 là mốc đối chiếu trước khi bắt đầu backfill. Không tạo quan sát cho ngày không có quyết định.",
+    "extra_evidence": {
+      "2020-10-01_publication": "https://baochinhphu.vn/ngan-hang-nha-nuoc-giam-lai-suat-dieu-hanh-lan-thu-3-trong-nam-102279877.htm",
+      "2022-10-25_publication": "https://xaydungchinhsach.chinhphu.vn/nhnn-dieu-chinh-cac-muc-lai-suat-tu-25-10-2022-119221024220631647.htm",
+      "2014_baseline_confirmed_2017": "https://baochinhphu.vn/vi-sao-nhnn-lan-dau-tien-giam-lai-suat-sau-3-nam-102223744.htm"
+    },
+    "decisions": [
+      {
+        "decision": "496/QĐ-NHNN",
+        "signed": "2014-03-17",
+        "effective": "2014-03-18",
+        "published_at": "2014-03-17",
+        "refinancing": 6.5,
+        "rediscount": 4.5,
+        "overnight_facility": 7.5,
+        "url": "https://baochinhphu.vn/ha-mot-loat-lai-suat-chu-chot-tu-18-3-102160713.htm"
+      },
+      {
+        "decision": "1424/QĐ-NHNN",
+        "signed": "2017-07-07",
+        "effective": "2017-07-10",
+        "published_at": "2017-07-07",
+        "refinancing": 6.25,
+        "rediscount": 4.25,
+        "overnight_facility": 7.25,
+        "url": "https://baochinhphu.vn/nhnn-giam-lai-suat-dieu-hanh-cho-vay-102223681.htm"
+      },
+      {
+        "decision": "1870/QĐ-NHNN",
+        "signed": "2019-09-12",
+        "effective": "2019-09-16",
+        "published_at": "2019-09-13",
+        "refinancing": 6,
+        "rediscount": 4,
+        "overnight_facility": 7,
+        "url": "https://baochinhphu.vn/nhnn-thong-bao-giam-lai-suat-dieu-hanh-tu-16-9-102261301.htm"
+      },
+      {
+        "decision": "418/QĐ-NHNN",
+        "signed": "2020-03-16",
+        "effective": "2020-03-17",
+        "published_at": "2020-03-16",
+        "refinancing": 5,
+        "rediscount": 3.5,
+        "overnight_facility": 6,
+        "url": "https://baochinhphu.vn/giam-hang-loat-lai-suat-dieu-hanh-tu-ngay-17-3-102269631.htm"
+      },
+      {
+        "decision": "918/QĐ-NHNN",
+        "signed": "2020-05-12",
+        "effective": "2020-05-13",
+        "published_at": "2020-05-12",
+        "refinancing": 4.5,
+        "rediscount": 3,
+        "overnight_facility": 5.5,
+        "url": "https://baochinhphu.vn/tiep-tuc-ha-lai-suat-dieu-hanh-102272508.htm"
+      },
+      {
+        "decision": "1728/QĐ-NHNN",
+        "signed": "2020-09-30",
+        "effective": "2020-10-01",
+        "published_at": "2020-09-30",
+        "refinancing": 4,
+        "rediscount": 2.5,
+        "overnight_facility": 5,
+        "url": "https://www.quangninh.gov.vn/bannganh/nganhangNN/Lists/TinTuc/Attachments/492/1728.pdf",
+        "page": 1
+      },
+      {
+        "decision": "1606/QĐ-NHNN",
+        "signed": "2022-09-22",
+        "effective": "2022-09-23",
+        "published_at": "2022-09-22",
+        "refinancing": 5,
+        "rediscount": 3.5,
+        "overnight_facility": 6,
+        "url": "https://baochinhphu.vn/ngan-hang-nha-nuoc-dieu-chinh-mot-so-muc-lai-suat-tu-ngay-23-9-102220922175228897.htm"
+      },
+      {
+        "decision": "1809/QĐ-NHNN",
+        "signed": "2022-10-24",
+        "effective": "2022-10-25",
+        "published_at": "2022-10-24",
+        "refinancing": 6,
+        "rediscount": 4.5,
+        "overnight_facility": 7,
+        "url": "https://www.sbv.gov.vn/documents/d/sbv_portal/524653",
+        "page": 1
+      },
+      {
+        "decision": "313/QĐ-NHNN",
+        "signed": "2023-03-14",
+        "effective": "2023-03-15",
+        "published_at": "2023-03-14",
+        "refinancing": 6,
+        "rediscount": 3.5,
+        "overnight_facility": 6,
+        "url": "https://baochinhphu.vn/ngan-hang-nha-nuoc-ha-mot-so-lai-suat-dieu-hanh-102230314191128997.htm"
+      },
+      {
+        "decision": "574/QĐ-NHNN",
+        "signed": "2023-03-31",
+        "effective": "2023-04-03",
+        "published_at": "2023-04-03",
+        "refinancing": 5.5,
+        "rediscount": 3.5,
+        "overnight_facility": 6,
+        "url": "https://xaydungchinhsach.chinhphu.vn/ngan-hang-nha-nuoc-tiep-tuc-giam-lai-suat-119230401064608221.htm"
+      },
+      {
+        "decision": "950/QĐ-NHNN",
+        "signed": "2023-05-23",
+        "effective": "2023-05-25",
+        "published_at": "2023-05-23",
+        "refinancing": 5,
+        "rediscount": 3.5,
+        "overnight_facility": 5.5,
+        "url": "https://baochinhphu.vn/nhnn-tiep-tuc-ha-lai-suat-tu-ngay-25-5-102230523184540694.htm"
+      },
+      {
+        "decision": "1123/QĐ-NHNN",
+        "signed": "2023-06-16",
+        "effective": "2023-06-19",
+        "published_at": "2023-06-16",
+        "refinancing": 4.5,
+        "rediscount": 3,
+        "overnight_facility": 5,
+        "url": "https://en.baochinhphu.vn/central-bank-cuts-regulatory-interest-rate-111230616172123401.htm"
+      }
+    ]
+  },
+  "interbank_snapshot": {
+    "source": "SBV market statistics",
+    "attribution": "Ngân hàng Nhà nước Việt Nam, Lãi suất thị trường liên ngân hàng.",
+    "license_url": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
+    "rights_status": "permitted_manual_facts",
+    "rights": "Số liệu đơn lẻ được đọc và đối chiếu thủ công như Điều 15 khoản 3 Luật Sở hữu trí tuệ. Không tái bản bảng, không kích hoạt thu thập website tự động.",
+    "update_method": "Chép tay từng số liệu qua đêm nêu đích danh ngày giao dịch trong nguồn công bố. Tạp chí Ngân hàng ghi hai đầu kỳ 27/01 và 09/02/2022. Đối chiếu số liệu với bản tin Bảo hiểm tiền gửi Việt Nam số 55. Với 23/11/2026, URL là bảng luân phiên của NHNN; lưu kỳ áp dụng và giá trị đã đọc ngày 25/11/2026. Bỏ qua lãi suất chào VIRA, lãi suất trong tuần và lãi suất của chính NHNN.",
+    "method_evidence": [
+      "https://congbao.chinhphu.vn/tai-ve-van-ban-so-60-2018-nd-cp-26344-22191?format=pdf",
+      "https://div.gov.vn/uploads/files/2023/4/ban-tin-55.pdf"
+    ],
+    "method_note": "Chế độ báo cáo thống kê NHNN mô tả lãi suất giao dịch liên ngân hàng theo từng kỳ hạn và đồng tiền, bình quân trong ngày theo doanh số từng món (Công báo 563+564/2018, trang 14–15). Bảng NHNN đang công bố ghi doanh số tỷ đồng nhưng không hiện tên đồng tiền cạnh lãi suất. Giữ đúng nhãn lãi suất bình quân trên bảng.",
+    "observations": [
+      {
+        "date": "2022-01-27",
+        "published_at": "2022-03-09",
+        "overnight": 0.9,
+        "url": "https://tapchinganhang.gov.vn/lai-suat-lien-ngan-hang-da-co-xu-huong-giam-nguon-von-quay-tro-lai-he-thong-ngan-hang-8131.html"
+      },
+      {
+        "date": "2022-02-09",
+        "published_at": "2022-03-09",
+        "overnight": 3.32,
+        "url": "https://tapchinganhang.gov.vn/lai-suat-lien-ngan-hang-da-co-xu-huong-giam-nguon-von-quay-tro-lai-he-thong-ngan-hang-8131.html"
+      },
+      {
+        "date": "2026-11-23",
+        "overnight": 4.69,
+        "url": "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
+      }
+    ]
+  },
+  "reviewed_sources": [
+    {
+      "provider": "SBV statistical portal",
+      "automation": false,
+      "status": "pending_dataset_access_and_open_licence",
+      "indicators": [
+        "credit balance and credit growth by sector",
+        "deposits of economic organisations and households",
+        "total assets",
+        "system NPL",
+        "broad money",
+        "central USD/VND parity",
+        "daily VND interbank rates by tenor",
+        "deposit rates by tenor"
+      ],
+      "evidence": [
+        "https://mst.gov.vn/ke-hoach-trien-khai-va-cong-bo-danh-muc-du-lieu-mo-cua-nhnn-197152915.htm",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-42-vbhn-vpqh-44500-55559?format=pdf",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf",
+        "https://www.sbv.gov.vn/documents/d/sbv_portal/527697",
+        "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
+      ],
+      "finding": "Quyết định 297/QĐ-NHNN nêu danh mục dữ liệu mở. Điều 43 Luật Giao dịch điện tử cho phép tái sử dụng dữ liệu mở, kể cả thương mại, với ghi nguồn. Điều 26 NĐ 194/2025 yêu cầu tuân thủ công bố mở của tập dữ liệu. Bảng lãi suất giao dịch trực tuyến tra theo khoảng ngày, chưa xác minh API/tệp công khai có điều kiện khai thác tương ứng. HTTP HTTPS thông thường đến sbv.gov.vn/ trả 403 tại máy. Không suy quyền crawl từ việc công bố số liệu."
+    },
+    {
+      "provider": "NSO / NSDP Viet Nam",
+      "automation": false,
+      "status": "pending_dataset_open_licence",
+      "indicators": [
+        "quarterly national accounts",
+        "monthly CPI",
+        "IIP",
+        "merchandise trade",
+        "SBV interest rates and exchange rates"
+      ],
+      "evidence": [
+        "https://nsdp.nso.gov.vn/",
+        "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf",
+        "https://nsdp.nso.gov.vn/GSO-chung/SDMXFiles/GSO/CPIVNM.xml"
+      ],
+      "finding": "QĐ 1043/QĐ-CTK nêu danh mục, yêu cầu công bố mở. XML CPI kiểm tra qua HTTPS 200, SDMX 2.1, VN / PCPI_IX / M / 2019=100, Header.Prepared 2026-11-09; trang NSDP chỉ đưa metadata cho khảo sát tổ chức nhận tiền gửi. Chưa thấy công bố mở chỉ định trên tệp này. Tần suất GDP quý, CPI tháng phải giữ riêng với WDI năm."
+    },
+    {
+      "provider": "IMF",
+      "automation": false,
+      "status": "commercial_permission_required",
+      "indicators": [
+        "interest rates",
+        "monetary surveys",
+        "FSI NPL and assets",
+        "exchange rates"
+      ],
+      "evidence": [
+        "https://www.imf.org/en/about/copyright-and-terms",
+        "https://data.imf.org/en/Resource-Pages/IMF-API"
+      ],
+      "finding": "API SDMX 2.1 và 3.0 có tài liệu. Điều khoản IMF yêu cầu liên hệ copyright@imf.org khi có khả năng tái sử dụng thương mại. Không thu thập trực tiếp hoặc nhập kho thương mại theo giấy phép nghiên cứu."
+    },
+    {
+      "provider": "BIS bilateral exchange rates",
+      "automation": false,
+      "status": "conditional_commercial_upstream_review",
+      "indicators": [
+        "VND per USD, monthly end-of-period"
+      ],
+      "series_id": "WS_XRU/1.0/M.VN.VND.E",
+      "tested_url": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0/M.VN.VND.E?format=csv&startPeriod=2015-01&endPeriod=2015-12",
+      "evidence": [
+        "https://data.bis.org/help/legal",
+        "https://stats.bis.org/api-doc/v2/",
+        "https://www.bis.org/pages/statistics/xrusd-documentation.pdf",
+        "https://www.imf.org/en/about/copyright-and-terms"
+      ],
+      "finding": "CSV trả 12 kỳ trong 2015; phép thử hai kỳ gần nhất trả tới 2026-08. BIS cho tái bản kèm ghi nguồn, nêu bản dịch không chính thức và không thu thêm phí vì có dữ liệu BIS. Tài liệu phương pháp xếp Việt Nam vào nhóm chỉ dùng IMF IFS. Chưa chọn chuỗi này để phát hành thương mại. Chuỗi policy WS_CBPOL/M.VN không có dữ liệu ở lần thử."
+    },
+    {
+      "provider": "DBnomics",
+      "automation": false,
+      "status": "upstream_terms_required",
+      "indicators": [
+        "redistributed IMF and central bank series"
+      ],
+      "evidence": [
+        "https://docs.db.nomics.world/legal-terms/"
+      ],
+      "finding": "Điều kiện sử dụng của bên gốc áp dụng cho dữ liệu phân phối qua DBnomics. Dùng bản phát hành chính thức khi có đủ quyền."
+    },
+    {
+      "provider": "Vnstock",
+      "automation": false,
+      "status": "upstream_and_software_rights_not_verified",
+      "indicators": [
+        "macro and interest-rate series from third parties"
+      ],
+      "evidence": [
+        "https://github.com/thinh-vu/vnstock",
+        "https://www.vnstocks.com/docs/vnstock/gioi-thieu"
+      ],
+      "finding": "Thư viện là công cụ kết nối bên thứ ba. Chưa xác minh đồng thời quyền dùng phần mềm cho platform và quyền lưu trữ, hiển thị, phân phối dữ liệu từ nhà cung cấp gốc."
+    }
+  ]
+}
