@@ -9,6 +9,8 @@ Từ thư mục gốc của repository, dùng Python 3.10 trở lên. Pipeline v
 | `python -m src.data_collection.macro_collector daily` | Chạy cập nhật ngay rồi lặp lúc **08:00 giờ Việt Nam** khi tiến trình và máy đang hoạt động. Dừng bằng Ctrl+C. Có thể dùng Windows Task Scheduler gọi riêng lệnh `update` nếu cần khởi động cùng máy. |
 | `python -m unittest discover -s tests -v` | Kiểm thử bộ đọc nguồn, cập nhật, tính toàn vẹn, file platform và phương pháp benchmark. Backfill trước để chạy cả phép so sánh với bản raw trên máy. |
 
+Nếu checkout không có `data/raw/macro/objects/`, test `test_published_world_bank_values_match_raw_observations` tự skip vì không thể đối chiếu raw. Chạy backfill sẽ tải lại phản hồi API hiện tại và cho phép chạy phép đối chiếu đó.
+
 Dùng `--data-dir THU_MUC` sau tên chế độ để chạy vào kho riêng. Mã thoát 0 biểu thị các chuỗi hoạt động đã xử lý thành công. Nếu một lần lấy dữ liệu lỗi, log ghi mã chuỗi và lỗi, lệnh trả 1 sau khi xử lý các chuỗi còn lại. Chạy lại `update` để thử lại. Hai tiến trình cùng ghi một kho sẽ bị chặn bởi khóa hệ điều hành.
 
 ## Đọc dữ liệu
@@ -39,6 +41,8 @@ Dữ liệu liên ngân hàng là các ngày có số liệu đã đối chiếu
 ## Kiểm tra bản gốc, chạy lại và điều chỉnh
 
 Phản hồi API được giữ nguyên trong `data/raw/macro/objects/<sha256>`. `requests.json` ánh xạ URL tới mã băm, thời điểm tải và các phiên bản trước. Khu vực raw nằm ngoài Git theo cấu hình có sẵn. File đã lưu được giữ lại để đối chiếu. URL có ETag hoặc Last-Modified sẽ được kiểm tra bằng HTTP có điều kiện. Với nguồn thiếu hai header này, lệnh vẫn cần tải cửa sổ yêu cầu để phát hiện sửa đổi. Nội dung trùng chỉ chiếm một bản trên đĩa.
+
+**Tái tạo raw cache.** Các phản hồi World Bank WDI/GEM có thể tải lại từ API bằng `python -m src.data_collection.macro_collector backfill`. Backfill lấy phản hồi API hiện tại. Nếu cần chứng minh chính xác một vintage đã quan sát trước đó, giữ cache local ở `data/raw/macro/` trong kho lưu trữ nhóm được phép sử dụng. Bản cache cũ không thể bảo đảm tái tạo từ API nếu nhà cung cấp đã sửa chuỗi. `requests.json`, `series_state.json` và `writer.lock` là chỉ mục/trạng thái/khóa chạy local, không phải tài liệu nguồn. Sổ số liệu NSO/NHNN và metadata được version trong repository, nhưng file PDF gốc không được lưu tại đây. Khi cần kiểm chứng tài liệu gốc, lưu bản được phép trong kho tài liệu của nhóm và giữ đường dẫn cùng trang trong registry. Không đưa PDF, credential hoặc cache vào Git nếu chưa xác nhận quyền phân phối.
 
 Pipeline xác thực toàn bộ kết quả của từng chỉ tiêu trước khi sửa dữ liệu đã xuất. Giá trị mới thay thế cùng khóa, giá trị `null` do API trả về rút quan sát đó khỏi dataset. Một kỳ vắng khỏi phản hồi không đủ để rút số cũ. Sổ thủ công là snapshot đầy đủ và có thể sửa cả ngày của một quan sát. File CSV được thay nguyên tử để bên đọc nhận một bản hoàn chỉnh. Khi cần theo dõi thời điểm người dùng thực sự biết số liệu, dùng ngày công bố đã xác minh và đúng ấn bản gốc.
 
