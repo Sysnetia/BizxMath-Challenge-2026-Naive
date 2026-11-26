@@ -1,0 +1,195 @@
+{
+  "rights": {
+    "rights_status": "commercial_with_attribution",
+    "license": "CC BY 4.0 with World Bank Dataset Terms",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+    "rights_checked_on": "2026-11-25",
+    "api_documentation": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures",
+    "permitted_uses": "API, tải và lưu bản gốc, xử lý, tạo dữ liệu phái sinh, hiển thị và phân phối thương mại theo giấy phép của ấn bản World Bank.",
+    "conditions": "Ghi công World Bank, bộ dữ liệu và nhà cung cấp của từng chuỗi. Gắn giấy phép, điều khoản nguồn và mô tả sửa đổi khi chia sẻ. Chuyển tiếp yêu cầu ghi công, tránh ngụ ý bảo trợ và giữ lưu lượng truy vấn hợp lý.",
+    "scope": "macro"
+  },
+  "datasets": {
+    "WDI": {
+      "database_id": "2",
+      "dataset_name": "World Development Indicators",
+      "license_evidence_template": "https://api.worldbank.org/v2/sources/2/series/{series_id}/metadata?format=json",
+      "licensing_basis": "Metadata API riêng của từng chuỗi bên dưới ghi License_Type=CC BY-4.0. Quyền này áp dụng cho dữ liệu phân phối qua WDI.",
+      "frequency": "A"
+    },
+    "GEM": {
+      "database_id": "15",
+      "dataset_name": "Global Economic Monitor",
+      "license_evidence": "https://datacatalog.worldbank.org/search/dataset/0037798/global-economic-monitor",
+      "licensing_basis": "Catalog GEM công bố CC BY 4.0 ở cấp bộ dữ liệu. Metadata chỉ tiêu đã kiểm tra không ghi ngoại lệ. Quyền áp dụng cho chuỗi GEM do World Bank phân phối.",
+      "frequency": "M"
+    }
+  },
+  "providers": {
+    "accounts": "Country official statistics (national statistical organizations and/or central banks), OECD national accounts and World Bank staff estimates",
+    "ifs": "International Monetary Fund, International Financial Statistics",
+    "fsi": "International Monetary Fund, Financial Soundness Indicators",
+    "wto": "World Trade Organization",
+    "gem_prices": "World Bank staff calculations using Datastream",
+    "gem_trade_fx": "World Bank staff calculations using Datastream and IMF International Financial Statistics",
+    "gem_gdp": "World Bank Global Economic Monitor (the API does not identify a further provider for this indicator)"
+  },
+  "series": [
+    {
+      "code": "gdp_nominal_vnd_a",
+      "source": "WDI",
+      "series_id": "NY.GDP.MKTP.CN",
+      "unit": "VND",
+      "observation_type": "period_flow",
+      "provider": "accounts",
+      "definition": "Tổng sản phẩm trong nước tạo ra trong năm, theo giá hiện hành, đồng Việt Nam."
+    },
+    {
+      "code": "gdp_real_vnd_a",
+      "source": "WDI",
+      "series_id": "NY.GDP.MKTP.KN",
+      "unit": "constant VND",
+      "observation_type": "period_flow",
+      "provider": "accounts",
+      "definition": "GDP năm theo giá so sánh bằng nội tệ. Năm giá gốc phụ thuộc bộ tài khoản quốc gia của Việt Nam."
+    },
+    {
+      "code": "gdp_real_growth_yoy_a",
+      "source": "WDI",
+      "series_id": "NY.GDP.MKTP.KD.ZG",
+      "unit": "%",
+      "observation_type": "annual_growth",
+      "provider": "accounts",
+      "definition": "Tỷ lệ tăng GDP thực so với năm liền trước do WDI công bố, theo chuỗi GDP giá cố định."
+    },
+    {
+      "code": "cpi_index_2010_a",
+      "source": "WDI",
+      "series_id": "FP.CPI.TOTL",
+      "unit": "index (2010=100)",
+      "observation_type": "annual_index",
+      "provider": "ifs",
+      "definition": "Chỉ số giá rổ tiêu dùng bình quân năm, chuẩn hóa 2010 bằng 100 trong WDI."
+    },
+    {
+      "code": "inflation_cpi_annual_a",
+      "source": "WDI",
+      "series_id": "FP.CPI.TOTL.ZG",
+      "unit": "%",
+      "observation_type": "annual_growth",
+      "provider": "ifs",
+      "definition": "Tăng CPI bình quân của năm so với bình quân năm trước theo số đã công bố; kỳ so sánh là cả năm."
+    },
+    {
+      "code": "deposit_interest_rate_a",
+      "source": "WDI",
+      "series_id": "FR.INR.DPST",
+      "unit": "%",
+      "observation_type": "annual_rate",
+      "provider": "ifs",
+      "definition": "Lãi suất trả cho tiền gửi tại ngân hàng thương mại hoặc tổ chức tương tự theo chuỗi đại diện của IFS. Metadata WDI không xác định kỳ hạn riêng cho Việt Nam."
+    },
+    {
+      "code": "usd_vnd_official_avg_a",
+      "source": "WDI",
+      "series_id": "PA.NUS.FCRF",
+      "unit": "VND/USD",
+      "observation_type": "period_average",
+      "provider": "ifs",
+      "definition": "Số VND trên một USD bình quân năm theo tỷ giá chính thức hoặc thị trường được pháp luật công nhận của IFS. Chuỗi không xác lập tỷ giá trung tâm từng ngày hay báo giá mua/bán."
+    },
+    {
+      "code": "broad_money_vnd_a",
+      "source": "WDI",
+      "series_id": "FM.LBL.BMNY.CN",
+      "unit": "VND",
+      "observation_type": "monetary_stock",
+      "provider": "ifs",
+      "definition": "Tồn lượng các công cụ tiền tệ thanh khoản thuộc định nghĩa broad money của IFS, bằng VND hiện hành. Phạm vi broad money phụ thuộc quốc gia; dùng nhãn WDI khi chưa đối chiếu với định nghĩa M2 của SBV."
+    },
+    {
+      "code": "banking_npl_gross_pct_a",
+      "source": "WDI",
+      "series_id": "FB.AST.NPER.ZS",
+      "unit": "%",
+      "scope": "banking_system",
+      "observation_type": "stock_ratio",
+      "provider": "fsi",
+      "definition": "Tỷ lệ nợ không sinh lời trên tổng dư nợ gộp của các tổ chức nhận tiền gửi Việt Nam trong phạm vi báo cáo IMF FSI. Tử và mẫu dùng giá trị gộp trước dự phòng. Phạm vi là quần thể báo cáo FSI, có thể khác thống kê nợ xấu nội bảng của SBV."
+    },
+    {
+      "code": "merchandise_exports_usd_a",
+      "source": "WDI",
+      "series_id": "TX.VAL.MRCH.CD.WT",
+      "unit": "USD",
+      "observation_type": "period_flow",
+      "provider": "wto",
+      "definition": "Kim ngạch xuất khẩu hàng hóa trong năm theo WTO/WDI, bằng USD hiện hành. Không bao gồm xuất khẩu dịch vụ."
+    },
+    {
+      "code": "merchandise_imports_usd_a",
+      "source": "WDI",
+      "series_id": "TM.VAL.MRCH.CD.WT",
+      "unit": "USD",
+      "observation_type": "period_flow",
+      "provider": "wto",
+      "definition": "Kim ngạch nhập khẩu hàng hóa trong năm theo WTO/WDI, bằng USD hiện hành. Không bao gồm nhập khẩu dịch vụ."
+    },
+    {
+      "code": "cpi_index_nsa_m",
+      "source": "GEM",
+      "series_id": "CPTOTNSXN",
+      "unit": "index (GEM native base)",
+      "observation_type": "monthly_index",
+      "provider": "gem_prices",
+      "definition": "Chỉ số giá tiêu dùng tháng chưa điều chỉnh mùa vụ, giữ cơ sở của GEM. Metadata chỉ tiêu không ghi kỳ gốc nên không nối giá trị chỉ số này vào chuỗi WDI 2010=100."
+    },
+    {
+      "code": "cpi_growth_yoy_sa_m",
+      "source": "GEM",
+      "series_id": "CPTOTSAXNZGY",
+      "unit": "%",
+      "observation_type": "year_over_year_growth",
+      "provider": "gem_prices",
+      "definition": "Mức tăng CPI tháng so với cùng tháng năm trước đã điều chỉnh mùa vụ, theo tỷ lệ World Bank công bố trong GEM."
+    },
+    {
+      "code": "usd_vnd_official_avg_m",
+      "source": "GEM",
+      "series_id": "DPANUSLCU",
+      "unit": "VND/USD",
+      "observation_type": "period_average",
+      "provider": "gem_trade_fx",
+      "definition": "Số VND trên một USD bình quân tháng theo chuỗi tỷ giá chính thức của GEM. Không phải tỷ giá trung tâm tại một ngày cụ thể hoặc báo giá giao dịch của một ngân hàng."
+    },
+    {
+      "code": "gdp_real_sa_million_vnd_q",
+      "source": "GEM",
+      "series_id": "NYGDPMKTPSAKN",
+      "frequency": "Q",
+      "unit": "million VND (2010 prices)",
+      "observation_type": "period_flow_seasonally_adjusted",
+      "provider": "gem_gdp",
+      "definition": "GDP thực theo quý, đã điều chỉnh mùa vụ, triệu VND giá năm 2010 theo nhãn của GEM. Không ghép với GDP năm từ WDI do khác bộ dữ liệu và cách điều chỉnh."
+    },
+    {
+      "code": "merchandise_exports_fob_million_usd_m",
+      "source": "GEM",
+      "series_id": "DXGSRMRCHNSCD",
+      "unit": "million USD",
+      "observation_type": "period_flow",
+      "provider": "gem_trade_fx",
+      "definition": "Xuất khẩu hàng hóa trong tháng theo hải quan, giá FOB, triệu USD hiện hành, chưa điều chỉnh mùa vụ."
+    },
+    {
+      "code": "merchandise_imports_cif_million_usd_m",
+      "source": "GEM",
+      "series_id": "DMGSRMRCHNSCD",
+      "unit": "million USD",
+      "observation_type": "period_flow",
+      "provider": "gem_trade_fx",
+      "definition": "Nhập khẩu hàng hóa trong tháng theo hải quan, giá CIF, triệu USD hiện hành, chưa điều chỉnh mùa vụ."
+    }
+  ]
+}

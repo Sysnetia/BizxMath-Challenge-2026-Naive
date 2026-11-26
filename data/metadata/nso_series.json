@@ -1,0 +1,35 @@
+{
+  "source": {
+    "source": "NSO_YEARBOOK",
+    "frequency": "A",
+    "rights_status": "permitted_manual_facts",
+    "rights_checked_on": "2026-11-26",
+    "attribution": "Cục Thống kê (trước đây là Tổng cục Thống kê), Niên giám thống kê Việt Nam, chuyên mục Ngân hàng, theo số liệu NHNN. Ghi năm ấn bản, bảng, trang và cách tính nếu dùng số phái sinh.",
+    "license_url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/10/469197-1775632354_v1_1775783230_signed.pdf",
+    "permitted_uses": "Điều 15 khoản 3 Luật SHTT loại số liệu khỏi đối tượng bảo hộ quyền tác giả. Chỉ lưu và phân phối các số liệu riêng lẻ được đối chiếu thủ công, có nguồn và trang gốc. Dùng các số liệu này để tính tổng, hiển thị và tái phân phối trong sản phẩm thương mại.",
+    "legal_basis": [
+      "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf",
+      "https://mst.gov.vn/van-ban-phap-luat/24987.htm",
+      "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf"
+    ],
+    "automation": "Danh mục 1043/QĐ-CTK, Phụ lục I nêu Niên giám. Điều 43 Luật Giao dịch điện tử cho phép khai thác dữ liệu mở có ghi nguồn. Điều 26 NĐ 194/2025 yêu cầu tuân thủ công bố mở của từng tập dữ liệu. Chưa xác định được công bố mở riêng cho kênh lấy tự động các bảng ngân hàng. Pipeline chỉ đọc sổ số liệu đối chiếu thủ công tại data/metadata/nso_reviewed_facts.csv. Không phân phối lại PDF, bố cục, văn bản thuyết minh hoặc tự động tải PXWeb/PDF.",
+    "endpoint": "https://www.nso.gov.vn/nien-giam/",
+    "source_update": "Khi có ấn bản mới, đối chiếu và cập nhật sổ tay gồm các năm được sửa, thêm ấn bản vào danh mục dưới đây. Chạy backfill để tái xử lý. pdf_page là số thứ tự trang PDF tính từ 1. Ngày xuất bản áp dụng cho ấn bản tham chiếu, không phải lần công bố đầu tiên của số liệu."
+  },
+  "editions": {
+    "2019": {"url": "https://www.nso.gov.vn/wp-content/uploads/2020/09/Nien-giam-thong-ke-day-du-2019.pdf", "published_at": "2020-06-30", "tables": {"82": 212, "83": 213, "84": 214}},
+    "2023": {"url": "https://www.nso.gov.vn/wp-content/uploads/2024/07/NG-TCTK-2023_Final.pdf", "published_at": "2024-06-30", "tables": {"101": 263, "102": 265, "104": 268}},
+    "2024": {"url": "https://www.nso.gov.vn/wp-content/uploads/2026/01/NG-TONG-CUC-2024_OKIN_Final.pdf", "published_at": "", "edition_published_at": "2025-06-30", "note": "Trang ấn phẩm ghi ngày công bố ấn bản. Chưa xác định ngày riêng của file bản chỉnh lý.", "tables": {"101": 261, "102": 263, "104": 266}},
+    "2025": {"url": "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf", "published_at": "", "edition_published_at": "2026-06-30", "note": "File cập nhật trên trang ấn bản. Chưa xác định ngày công bố phiên bản này; trang in bằng số trang PDF trừ 1.", "tables": {"92": 252, "93": 253, "95": 256}}
+  },
+  "series": [
+    {"code": "system_credit_legacy_stock_a", "series_id": "credit_pre2018", "unit": "trillion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2015, "last_applicable_year": 2017, "definition": "Dư nợ tín dụng toàn bộ TCTD và chi nhánh ngân hàng nước ngoài ở Việt Nam tại 31/12, phạm vi cũ có tín dụng ủy thác và trái phiếu đặc biệt VAMC; bảng 83 niên giám 2019."},
+    {"code": "system_credit_legacy_yoy_a", "series_id": "credit_yoy_pre2018", "unit": "%", "scope": "banking_system", "observation_type": "growth_yoy_eop", "first_applicable_year": 2015, "last_applicable_year": 2017, "definition": "Tăng dư nợ tín dụng hệ thống so với 31/12 năm trước theo phạm vi trước 2018, tỷ lệ do niên giám công bố."},
+    {"code": "system_credit_stock_a", "series_id": "credit", "unit": "trillion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2018, "definition": "Dư nợ tín dụng của TCTD và chi nhánh ngân hàng nước ngoài đối với nền kinh tế tại 31/12. Từ 2018 loại số dư cấp tín dụng theo hợp đồng nhận ủy thác và trái phiếu đặc biệt VAMC. Số 2025 sơ bộ."},
+    {"code": "system_credit_yoy_a", "series_id": "credit_yoy", "unit": "%", "scope": "banking_system", "observation_type": "growth_yoy_eop", "first_applicable_year": 2018, "definition": "Tăng dư nợ tín dụng hệ thống so với 31/12 năm trước theo số nguồn công bố. Năm 2018 dùng số gốc 2017 được ấn bản 2019 quy đổi về cùng phạm vi là 6.332 nghìn tỷ VND. Số 2025 sơ bộ."},
+    {"code": "system_deposits_stock_a", "series_id": "deposits_vnd_plus_fx", "unit": "trillion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2015, "last_applicable_year": 2024, "definition": "Tiền gửi tổ chức kinh tế và dân cư tại TCTD và chi nhánh ngân hàng nước ngoài tại 31/12. BIZMATH cộng số dư tiền gửi bằng VND và số dư tiền gửi bằng ngoại tệ đã quy VND trong cùng bảng, đơn vị nghìn tỷ VND, loại toàn bộ giấy tờ có giá. Sổ lưu cả hai đầu vào. Năm 2024 sơ bộ tại ấn bản 2024."},
+    {"code": "system_deposits_revised_stock_a", "series_id": "deposits_revised", "unit": "billion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2025, "definition": "Tiền gửi trong tổng phương tiện thanh toán theo phân tổ khu vực thể chế và phương pháp SBV cập nhật từ tháng 12/2025, gồm tiền gửi của các khu vực cư trú trong bảng 92, không gồm giấy tờ có giá. Lấy dòng tổng tiền gửi trực tiếp, đơn vị tỷ VND."},
+    {"code": "deposit_rate_vnd_12m_avg_a", "series_id": "deposit_vnd_12m", "unit": "% per year", "scope": "macro", "observation_type": "annual_average_rate", "definition": "Lãi suất tiền gửi bằng VND kỳ hạn 12 tháng, bình quân năm theo số dư tiền gửi ứng với mức lãi suất trả sau. Số 2025 sơ bộ."},
+    {"code": "usd_vnd_central_avg_a", "series_id": "central_rate", "unit": "VND/USD", "scope": "macro", "observation_type": "annual_average_rate", "first_applicable_year": 2016, "definition": "Tỷ giá trung tâm của VND so với USD do NHNN thông báo, bình quân các tỷ giá trung tâm trong năm. Số 2025 sơ bộ. Đối chiếu được từ 2019."}
+  ]
+}

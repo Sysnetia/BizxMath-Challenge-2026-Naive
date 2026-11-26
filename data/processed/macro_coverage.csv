@@ -1,0 +1,31 @@
+code,frequency,first_period,last_period,observations,calendar,unobserved_closed_periods
+banking_npl_gross_pct_a,A,2015,2024,10,closed_periods,2025
+broad_money_vnd_a,A,2015,2022,8,closed_periods,2023 2024 2025
+cpi_growth_yoy_sa_m,M,2015-01,2026-07,139,closed_periods,2026-08 2026-09 2026-10
+cpi_index_2010_a,A,2015,2025,11,closed_periods,
+cpi_index_nsa_m,M,2015-01,2026-07,139,closed_periods,2026-08 2026-09 2026-10
+deposit_interest_rate_a,A,2015,2023,9,closed_periods,2024 2025
+deposit_rate_vnd_12m_avg_a,A,2015,2025,11,closed_periods,
+gdp_nominal_vnd_a,A,2015,2025,11,closed_periods,
+gdp_real_growth_yoy_a,A,2015,2025,11,closed_periods,
+gdp_real_sa_million_vnd_q,Q,2015-Q1,2026-Q2,46,closed_periods,2026-Q3
+gdp_real_vnd_a,A,2015,2025,11,closed_periods,
+inflation_cpi_annual_a,A,2015,2025,11,closed_periods,
+merchandise_exports_fob_million_usd_m,M,2015-01,2026-07,139,closed_periods,2026-08 2026-09 2026-10
+merchandise_exports_usd_a,A,2015,2025,11,closed_periods,
+merchandise_imports_cif_million_usd_m,M,2015-01,2026-07,139,closed_periods,2026-08 2026-09 2026-10
+merchandise_imports_usd_a,A,2015,2025,11,closed_periods,
+sbv_interbank_overnight_d,D,2022-01-27,2026-11-23,3,trading_calendar_unverified,
+sbv_overnight_facility_rate_event,event,2017-07-10,2023-06-19,11,decision_dates_only,
+sbv_rediscount_rate_event,event,2017-07-10,2023-06-19,11,decision_dates_only,
+sbv_refinancing_rate_event,event,2017-07-10,2023-06-19,11,decision_dates_only,
+sbv_system_assets_year_end_a,A,2020,2023,4,closed_periods,2015 2016 2017 2018 2019 2024 2025
+system_credit_legacy_stock_a,A,2015,2017,3,closed_periods,
+system_credit_legacy_yoy_a,A,2015,2017,3,closed_periods,
+system_credit_stock_a,A,2018,2025,8,closed_periods,
+system_credit_yoy_a,A,2018,2025,8,closed_periods,
+system_deposits_revised_stock_a,A,2025,2025,1,closed_periods,
+system_deposits_stock_a,A,2015,2024,10,closed_periods,
+usd_vnd_central_avg_a,A,2019,2025,7,closed_periods,2016 2017 2018
+usd_vnd_official_avg_a,A,2015,2024,10,closed_periods,2025
+usd_vnd_official_avg_m,M,2015-01,2026-08,140,closed_periods,2026-09 2026-10
