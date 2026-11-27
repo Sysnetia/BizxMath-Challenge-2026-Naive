@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from . import nso, official, sbv_assets, wdi
+from . import banking_releases, nso, nso_releases, official, sbv_assets, wdi
 from .macro_http import Archive, atomic_write, write_json, writer_lock
 
 
@@ -27,7 +27,7 @@ FIELDS = (
 
 def sources():
     adapters = []
-    for module in (wdi, official, nso, sbv_assets):
+    for module in (wdi, official, nso, sbv_assets, banking_releases, nso_releases):
         for series in module.SERIES:
             status = series["rights_status"]
             if status in {"commercial_with_attribution", "permitted_manual_facts"}:
@@ -88,7 +88,7 @@ def validate_value(series, value):
         raise ValueError("Negative year-end assets")
     if ("growth" in series.get("observation_type", "") and number < -100):
         raise ValueError("Growth of a positive balance or index below -100%")
-    if series["code"] == "banking_npl_gross_pct_a" and not 0 <= number <= 100:
+    if series["code"] in {"banking_npl_gross_pct_a", "sbv_system_npl_on_balance_eom_m"} and not 0 <= number <= 100:
         raise ValueError("NPL ratio outside 0–100%")
     return format(number, "f")
 
@@ -105,6 +105,8 @@ def normalize(series, items, urls, start, today, stamp):
             raise ValueError(f"Duplicate or out-of-window period {period}")
         if observed > today and value is not None:
             raise ValueError(f"Future observation {period}")
+        if value is not None and period < series.get("first_applicable_period", ""):
+            raise ValueError(f"Observation predates the series definition: {period}")
         if value is not None and not (
             series.get("first_applicable_year", START) <= observed.year
             <= series.get("last_applicable_year", today.year)
@@ -149,8 +151,11 @@ def coverage(series, periods, today):
     first_year = series.get("first_applicable_year", START)
     last_year = series.get("last_applicable_year", today.year)
     missing = [p for p in expected_periods(series["frequency"], today)
-               if first_year <= int(p[:4]) <= last_year and p not in periods]
+               if first_year <= int(p[:4]) <= last_year
+               and p >= series.get("first_applicable_period", "") and p not in periods]
     calendar = {"D": "trading_calendar_unverified", "event": "decision_dates_only"}
+    if series.get("observation_type", "").endswith("_as_of"):
+        calendar["D"] = "irregular_reporting_dates"
     return {"code": series["code"], "frequency": series["frequency"],
             "first_period": ordered[0] if ordered else "", "last_period": ordered[-1] if ordered else "",
             "observations": len(ordered), "calendar": calendar.get(series["frequency"], "closed_periods"),
@@ -238,6 +243,9 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None):
         save_csv(output, FIELDS, (rows[c][p] for c in sorted(rows) for p in sorted(rows[c])))
         summary = [coverage(s, rows[s["code"]], today) for s, _ in adapters]
         save_csv(processed / "macro_coverage.csv", summary[0].keys(), sorted(summary, key=lambda r: r["code"]))
+        if any(s["code"] == "sbv_refinancing_rate_event" for s, _ in adapters):
+            intervals = list(official.policy_intervals())
+            save_csv(processed / "policy_rate_intervals.csv", intervals[0].keys(), intervals)
         write_json(state_file, state)
         return errors
 
@@ -246,16 +254,43 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("backfill", "update", "daily"))
     parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--reports", action="store_true", help="Also update the report archive")
+    parser.add_argument("--azure", choices=("plan", "push"), help="Plan or sync after local collection")
+    parser.add_argument("--cost-reviewed", action="store_true", help="Confirm Azure budget before push")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.azure and args.data_dir.resolve() != DATA:
+        parser.error("Azure sync reads the repository dataset. Omit --azure for an alternate data directory.")
+    if args.azure == "push" and not args.cost_reviewed:
+        parser.error("Azure push requires --cost-reviewed after reviewing the budget and plan")
+    options = ["--data-dir", str(args.data_dir.resolve())]
+    if args.reports:
+        options.append("--reports")
+    if args.azure:
+        options.extend(["--azure", args.azure])
+    if args.cost_reviewed:
+        options.append("--cost-reviewed")
     if args.mode != "daily":
-        return int(bool(run(args.mode, args.data_dir)))
+        failed = bool(run(args.mode, args.data_dir))
+        if args.reports:
+            result = subprocess.run([sys.executable, "-m", "src.data_collection.report_archive",
+                                     args.mode, "--data-dir", str(args.data_dir.resolve())], cwd=DATA.parent)
+            failed |= bool(result.returncode)
+        if args.azure:
+            command = [sys.executable, "-m", "src.data_collection.azure_sync", args.azure]
+            if args.cost_reviewed:
+                command.append("--cost-reviewed")
+            if failed and args.azure == "push":
+                logging.error("Local run incomplete; retaining last cloud snapshot")
+            else:
+                failed |= bool(subprocess.run(command, cwd=DATA.parent).returncode)
+        return int(failed)
     # Standalone local scheduler. Task Scheduler can also call 'update' directly.
     while True:
         try:
             result = subprocess.run(
                 [sys.executable, "-m", "src.data_collection.macro_collector", "update",
-                 "--data-dir", str(args.data_dir.resolve())],
+                 *options],
                 cwd=DATA.parent, check=False,
             )
             if result.returncode:

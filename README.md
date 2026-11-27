@@ -6,7 +6,7 @@ BIZMATH tập hợp dữ liệu kinh tế vĩ mô, dữ liệu ngành, báo cáo
 
 Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. Giai đoạn đầu tập trung xây dựng MVP cho ngành ngân hàng, hướng đến 27 mã cổ phiếu và dữ liệu lịch sử từ năm 2015 đến nay, tùy theo độ phủ của từng nguồn.
 
-> **Trạng thái dự án:** Đang phát triển MVP. Hiện đã có pipeline dữ liệu vĩ mô, CSV chuẩn hóa, metadata và hợp đồng tổng hợp benchmark ngân hàng. Dashboard, database ứng dụng và các tính năng nghiên cứu cổ phiếu chưa được triển khai trong repository.
+> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Benchmark đang chờ snapshot từ nhóm phụ trách BCTC. Dashboard, database ứng dụng và định giá thuộc roadmap.
 
 ## Features
 
@@ -14,7 +14,7 @@ Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath
 - **Industry Overview — dữ liệu một phần, benchmark đang chờ đầu vào:** Đã có số liệu tổng hợp hệ thống về tín dụng, tiền gửi và một số mốc tổng tài sản cùng tỷ lệ nợ xấu. Đã có hàm tổng hợp NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi cho mẫu ngân hàng BIZMATH. Benchmark thực tế cần snapshot chỉ tiêu đã kiểm định từ nhóm phụ trách BCTC.
 - **Stock Analysis & Valuation — dự kiến:** BCTC, giá cổ phiếu, vốn hóa và định giá lịch sử chưa được triển khai.
 - **Stock Screener & Comparison — dự kiến:** Giao diện lọc, so sánh và xuất dữ liệu chưa được triển khai.
-- **Reports Library — dự kiến:** Kho tài liệu và chức năng tra cứu chưa được triển khai.
+- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank có giấy phép phù hợp và kết quả trích xuất theo trang. Giao diện tra cứu thuộc roadmap.
 - **Macro-to-Micro Analysis — mở rộng dự kiến:** Đối chiếu biến động vĩ mô với hoạt động ngành và từng ngân hàng chưa được triển khai.
 
 <details>
@@ -26,7 +26,7 @@ VCB, CTG, BID, TCB, VPB, MBB, ACB, HDB, SHB, STB, VIB, TPB, MSB, LPB, SSB, OCB, 
 
 ## Architecture
 
-Kiến trúc tổng thể dưới đây mô tả định hướng dự án. Hiện module dữ liệu vĩ mô đã triển khai phần API/sổ nguồn → lưu phản hồi API được phép → chuẩn hóa và kiểm định → CSV. Việc xử lý PDF/OCR, database nền tảng và publication gate tổng thể vẫn là định hướng, chưa được triển khai.
+Hai luồng thu thập dùng chung kho local. Sau bước kiểm tra quyền, các file đủ điều kiện có thể đồng bộ tới Azure Blob Storage bằng Azure CLI.
 
 ```mermaid
 flowchart TD
@@ -38,13 +38,22 @@ flowchart TD
     V -->|Lỗi| Q["Log lỗi, giữ dữ liệu trước đó"]
     S -. định hướng .-> DB["Database phân tích"]
     DB -. định hướng .-> P["Nền tảng BIZMATH"]
-    PDF["Báo cáo / tài liệu"] -. cần đánh giá quyền và xử lý .-> E["Trích xuất tài liệu / OCR"]
-    E -. định hướng .-> V
+    PDF["Metadata báo cáo"] --> G{"Quyền của ấn bản"}
+    G -->|Đủ quyền| O["PDF gốc theo SHA-256"]
+    G -->|Chỉ tra cứu| C["Document Catalog"]
+    O --> C
+    O --> E["Số liệu trích xuất theo trang đã kiểm tra"]
+    R --> SY["Kiểm tra quyền và dry-run"]
+    S --> SY
+    C --> SY
+    O --> SY
+    E --> SY
+    SY --> AZ["Azure Blob Storage private"]
 ```
 
 - **Data ingestion:** API World Bank Indicators có backfill và cập nhật; số liệu niên giám, quyết định và báo cáo NHNN đã kiểm tra thủ công được ghi trong các sổ cục bộ có version trong Git.
-- **Document processing:** MinerU/OCR được khảo sát trong định hướng dự án. Chưa có OCR pipeline tích hợp.
-- **Data storage:** Dataset chuẩn hóa lưu dạng CSV dài tại `data/processed/`. Cache phản hồi API lưu cục bộ tại `data/raw/macro/` và bị loại khỏi Git. Chưa có database ứng dụng hoặc kho tài liệu PDF.
+- **Tài liệu gốc.** Kho lưu PDF tại `data/raw/reports/objects/`. Pipeline dùng pypdf đọc các trang đã đối chiếu và giữ phiên bản theo SHA-256. OCR tài liệu scan thuộc roadmap.
+- **Dữ liệu.** CSV nằm ở `data/processed/`, registry và catalog ở `data/metadata/`. Bản raw API ở `data/raw/macro/`. Mỗi container Azure dùng tiền tố `macro-industry/` và manifest ánh xạ các object về đúng đường dẫn local.
 - **Automation:** Có chế độ backfill, update và tiến trình local daily. Lịch chạy tự động chỉ hoạt động khi tiến trình và máy đang chạy.
 
 ## Data sources
@@ -65,28 +74,31 @@ flowchart TD
 
 ## Development
 
-Python là ngôn ngữ triển khai module hiện có. Repository hiện chưa khai báo dependency ngoài trong `requirements.txt`. Pipeline dùng API World Bank và các registry đi cùng repository. Kết nối dashboard, database hoặc hạ tầng cloud chưa được cấu hình.
+Module đã chạy trên Python 3.12. Cài pypdf cho kho tài liệu và bộ kiểm thử. Cài thêm SDK Azure khi cần đồng bộ với tài khoản đã đăng nhập bằng Azure CLI.
 
 Từ thư mục gốc repository, chạy backfill lịch sử và kiểm thử như sau:
 
 ```bash
-python -m src.data_collection.macro_collector backfill
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-azure.txt
+python -m src.data_collection.macro_collector backfill --reports
 python -m unittest discover -s tests -v
 ```
 
 Cập nhật dữ liệu mới:
 
 ```bash
-python -m src.data_collection.macro_collector update
+python -m src.data_collection.macro_collector update --reports
+python -m src.data_collection.azure_sync plan
 ```
 
 Chạy tiến trình cập nhật local lúc 08:00 giờ Việt Nam:
 
 ```bash
-python -m src.data_collection.macro_collector daily
+python -m src.data_collection.macro_collector daily --reports
 ```
 
-Lệnh `daily` cần chạy liên tục trên máy. Hướng dẫn chi tiết, ý nghĩa test raw cache và cách tích hợp nằm trong [docs/data_sources.md](docs/data_sources.md). Định nghĩa, phạm vi và quyền sử dụng của từng chuỗi nằm trong [data dictionary](data/metadata/data_dictionary.md). Hợp đồng dữ liệu đầu vào và phương pháp benchmark nằm trong [docs/bank_benchmarks.md](docs/bank_benchmarks.md).
+Thêm `--azure plan` để kiểm kê Azure sau mỗi lượt cập nhật. Lệnh `daily` cần máy và tiến trình đang hoạt động. Cấu hình, giới hạn dung lượng, điều kiện upload và cách khôi phục snapshot nằm trong [hướng dẫn vận hành](docs/data_sources.md). Xem thêm [data dictionary](data/metadata/data_dictionary.md) và [hợp đồng đầu vào benchmark](docs/bank_benchmarks.md).
 
 ## Roadmap
 
@@ -94,7 +106,8 @@ Lệnh `daily` cần chạy liên tục trên máy. Hướng dẫn chi tiết, �
 - [x] Xây dựng pipeline vĩ mô với historical backfill, cập nhật, chuẩn hóa, kiểm định và CSV.
 - [ ] Bổ sung nguồn tự động có quyền phù hợp cho các chỉ tiêu còn thiếu, gồm dữ liệu tháng/quý hệ thống ngân hàng và hoạt động kinh tế mở rộng.
 - [ ] Tích hợp snapshot BCTC ngân hàng do nhóm phụ trách vào benchmark, sau đó kiểm thử kết nối với platform.
-- [ ] Xây dựng database, dashboard, thư viện báo cáo và các tính năng phân tích khi các module tương ứng được triển khai.
+- [x] Lưu PDF có quyền sử dụng, lập catalog, xác minh file và hỗ trợ đồng bộ có giới hạn dung lượng.
+- [ ] Xây dựng database, dashboard, giao diện thư viện báo cáo và các tính năng phân tích.
 - [ ] Mở rộng dữ liệu lên 27 ngân hàng, đánh giá chất lượng và phát triển Macro-to-Micro Analysis.
 
 ## Data usage

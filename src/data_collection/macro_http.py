@@ -65,7 +65,7 @@ class Archive:
         self.last_call = {}
         self.deferred_hosts = set()
 
-    def get(self, url):
+    def get(self, url, *, suffix="", validate=None, max_bytes=None):
         host = urlsplit(url).hostname
         if urlsplit(url).scheme != "https" or not host:
             raise ValueError("Source URL must use HTTPS")
@@ -73,8 +73,11 @@ class Archive:
             raise RuntimeError(f"Deferring {host} for the rest of this run per Retry-After")
         previous = self.index.get(url, {})
         if previous:
-            obj = self.path / "objects" / previous["sha256"]
+            obj = self.path / "objects" / (previous["sha256"] + suffix)
             if not obj.is_file():
+                previous = {}
+            elif validate is not None and hashlib.sha256(obj.read_bytes()).hexdigest() != previous["sha256"]:
+                # A corrupt local original cannot satisfy a conditional 304.
                 previous = {}
         if url in self.seen and previous:
             return obj.read_bytes()
@@ -87,12 +90,16 @@ class Archive:
             self.last_call[host] = time.monotonic()
             try:
                 with urlopen(Request(url, headers=headers), timeout=25) as reply:
-                    data = reply.read()
+                    data = reply.read(max_bytes + 1) if max_bytes is not None else reply.read()
+                    if max_bytes is not None and len(data) > max_bytes:
+                        raise ValueError("Source response exceeds the configured size limit")
                     if not data:
                         raise ValueError("Source returned an empty body")
+                    if validate is not None:
+                        validate(data)
                     digest = hashlib.sha256(data).hexdigest()
-                    obj = self.path / "objects" / digest
-                    if not obj.exists():
+                    obj = self.path / "objects" / (digest + suffix)
+                    if not obj.exists() or (validate is not None and hashlib.sha256(obj.read_bytes()).hexdigest() != digest):
                         atomic_write(obj, data)
                     entry = {
                         "sha256": digest, "etag": reply.headers.get("ETag"),
