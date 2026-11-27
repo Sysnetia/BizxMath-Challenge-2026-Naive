@@ -4,7 +4,9 @@
     "license": "CC BY 4.0 with World Bank Dataset Terms",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
-    "rights_checked_on": "2026-11-25",
+    "rights_checked_on": "2026-11-27",
+    "permissions": {"api_collection": true, "store_api_responses": true, "cloud_storage": true, "process": true, "derive": true, "commercial_display": true, "redistribute_published_values": true},
+    "rights_scope": "Các giá trị và phản hồi Indicators API của World Bank được chỉ định bên dưới. Khi phân phối kể cả trong sản phẩm thương mại, ghi công World Bank và người cung cấp dữ liệu, liên kết điều khoản/giấy phép, nêu sửa đổi và chuyển tiếp yêu cầu ghi nguồn. Phạm vi quyền không bao gồm bản tin, website, feeds hoặc toàn bộ cơ sở dữ liệu độc lập của bên thứ ba.",
     "api_documentation": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures",
     "permitted_uses": "API, tải và lưu bản gốc, xử lý, tạo dữ liệu phái sinh, hiển thị và phân phối thương mại theo giấy phép của ấn bản World Bank.",
     "conditions": "Ghi công World Bank, bộ dữ liệu và nhà cung cấp của từng chuỗi. Gắn giấy phép, điều khoản nguồn và mô tả sửa đổi khi chia sẻ. Chuyển tiếp yêu cầu ghi công, tránh ngụ ý bảo trợ và giữ lưu lượng truy vấn hợp lý.",
@@ -34,6 +36,20 @@
     "gem_prices": "World Bank staff calculations using Datastream",
     "gem_trade_fx": "World Bank staff calculations using Datastream and IMF International Financial Statistics",
     "gem_gdp": "World Bank Global Economic Monitor (the API does not identify a further provider for this indicator)"
+  },
+  "indicator_rights_audit": {
+    "NY.GDP.MKTP.CN": "wdi_explicit", "NY.GDP.MKTP.KN": "wdi_explicit", "NY.GDP.MKTP.KD.ZG": "wdi_explicit",
+    "FP.CPI.TOTL": "wdi_explicit", "FP.CPI.TOTL.ZG": "wdi_explicit", "FR.INR.DPST": "wdi_explicit",
+    "PA.NUS.FCRF": "wdi_explicit", "FM.LBL.BMNY.CN": "wdi_explicit", "FB.AST.NPER.ZS": "wdi_explicit",
+    "TX.VAL.MRCH.CD.WT": "wdi_explicit", "TM.VAL.MRCH.CD.WT": "wdi_explicit",
+    "CPTOTNSXN": "gem_staff_calculations", "CPTOTSAXNZGY": "gem_staff_calculations",
+    "DPANUSLCU": "gem_staff_calculations", "DXGSRMRCHNSCD": "gem_staff_calculations",
+    "DMGSRMRCHNSCD": "gem_staff_calculations", "NYGDPMKTPSAKN": "gem_catalog_gdp"
+  },
+  "audit_decisions": {
+    "wdi_explicit": "Đã kiểm tra từng phản hồi metadata cho đúng indicator. License_Type ghi CC BY-4.0, kèm License_URL và người cung cấp gốc. Các lưu ý Limitationsandexceptions mô tả phương pháp thống kê khi có. Dữ liệu IMF hoặc WTO phân phối trực tiếp cần xét điều khoản riêng.",
+    "gem_staff_calculations": "Catalog 0037798 cấp CC BY 4.0 cho GEM. Metadata của đúng indicator ghi đây là kết quả World Bank staff calculations dựa trên nguồn ở attribution. Đã kiểm tra metadata bộ dữ liệu và chỉ tiêu theo mục Exceptions for Some Third-Party Data của điều khoản WB: không ghi hạn chế dùng lại cho chuỗi kết quả do WB phân phối. Không lấy dữ liệu trực tiếp từ Datastream/LSEG hoặc IMF.",
+    "gem_catalog_gdp": "Catalog 0037798 cấp CC BY 4.0 cho bộ GEM bao gồm GDP và API. Endpoint định danh chỉ tiêu nguồn 15 xác nhận chuỗi GDP và để trống sourceOrganization/sourceNote. Không có ngoại lệ ghi trong catalog hoặc mô tả chỉ tiêu, không đủ bằng chứng về nhà cung cấp đầu vào. Chỉ sử dụng sản phẩm GEM theo giấy phép catalog. Metadata API chi tiết của riêng mã này trả Data not found."
   },
   "series": [
     {

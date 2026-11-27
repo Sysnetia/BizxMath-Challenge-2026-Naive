@@ -3,6 +3,7 @@
     "source": "NSO_YEARBOOK",
     "frequency": "A",
     "rights_status": "permitted_manual_facts",
+    "cloud_reviewed_facts": true,
     "rights_checked_on": "2026-11-26",
     "attribution": "Cục Thống kê (trước đây là Tổng cục Thống kê), Niên giám thống kê Việt Nam, chuyên mục Ngân hàng, theo số liệu NHNN. Ghi năm ấn bản, bảng, trang và cách tính nếu dùng số phái sinh.",
     "license_url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/10/469197-1775632354_v1_1775783230_signed.pdf",
@@ -23,6 +24,8 @@
     "2025": {"url": "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf", "published_at": "", "edition_published_at": "2026-06-30", "note": "File cập nhật trên trang ấn bản. Chưa xác định ngày công bố phiên bản này; trang in bằng số trang PDF trừ 1.", "tables": {"92": 252, "93": 253, "95": 256}}
   },
   "series": [
+    {"code":"deposit_rate_vnd_3m_avg_a","series_id":"deposit_vnd_3m","unit":"% per year","scope":"macro","observation_type":"annual_average_rate","definition":"Lãi suất tiền gửi bằng VND kỳ hạn 3 tháng, bình quân năm theo số dư tiền gửi ứng với mức lãi suất trả sau. Số 2025 sơ bộ."},
+    {"code":"deposit_rate_vnd_6m_avg_a","series_id":"deposit_vnd_6m","unit":"% per year","scope":"macro","observation_type":"annual_average_rate","definition":"Lãi suất tiền gửi bằng VND kỳ hạn 6 tháng, bình quân năm theo số dư tiền gửi ứng với mức lãi suất trả sau. Số 2025 sơ bộ."},
     {"code": "system_credit_legacy_stock_a", "series_id": "credit_pre2018", "unit": "trillion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2015, "last_applicable_year": 2017, "definition": "Dư nợ tín dụng toàn bộ TCTD và chi nhánh ngân hàng nước ngoài ở Việt Nam tại 31/12, phạm vi cũ có tín dụng ủy thác và trái phiếu đặc biệt VAMC; bảng 83 niên giám 2019."},
     {"code": "system_credit_legacy_yoy_a", "series_id": "credit_yoy_pre2018", "unit": "%", "scope": "banking_system", "observation_type": "growth_yoy_eop", "first_applicable_year": 2015, "last_applicable_year": 2017, "definition": "Tăng dư nợ tín dụng hệ thống so với 31/12 năm trước theo phạm vi trước 2018, tỷ lệ do niên giám công bố."},
     {"code": "system_credit_stock_a", "series_id": "credit", "unit": "trillion VND", "scope": "banking_system", "observation_type": "monetary_stock_eop", "first_applicable_year": 2018, "definition": "Dư nợ tín dụng của TCTD và chi nhánh ngân hàng nước ngoài đối với nền kinh tế tại 31/12. Từ 2018 loại số dư cấp tín dụng theo hợp đồng nhận ủy thác và trái phiếu đặc biệt VAMC. Số 2025 sơ bộ."},

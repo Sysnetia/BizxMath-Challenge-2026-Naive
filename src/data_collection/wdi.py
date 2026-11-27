@@ -15,6 +15,14 @@ def _load_series():
     for entry in registry["series"]:
         dataset = registry["datasets"][entry["source"]]
         spec = {**registry["rights"], **dataset, **entry}
+        audit = registry["indicator_rights_audit"].get(entry["series_id"])
+        if audit is None:
+            continue  # A new indicator needs its own third-party rights review.
+        spec["third_party_review"] = registry["audit_decisions"][audit]
+        spec["indicator_metadata_url"] = (
+            f"https://api.worldbank.org/v2/indicator/{entry['series_id']}"
+            f"?source={dataset['database_id']}&format=json"
+        )
         spec["attribution"] = "The World Bank: {}: {}".format(
             spec["dataset_name"], registry["providers"][spec["provider"]]
         )

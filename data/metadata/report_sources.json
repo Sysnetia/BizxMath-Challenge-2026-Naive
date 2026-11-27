@@ -1,0 +1,29 @@
+{
+  "rights_checked_on": "2026-11-27",
+  "world_bank_okr": {
+    "publisher": "World Bank",
+    "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/open-knowledge-repository",
+    "api": "https://openknowledge.worldbank.org/server/api",
+    "query": "(dc.title:\"Taking Stock\" OR dc.relation.ispartofseries:\"Taking Stock\" OR dc.title:\"Viet Nam Economic Update\" OR dc.title:\"Vietnam Economic Update\") AND (Vietnam OR \"Viet Nam\")",
+    "licenses": {
+      "CC BY 3.0 IGO": "https://creativecommons.org/licenses/by/3.0/igo/",
+      "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "use": "Public DSpace discovery and original English PDF bitstream API. Download, retain, process, display, redistribute and adapt a work commercially only under the explicit matching item-level CC BY label and URI. Attribute author, title, year, World Bank, item URL and license; retain notices, identify changes and observe separate third-party credits. Avoid implying endorsement. Catalog conflicting, NC or unspecified licenses as metadata only.",
+    "coverage": "BIZMATH tracks English primary reports in the Viet Nam Taking Stock / Economic Update series since 2015. reference_period identifies the edition month, not the reporting horizon of each underlying observation. Partial publication dates preserve repository precision.",
+    "access": "Public metadata API, sequential requests with conditional HTTP caching and delay. PDF size cap 64 MiB. No credentials required."
+  },
+  "other_sources": {
+    "VN reviewed releases": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manually recorded source references in banking_releases.json. Reference periods identify the observation cutoffs in that ledger. Titles are descriptive when the ledger does not contain the original headline. Automated file access and full-text redistribution have not been established."},
+    "NSO": {"terms": "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf", "use": "Catalog editions and releases from the locally reviewed NSO source registers. Open-data listings and rights to individual facts do not establish the right to fetch or redistribute each complete publication."},
+    "SBV": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Use locally reviewed titles, decision numbers, dates and links. The ledger of individual facts does not authorize automated retrieval or redistribution of complete PDFs or government-portal articles."},
+    "Cổng Thông tin điện tử Chính phủ": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manual banking-release references only. Full-text storage, automated retrieval and commercial redistribution of portal articles are unverified."},
+    "Tạp chí Ngân hàng": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manual reference only. The rights decision covering individual facts does not cover the full journal article."},
+    "IMF": {"terms": "https://www.imf.org/en/about/copyright-and-terms", "use": "Bibliographic metadata only. Permission for commercial redistribution of the full text has not been established."},
+    "ADB": {"terms": "https://www.adb.org/terms-use", "use": "Bibliographic metadata only. The publication-specific license, credit exclusions and automated file access for this edition have not been cleared in the archive."}
+  },
+  "references": [
+    {"document_id":"imf-vnm-article-iv-2025","title":"Vietnam: 2025 Article IV Consultation—Press Release; Staff Report; and Statement by the Executive Director for Vietnam","publisher":"IMF","report_type":"article_iv","topic":"Viet Nam macroeconomy and financial sector","reference_period":"2025","publication_date":"2025-10-03","source_url":"https://www.imf.org/en/publications/cr/issues/2025/10/03/vietnam-2025-article-iv-consultation-press-release-staff-report-and-statement-by-the-570895","download_url":"https://www.imf.org/-/media/files/publications/cr/2025/english/1vnmea2025001-source-pdf.pdf"},
+    {"document_id":"adb-ado-2026-04","title":"Asian Development Outlook April 2026: The Middle East Conflict Challenges Resilience in Asia and the Pacific","publisher":"ADB","report_type":"regional_economic_outlook","topic":"Regional economic outlook, including Viet Nam","reference_period":"2026-04","publication_date":"2026-04-10","source_url":"https://www.adb.org/publications/asian-development-outlook-april-2026"}
+  ]
+}

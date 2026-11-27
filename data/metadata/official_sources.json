@@ -1,6 +1,8 @@
 {
   "checked_on": "2026-11-25",
   "ledger": {
+    "cloud_reviewed_facts": true,
+    "reviewed_through": "2026-11-27",
     "source": "SBV decisions",
     "attribution": "Ngân hàng Nhà nước Việt Nam; Cục Thông tin và Truyền thông Chính phủ (Chinhphu.vn), hoặc cổng cơ quan công bố tại source_url.",
     "license_url": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
@@ -141,11 +143,15 @@
     ]
   },
   "interbank_snapshot": {
+    "cloud_reviewed_facts": true,
     "source": "SBV market statistics",
     "attribution": "Ngân hàng Nhà nước Việt Nam, Lãi suất thị trường liên ngân hàng.",
     "license_url": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
     "rights_status": "permitted_manual_facts",
     "rights": "Số liệu đơn lẻ được đọc và đối chiếu thủ công như Điều 15 khoản 3 Luật Sở hữu trí tuệ. Không tái bản bảng, không kích hoạt thu thập website tự động.",
+    "rights_checked_on": "2026-11-27",
+    "cloud_automation": false,
+    "latest_review": "Đối chiếu ngày áp dụng 25/11/2026 và từng kỳ hạn trên bảng luân phiên của NHNN ngày 27/11/2026. Cột doanh số có đơn vị tỷ đồng. Lãi suất là %/năm.",
     "update_method": "Chép tay từng số liệu qua đêm nêu đích danh ngày giao dịch trong nguồn công bố. Tạp chí Ngân hàng ghi hai đầu kỳ 27/01 và 09/02/2022. Đối chiếu số liệu với bản tin Bảo hiểm tiền gửi Việt Nam số 55. Với 23/11/2026, URL là bảng luân phiên của NHNN; lưu kỳ áp dụng và giá trị đã đọc ngày 25/11/2026. Bỏ qua lãi suất chào VIRA, lãi suất trong tuần và lãi suất của chính NHNN.",
     "method_evidence": [
       "https://congbao.chinhphu.vn/tai-ve-van-ban-so-60-2018-nd-cp-26344-22191?format=pdf",
@@ -168,6 +174,17 @@
       {
         "date": "2026-11-23",
         "overnight": 4.69,
+        "url": "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
+      },
+      {
+        "date": "2026-11-25",
+        "overnight": 4.84,
+        "1w": 5.30,
+        "2w": 5.41,
+        "1m": 3.48,
+        "3m": 7.86,
+        "6m": 8.40,
+        "9m": 7.85,
         "url": "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
       }
     ]

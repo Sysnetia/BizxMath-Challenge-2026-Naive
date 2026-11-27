@@ -1,6 +1,7 @@
 """Manually verified public SBV facts, with a link for each observation."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 
@@ -17,8 +18,9 @@ def _spec(source, code, field, frequency, definition):
         "definition": definition, "license_url": source["license_url"],
         "attribution": source["attribution"], "rights_status": source["rights_status"],
         "update_method": source["update_method"],
+        "cloud_reviewed_facts": source.get("cloud_reviewed_facts", False),
         "observation_type": "rate_effective" if frequency == "event" else "rate_daily_average",
-        "rights_checked_on": _REGISTRY["checked_on"],
+        "rights_checked_on": source.get("rights_checked_on", _REGISTRY["checked_on"]),
         "abnormality_check": "Đối chiếu với mức ghi trong thông báo hoặc bảng gốc cho đúng kỳ và công cụ.",
     }
 
@@ -37,6 +39,14 @@ SERIES = [
           "Các ngày công bố đã đối chiếu thủ công, lịch sử còn gián đoạn."),
 ]
 
+for tenor, label in {"1w": "1 tuần", "2w": "2 tuần", "1m": "1 tháng",
+                     "3m": "3 tháng", "6m": "6 tháng", "9m": "9 tháng"}.items():
+    SERIES.append(_spec(
+        _SNAPSHOT, f"sbv_interbank_{tenor}_d", tenor, "D",
+        f"Lãi suất giao dịch liên ngân hàng bình quân ngày, kỳ hạn {label}. "
+        "Đối chiếu theo ngày áp dụng; xem ghi chú về đồng tiền và doanh số trong sổ nguồn.",
+    ))
+
 
 def fetch(series, start_year, end_year, get):
     """Read individual facts from the local register; websites are never crawled."""
@@ -46,7 +56,28 @@ def fetch(series, start_year, end_year, get):
     observations = []
     for record in records:
         period = record[date_key]
-        if start_year <= int(period[:4]) <= end_year:
+        if series["series_id"] in record and start_year <= int(period[:4]) <= end_year:
             observations.append((period, record[series["series_id"]], record.get("published_at"),
                                  record["url"], record.get("page")))
     return observations
+
+
+def policy_intervals(start=date(2015, 1, 1)):
+    """Effective SBV decision intervals, with exclusive end and last review date."""
+    decisions = sorted(_LEDGER["decisions"], key=lambda d: d["effective"])
+    effective = [date.fromisoformat(d["effective"]) for d in decisions]
+    reviewed = date.fromisoformat(_LEDGER["reviewed_through"])
+    if not effective or len(set(effective)) != len(effective) or effective[-1] > reviewed:
+        raise ValueError("Invalid decision dates or stale review boundary")
+    for i, decision in enumerate(decisions):
+        end = effective[i + 1] if i + 1 < len(effective) else None
+        if (end is not None and end <= start) or start > reviewed:
+            continue
+        for series in SERIES:
+            if series["frequency"] == "event" and series["source"] == _LEDGER["source"]:
+                yield dict(code=series["code"], valid_from=max(start, effective[i]).isoformat(),
+                           valid_until_exclusive=end.isoformat() if end else "",
+                           value=decision[series["series_id"]], unit=series["unit"],
+                           decision=decision["decision"], decision_effective=decision["effective"],
+                           published_at=decision.get("published_at", ""), source_url=decision["url"],
+                           reviewed_through=reviewed.isoformat())

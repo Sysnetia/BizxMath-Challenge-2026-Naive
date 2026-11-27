@@ -24,6 +24,18 @@ Hàm `indicator_catalog()` trả về định nghĩa, phạm vi, đơn vị, ph�
 | [nso_series.json](nso_series.json) và [nso_reviewed_facts.csv](nso_reviewed_facts.csv) | Số liệu theo từng ấn bản, bảng và trang. Trường `component_vnd` và `component_fx` là hai số dư cùng đơn vị trích từ cùng một bảng. |
 | [official_sources.json](official_sources.json) | Quyết định NHNN, mức lãi suất thị trường đã đối chiếu, điều kiện sử dụng và các nguồn chưa được kích hoạt. |
 | [sbv_assets.json](sbv_assets.json) | Tổng tài sản cuối năm trong phạm vi bảng thống kê của NHNN, danh sách khối tổ chức, báo cáo và số trang. |
+| [banking_releases.json](banking_releases.json) | Mốc tín dụng YTD/YoY, huy động vốn, lãi suất, tỷ giá trung tâm, tiền gửi, tổng phương tiện thanh toán và NPL theo từng thông báo. Số dư quy về tỷ đồng bằng hệ số ghi ngay bên cạnh số nguồn. |
+| [nso_releases.json](nso_releases.json) | Giá, thương mại, GDP, IIP, bán lẻ và vốn đầu tư nước ngoài. Mỗi ấn bản có URL, ngày đăng, kỳ tham chiếu, ngày chốt vốn đăng ký và các số điều chỉnh. |
+| [report_sources.json](report_sources.json), [document_catalog.csv](document_catalog.csv) | Quyền theo ấn bản, phương thức phát hiện, lý do chỉ lưu link, vị trí file gốc, SHA-256 và phiên bản. Khóa catalog là `(document_id, version)`. |
+| [report_extraction.json](report_extraction.json) | Trang PDF, câu nhận dạng, kỳ quan sát và cơ sở so sánh cho các số tín dụng trích từ báo cáo World Bank. |
+
+## Kỳ quan sát và phiên bản báo cáo
+
+- [Khoảng hiệu lực của lãi suất điều hành](../processed/policy_rate_intervals.csv) dùng `valid_from <= ngày < valid_until_exclusive`. Với khoảng cuối, chỉ tra tới `reviewed_through`. Trường `decision_effective` giữ ngày có hiệu lực gốc, kể cả quyết định năm 2014 áp dụng vào đầu 2015. CSV sự kiện chỉ ghi đúng ngày có quyết định.
+- Chuỗi `*_as_of_d` ghi ngày chốt số liệu trong bản tin. YTD dùng mẫu số cuối năm trước, YoY dùng cùng kỳ năm trước. Kỳ chốt có thể nằm trước ngày cuối quý. Khoảng lãi suất huy động gồm hai mã cận dưới và cận trên cho mỗi nhóm kỳ hạn.
+- Các dòng tiền gửi dân cư, tổ chức kinh tế và tổng phương tiện thanh toán của NHNN dùng cách phân tổ có hiệu lực từ 10/2025 theo ghi chú trên bảng tháng 8/2026. Hai thành phần tiền gửi trong bản tin chỉ bao phủ các khu vực được nêu. Chuỗi tổng phương tiện thanh toán giữ riêng với broad money WDI/IFS.
+- `nso_gdp_real_yoy_q` đo tăng trưởng GDP thực trong riêng quý. `nso_iip_yoy_m` là mức tăng của IIP so với cùng tháng năm trước. `nso_retail_sales_vnd_m` và hai chuỗi kim ngạch hàng hóa là dòng phát sinh riêng tháng. FDI thực hiện và vốn nước ngoài đăng ký là lũy kế từ đầu năm. Vốn đăng ký gồm cả góp vốn và mua cổ phần. Tháng 4/2026 có ngày chốt đăng ký 27/4.
+- Trong [bảng số liệu trích từ báo cáo](../processed/report_extracted_facts.csv), khóa là `(code, period)`. Tháng trong `publication_date` giữ độ chính xác của ấn bản. `source_status` giữ cách tác giả diễn đạt mức xấp xỉ. Nối `document_id, document_version` với catalog để lấy tên ấn bản, tác giả, URL giấy phép và PDF. Số trang đếm từ 1. Mỗi bản ghi lấy từ phần thuyết minh tại trang được dẫn.
 
 ## Các điểm gãy khi so sánh
 

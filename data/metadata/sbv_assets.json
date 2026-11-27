@@ -10,6 +10,7 @@
     "definition": "Tổng tài sản có tại ngày 31/12 theo dòng tổng cộng trong bảng chỉ tiêu cơ bản của NHNN. Phạm vi báo cáo gồm các ngân hàng thương mại, liên doanh, nước ngoài và chi nhánh, Ngân hàng Chính sách xã hội, công ty tài chính và cho thuê tài chính, Ngân hàng Hợp tác xã, quỹ tín dụng nhân dân. Bảng không bao gồm tổ chức tài chính vi mô và không liệt kê Ngân hàng Phát triển.",
     "license_url": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
     "rights_status": "permitted_manual_facts",
+    "cloud_reviewed_facts": true,
     "rights_checked_on": "2026-11-26",
     "rights": "Điều 15 khoản 3 Luật Sở hữu trí tuệ loại trừ số liệu khỏi phạm vi bảo hộ quyền tác giả. BIZMATH ghi lại từng con số và kỳ báo cáo đã kiểm tra để lưu trữ, xử lý, hiển thị và phân phối cả trong sản phẩm thương mại. Phạm vi này chỉ gồm các số liệu riêng lẻ do BIZMATH ghi nhận. Thu thập tự động hoặc đăng lại PDF và bảng gốc chưa được xác minh quyền.",
     "attribution": "Ngân hàng Nhà nước Việt Nam, Báo cáo thường niên, bảng 2 của từng ấn bản tại source_url. BIZMATH ghi nhận số liệu.",
