@@ -165,3 +165,7 @@ BIZMATH phục vụ tra cứu và nghiên cứu, không đưa ra khuyến nghị
     </td>
   </tr>
 </table>
+
+## License
+
+Mã nguồn của dự án được phát hành theo giấy phép [MIT License](LICENSE). Giấy phép MIT chỉ áp dụng cho source code; các bộ dữ liệu, báo cáo tài chính và kết quả OCR thuộc thư mục `data/` vẫn tuân thủ giấy phép riêng của từng nguồn gốc (World Bank `CC BY 4.0`, `tinixai/ocr_annual_financials` `CC BY-NC 4.0` research-only, NSO/SBV theo điều khoản công bố).
