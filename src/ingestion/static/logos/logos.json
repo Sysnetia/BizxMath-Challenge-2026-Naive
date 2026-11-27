@@ -1,0 +1,29 @@
+{
+  "order": ["UEL", "Naive", "Microfund", "CMC"],
+  "logos": [
+    {
+      "id": "uel",
+      "name": "UEL",
+      "file": "01_uel.png",
+      "url": "/static/logos/01_uel.png"
+    },
+    {
+      "id": "naive",
+      "name": "Naive",
+      "file": "02_naive.jpg",
+      "url": "/static/logos/02_naive.jpg"
+    },
+    {
+      "id": "microfund",
+      "name": "Microfund",
+      "file": "03_microfund.png",
+      "url": "/static/logos/03_microfund.png"
+    },
+    {
+      "id": "cmc",
+      "name": "CMC",
+      "file": "04_cmc.jpg",
+      "url": "/static/logos/04_cmc.jpg"
+    }
+  ]
+}

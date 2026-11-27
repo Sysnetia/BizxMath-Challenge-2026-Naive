@@ -69,8 +69,8 @@ flowchart TD
 
 ### Document processing resources
 
-- [TiniX AI — OCR Annual Financials](https://huggingface.co/datasets/tinixai/ocr_annual_financials): tài nguyên khảo sát, giấy phép CC BY-NC 4.0. Chưa nhập vào dữ liệu sản phẩm.
-- [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): công cụ dự kiến đánh giá cho PDF scan và nhận diện bảng. Chưa tích hợp vào pipeline.
+- [TiniX AI — OCR Annual Financials](https://huggingface.co/datasets/tinixai/ocr_annual_financials): đã tích hợp tải chọn lọc theo mã ngân hàng (27 mã trong [banks.json](data/metadata/banks.json)) và năm báo cáo vào `data/raw/financials/huggingface/`, giấy phép `CC BY-NC 4.0` (research-only, không chạy lại OCR, chưa nhập vào dữ liệu sản phẩm thương mại).
+- [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): đã tích hợp OCR PDF local (MinerU 4.2.3, hỗ trợ nhận diện bảng biểu) qua giao diện `src/ingestion/`, lưu kết quả nguyên bản (`markdown.md`, `middle_json.json`, `structured_content.json`, assets và `metadata.json`) vào `data/raw/financials/pdf/`. Pipeline dừng tại Raw Data Storage.
 
 ## Development
 
@@ -99,6 +99,17 @@ python -m src.data_collection.macro_collector daily --reports
 ```
 
 Thêm `--azure plan` để kiểm kê Azure sau mỗi lượt cập nhật. Lệnh `daily` cần máy và tiến trình đang hoạt động. Cấu hình, giới hạn dung lượng, điều kiện upload và cách khôi phục snapshot nằm trong [hướng dẫn vận hành](docs/data_sources.md). Xem thêm [data dictionary](data/metadata/data_dictionary.md) và [hợp đồng đầu vào benchmark](docs/bank_benchmarks.md).
+
+### Raw Data Ingestion UI (BCTC ngân hàng)
+
+Cài đặt dependencies cho luồng nhập liệu BCTC (Hugging Face + MinerU + FastAPI):
+
+```bash
+python -m pip install -r requirements-ingestion.txt
+python -m src.ingestion.app --host 127.0.0.1 --port 8501
+```
+
+Mở `http://127.0.0.1:8501` để tải file OCR từ `tinixai/ocr_annual_financials` hoặc upload PDF chạy MinerU OCR. Kết quả được lưu nguyên bản dưới `data/raw/financials/` và lập chỉ mục tại `data/raw/financials/manifest.json` (dừng tại Raw Storage, không tự động phân tích chỉ tiêu tài chính).
 
 ## Roadmap
 
