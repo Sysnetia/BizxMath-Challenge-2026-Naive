@@ -6,12 +6,15 @@ from decimal import Decimal
 from pathlib import Path
 
 
-_META = Path(__file__).resolve().parents[2] / "data/metadata"
-_REGISTRY = json.loads((_META / "nso_series.json").read_text(encoding="utf-8"))
-SERIES = [{**_REGISTRY["source"], **series} for series in _REGISTRY["series"]]
+_META = Path(__file__).resolve().parents[2] / "data/legacy/phase2/metadata"
+_PATH = _META / "nso_series.json"
+_REGISTRY = json.loads(_PATH.read_text(encoding="utf-8")) if _PATH.is_file() else None
+SERIES = [{**_REGISTRY["source"], **series} for series in _REGISTRY["series"]] if _REGISTRY is not None else []
 
 
 def fetch(series, start_year, end_year, get):
+    if _REGISTRY is None:
+        raise FileNotFoundError(_PATH)
     records = []
     with (_META / "nso_reviewed_facts.csv").open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):

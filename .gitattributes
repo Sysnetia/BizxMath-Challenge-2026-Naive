@@ -1,0 +1,22 @@
+# Preserve the published bytes and their SHA-256 on every checkout.
+data/processed/macro_coverage.csv -text whitespace=cr-at-eol
+data/processed/macro_observations.csv -text whitespace=cr-at-eol
+data/processed/mvp_observations.csv -text whitespace=cr-at-eol
+data/processed/supporting_observations.csv -text whitespace=cr-at-eol
+data/processed/report_extracted_facts.csv -text whitespace=cr-at-eol
+data/metadata/azure_publication.json -text whitespace=cr-at-eol
+data/metadata/data_dictionary.md -text whitespace=cr-at-eol
+data/metadata/document_catalog.csv -text whitespace=cr-at-eol
+data/metadata/historical_coverage.csv -text whitespace=cr-at-eol
+data/metadata/indicator_inventory.csv -text whitespace=cr-at-eol
+data/metadata/p0_source_audit.json -text whitespace=cr-at-eol
+data/metadata/report_sources.json -text whitespace=cr-at-eol
+data/metadata/sbv_research_coverage.csv -text whitespace=cr-at-eol
+data/metadata/series_freshness.csv -text whitespace=cr-at-eol
+data/metadata/source_review.json -text whitespace=cr-at-eol
+data/metadata/update_replay.csv -text whitespace=cr-at-eol
+data/metadata/wdi_series.json -text whitespace=cr-at-eol
+data/metadata/wdi_vintages.csv -text whitespace=cr-at-eol
+data/legacy/phase2/metadata/indicator_baseline.csv -text whitespace=cr-at-eol
+data/legacy/phase2/processed/macro_coverage.csv -text whitespace=cr-at-eol
+data/legacy/phase2/processed/report_extracted_facts.csv -text whitespace=cr-at-eol

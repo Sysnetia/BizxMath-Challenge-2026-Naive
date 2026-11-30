@@ -1,0 +1,652 @@
+{
+  "sbv_public_export": {
+    "datasets": {
+      "1": "https://data.sbv.gov.vn/category/detail/1",
+      "404": "https://data.sbv.gov.vn/category/detail/404",
+      "403": "https://data.sbv.gov.vn/category/detail/403",
+      "382": "https://data.sbv.gov.vn/category/detail/382",
+      "354": "https://data.sbv.gov.vn/category/detail/354",
+      "353": "https://data.sbv.gov.vn/category/detail/353",
+      "363": "https://data.sbv.gov.vn/category/detail/363"
+    },
+    "checked_on": "2026-11-29",
+    "publisher": "Ngân hàng Nhà nước Việt Nam",
+    "channel": "Public date-filtered JSON download",
+    "project_execution_scope": "Project owner approved sequential, date-filtered historical collection for private local research. Each dataset retains its publisher-purpose assessments below. A file-size or row limit and an overall access restriction are recorded separately.",
+    "guide": "https://data.sbv.gov.vn/assets/hdsd_cong_du_lieu.pdf",
+    "data_terms": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/154-vbhn-vpqh.signed.pdf",
+    "open_declaration_rules": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/194-ndcp.signed.pdf",
+    "portal_licence_field": "Thông tư số 26/2020/TT-NHNN ngày 31/12/2020",
+    "automated_ui_access": "RESEARCH_ONLY",
+    "automated_ui_evidence": "BIZMATH review of the named public datasets, the portal guide p.9, Article 43 and Decree 194 Articles 26–28. The portal offers date-filtered downloadable JSON for open data. No separate licence, sign-in or automation restriction was identified for a small on-demand public export. This is a project assessment, not an individual authorization issued by SBV.",
+    "limits": "One public file at a time in short windows, no automatic retries. No published numerical quota identified for this UI. Stop on denial, rate limit, sign-in or CAPTCHA. API registration applies to the separate REST service.",
+    "robots": "https://data.sbv.gov.vn/robots.txt returned 200 text/html (portal application shell); no robots policy was served. Data rights rely on the listed sources.",
+    "production_ui_access": "UNVERIFIED",
+    "cloud_raw": "unreviewed",
+    "production": "pending_validation",
+    "dataset_reviews": {
+      "1": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/1",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/1",
+        "semantics": "BAS_DAY and effective start both 20261121; decision 483/TB-NHNN dated 20261120. Retain Saturday. Status and version numbers do not independently certify a revision.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-11-28"
+      },
+      "353": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/353",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://sbv.gov.vn/vi/tổng-phương-tiện-thanh-toán-và-tiền-gửi-của-khách-hàng-tại-tctd",
+        "semantics": "M2 in billion VND and growth since prior December. Monthly method changes Oct 2025, annual yearbook December. No computed cross-break growth. Status/version semantics unverified.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-10-29"
+      },
+      "354": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/354",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://sbv.gov.vn/vi/tổng-phương-tiện-thanh-toán-và-tiền-gửi-của-khách-hàng-tại-tctd",
+        "semantics": "Separate economic organization and household balances and YTD, compared with prior December. Never equate with total funding. Monthly classification break Oct 2025; yearbook Table 92 gives December for the annual series. Status/version semantics unverified.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-10-30"
+      },
+      "363": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/363",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/363",
+        "semantics": "Use the quarterly field and the credit-institution-system population on the export. The SBV statistics page describes NPL within total credit outstanding. A matching percentage scale, inclusion rules and denominator are still unverified for this export; keep distinct from IMF FSI.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-10-28",
+        "field_review_required": {
+          "Tỷ lệ nợ xấu theo quý": "Scale, denominator and coverage not established by the JSON."
+        }
+      },
+      "382": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/382",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://sbv.gov.vn/vi/du-no-tin-dung-doi-voi-nen-kt-dttktt",
+        "semantics": "Stock in billion VND and YTD growth versus prior December. Title gives the reference month. Derived YoY requires unambiguous stock twelve months earlier. Sector credit remains P1 backlog. Two August 2025 stock variants conflict and both returned recording dates outside the requested window. The August 2026 YoY denominator is unresolved.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-11-29"
+      },
+      "403": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/403",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/403",
+        "semantics": "Policy-event level and decision ID at the effective date. Continued applicability not established by this sample.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-08-14"
+      },
+      "404": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/404",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/404",
+        "semantics": "Rate currency absent. Turnover denominated in billion VND cannot establish rate currency. Review footnotes and competing versions.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-11-28",
+        "field_review_required": {
+          "Lãi suất bình quân liên ngân hàng (%/năm)": "Currency not established by the JSON."
+        }
+      }
+    },
+    "purpose_review_evidence": "2026-11-29: seven public dataset profiles identify Circular 26/2020/TT-NHNN. Public metadata and the download guide cover attributed use and the individual export. We did not identify terms for a systematic historical UI harvest, scheduled access or transfer of full originals to cloud. Article 26 of Decree 194/2025 requires observance of the declaration designated in the metadata. Official REST DNS lookup failed (Windows 11001). See BIZMATH_FULL_REVIEW.md and the per-purpose decisions in this registry."
+  },
+  "sbv_periodic_pdf": {
+    "checked_on": "2026-11-28",
+    "project_execution_scope": "Dataset 23 public monthly PDFs approved by the project owner for local historical research. Dataset 22 retained for historical replay only.",
+    "terms": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/154-vbhn-vpqh.signed.pdf",
+    "open_declaration_rules": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/194-ndcp.signed.pdf",
+    "dataset_reviews": {
+      "22": {
+        "checked_on": "2026-11-28",
+        "source_url": "https://data.sbv.gov.vn/category/detail/22",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/22",
+        "semantics": "Weekly VND/USD rate rows; exclude commercial bank FX quotations.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "collection_scope": "ARCHIVED_LOCAL_REPLAY_ONLY"
+      },
+      "23": {
+        "checked_on": "2026-11-29",
+        "source_url": "https://data.sbv.gov.vn/category/detail/23",
+        "evidence_status": "LIVE_POC_VERIFIED",
+        "definition_evidence": "https://data.sbv.gov.vn/category/detail/23",
+        "semantics": "Preserve each endpoint of ranges, currency, bank group and tenor; no midpoint.",
+        "purposes": {
+          "small_scale_research": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Bounded private examination via public download; official guide p.9 and named open dataset."
+          },
+          "historical_backfill": {
+            "status": "UNVERIFIED",
+            "evidence": "Conditions for systematic unattended retrieval are unspecified."
+          },
+          "periodic_automated_download": {
+            "status": "UNVERIFIED",
+            "evidence": "Sustained polling policy and UI quota not published in reviewed guidance."
+          },
+          "local_storage": {
+            "status": "ALLOWED",
+            "evidence": "Attributed local verification copy of the reviewed public item under Article 43."
+          },
+          "azure_storage": {
+            "status": "UNVERIFIED",
+            "evidence": "Cloud release of exact files and third-party content has not been reviewed."
+          },
+          "research_platform_display": {
+            "status": "RESEARCH_ONLY",
+            "evidence": "Internal attributed validated facts only. Exclude staff identifiers and third-party content."
+          },
+          "commercial_reuse": {
+            "status": "UNVERIFIED",
+            "evidence": "Article 43 permits attributed reuse of open data; exact product, upstream content and release scope remain unreviewed."
+          }
+        },
+        "portal_metadata_updated": "2026-10-26",
+        "edition_evidence": "2026-11-29: the profile reports July 2025 as the latest file period, while its item list and locally verified originals include 2026. The profile timestamp cannot certify an edition or complete historical coverage."
+      }
+    },
+    "reviewed_items": [
+      {
+        "dataset_id": 23,
+        "period": "2025-12",
+        "sha256": "9f559a8543a71bdab9614a66b75df369a7acacd5258b239b12fe59b6b1a80e2a",
+        "source_url": "https://data.sbv.gov.vn/category/detail/23"
+      },
+      {
+        "dataset_id": 23,
+        "period": "2026-01",
+        "sha256": "665cef453ee0131786d58996cfebf0cbcf675e05e0adff7bf898482e4ed65552",
+        "source_url": "https://data.sbv.gov.vn/category/detail/23"
+      },
+      {
+        "dataset_id": 23,
+        "period": "2024-10",
+        "sha256": "3ebce0160ee7a2387469b09341cd81e3fec1ee687d85719c50eaf24c9895a627",
+        "source_url": "https://data.sbv.gov.vn/category/detail/23",
+        "download_url": "https://data.sbv.gov.vn/api-service/api/v1/datasets/23/files/58/download?inline=true"
+      },
+      {
+        "dataset_id": 23,
+        "period": "2026-05",
+        "sha256": "9da1de5139f2ae432046b18863d7476288a5b612b80a8ead7a5916c7f2850bbd",
+        "source_url": "https://data.sbv.gov.vn/category/detail/23",
+        "download_url": "https://data.sbv.gov.vn/api-service/api/v1/datasets/23/files/513/download?inline=true"
+      },
+      {
+        "dataset_id": 22,
+        "period": "2026-07-17",
+        "sha256": "897f3f800be49e7d65013b8cc6d42d6dc86e8a089cee39487d57379d55b886af",
+        "source_url": "https://data.sbv.gov.vn/category/detail/22",
+        "download_url": "https://data.sbv.gov.vn/api-service/api/v1/datasets/22/files/4/download?inline=true"
+      }
+    ]
+  },
+  "collection_policy": {
+    "reviewed_on": "2026-11-29",
+    "history": "New historical collection begins at 2015-01-01 or the first later published period, through the latest available native observation. Retain all verified earlier observations and original versions.",
+    "selection": "Use the official NHNN JSON export for datasets 1, 404, 403, 382, 354, 353 and 363. Validate against its fields, metadata and versions. Keep unverified fields under review. Only monthly deposit and lending rates use new PDF collection (dataset 23), subject to purpose-specific rights.",
+    "source_roles": {
+      "WDI/GEM": {
+        "role": "PRIMARY_SOURCE",
+        "scope": "Eligible annual, quarterly and monthly definitions. Stale country series remain historical references."
+      },
+      "Norges Bank EXR": {
+        "role": "PRIMARY_SOURCE",
+        "scope": "Indicative daily USD/VND cross derived from contemporaneous NOK fixings."
+      },
+      "NSO Statistical Yearbook": {
+        "role": "FALLBACK_SOURCE",
+        "scope": "Keep the verified annual fallback and archived publications. New report discovery and downloads are disabled under the current collection scope."
+      },
+      "World Bank Taking Stock": {
+        "role": "HISTORICAL_REFERENCE",
+        "scope": "Retain past reports and previously extracted irregular facts for offline reproduction. New discovery and downloads disabled."
+      },
+      "World Bank Macro Monitoring": {
+        "role": "HISTORICAL_REFERENCE",
+        "scope": "Retain existing source evidence locally for historical replay. New report discovery and downloads disabled."
+      },
+      "NHNN 1/403/404/382/353/354/363": {
+        "role": "BLOCKED_SOURCE",
+        "scope": "Selected official JSON sources. Bulk and recurring download terms are unverified. Small-scale research permissions and local retention remain separate."
+      },
+      "NHNN 23": {
+        "role": "BLOCKED_SOURCE",
+        "scope": "Only active NHNN PDF candidate, for monthly customer deposit and lending rates. Historical and recurring download terms remain unverified."
+      },
+      "NHNN 22": {
+        "role": "HISTORICAL_REFERENCE",
+        "scope": "Retain the original and offline replay. New acquisition disabled; dataset 404 is the selected interbank source."
+      },
+      "IMF/ADB contextual reports": {
+        "role": "HISTORICAL_REFERENCE",
+        "scope": "Metadata and definition research. No duplicate scheduled collection."
+      }
+    }
+  },
+  "sustainable_banking_p0_review": "p0_source_audit.json",
+  "azure_audit_outputs": {
+    "reviewed_on": "2026-11-29",
+    "scope": "Private snapshots may include BIZMATH's own P0 research conclusions and source citations, operational timestamps and availability statistics for reviewed providers. Economic partitions inherit the cloud rights of every contributing API or PDF. Replay and vintage metadata include source hashes and period coverage only. Unreviewed payloads, diagnostic messages and separately credited report content stay local.",
+    "p0_audit_approved_sha256_lf": [
+      "fe4452e0d827ab7689ba9ff83f0044ebbecc1df0cf0815713a638aa285d4fad9",
+      "fbb9093c8d35a36f30bd301c81e3820a07d587aded2d91965d18a087e283fa99"
+    ]
+  },
+  "wdi_release_comparison": {
+    "checked_on": "2026-11-28",
+    "source": "World Bank WDI Database Archives (API source 57)",
+    "editions": "https://api.worldbank.org/v2/sources/57/version?format=json&per_page=400",
+    "documentation": "https://datatopics.worldbank.org/world-development-indicators/wdi-archives.html",
+    "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+    "scope": "Compare Vietnam reference-year availability for the already reviewed WDI indicators. Use documented public API access under the WDI dataset terms and retain the original response locally for verification. Publish edition IDs, latest available years, citation and SHA. Historical economic values from source 57 do not enter the observations or the Azure allowlist.",
+    "evidence": "wdi_vintages.csv"
+  },
+  "baseline_reviewed_on": "2026-11-25",
+  "baseline_reviews": [
+    {
+      "provider": "SBV statistical portal",
+      "automation": false,
+      "status": "pending_dataset_access_and_open_licence",
+      "indicators": [
+        "credit balance and credit growth by sector",
+        "deposits of economic organisations and households",
+        "total assets",
+        "system NPL",
+        "broad money",
+        "central USD/VND parity",
+        "daily VND interbank rates by tenor",
+        "deposit rates by tenor"
+      ],
+      "evidence": [
+        "https://mst.gov.vn/ke-hoach-trien-khai-va-cong-bo-danh-muc-du-lieu-mo-cua-nhnn-197152915.htm",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-42-vbhn-vpqh-44500-55559?format=pdf",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf",
+        "https://www.sbv.gov.vn/documents/d/sbv_portal/527697",
+        "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
+      ],
+      "finding": "Quyết định 297/QĐ-NHNN nêu danh mục dữ liệu mở. Điều 43 Luật Giao dịch điện tử cho phép tái sử dụng dữ liệu mở, kể cả thương mại, với ghi nguồn. Điều 26 NĐ 194/2025 yêu cầu tuân thủ công bố mở của tập dữ liệu. Bảng lãi suất giao dịch trực tuyến tra theo khoảng ngày, chưa xác minh API/tệp công khai có điều kiện khai thác tương ứng. HTTP HTTPS thông thường đến sbv.gov.vn/ trả 403 tại máy. Không suy quyền crawl từ việc công bố số liệu."
+    },
+    {
+      "provider": "NSO / NSDP Viet Nam",
+      "automation": false,
+      "status": "pending_dataset_open_licence",
+      "indicators": [
+        "quarterly national accounts",
+        "monthly CPI",
+        "IIP",
+        "merchandise trade",
+        "SBV interest rates and exchange rates"
+      ],
+      "evidence": [
+        "https://nsdp.nso.gov.vn/",
+        "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf",
+        "https://nsdp.nso.gov.vn/GSO-chung/SDMXFiles/GSO/CPIVNM.xml"
+      ],
+      "finding": "QĐ 1043/QĐ-CTK nêu danh mục, yêu cầu công bố mở. XML CPI kiểm tra qua HTTPS 200, SDMX 2.1, VN / PCPI_IX / M / 2019=100, Header.Prepared 2026-11-09; trang NSDP chỉ đưa metadata cho khảo sát tổ chức nhận tiền gửi. Chưa thấy công bố mở chỉ định trên tệp này. Tần suất GDP quý, CPI tháng phải giữ riêng với WDI năm."
+    },
+    {
+      "provider": "IMF",
+      "automation": false,
+      "status": "commercial_permission_required",
+      "indicators": [
+        "interest rates",
+        "monetary surveys",
+        "FSI NPL and assets",
+        "exchange rates"
+      ],
+      "evidence": [
+        "https://www.imf.org/en/about/copyright-and-terms",
+        "https://data.imf.org/en/Resource-Pages/IMF-API"
+      ],
+      "finding": "API SDMX 2.1 và 3.0 có tài liệu. Điều khoản IMF yêu cầu liên hệ copyright@imf.org khi có khả năng tái sử dụng thương mại. Không thu thập trực tiếp hoặc nhập kho thương mại theo giấy phép nghiên cứu."
+    },
+    {
+      "provider": "BIS bilateral exchange rates",
+      "automation": false,
+      "status": "conditional_commercial_upstream_review",
+      "indicators": [
+        "VND per USD, monthly end-of-period"
+      ],
+      "series_id": "WS_XRU/1.0/M.VN.VND.E",
+      "tested_url": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0/M.VN.VND.E?format=csv&startPeriod=2015-01&endPeriod=2015-12",
+      "evidence": [
+        "https://data.bis.org/help/legal",
+        "https://stats.bis.org/api-doc/v2/",
+        "https://www.bis.org/pages/statistics/xrusd-documentation.pdf",
+        "https://www.imf.org/en/about/copyright-and-terms"
+      ],
+      "finding": "CSV trả 12 kỳ trong 2015; phép thử hai kỳ gần nhất trả tới 2026-08. BIS cho tái bản kèm ghi nguồn, nêu bản dịch không chính thức và không thu thêm phí vì có dữ liệu BIS. Tài liệu phương pháp xếp Việt Nam vào nhóm chỉ dùng IMF IFS. Chưa chọn chuỗi này để phát hành thương mại. Chuỗi policy WS_CBPOL/M.VN không có dữ liệu ở lần thử."
+    },
+    {
+      "provider": "DBnomics",
+      "automation": false,
+      "status": "upstream_terms_required",
+      "indicators": [
+        "redistributed IMF and central bank series"
+      ],
+      "evidence": [
+        "https://docs.db.nomics.world/legal-terms/"
+      ],
+      "finding": "Điều kiện sử dụng của bên gốc áp dụng cho dữ liệu phân phối qua DBnomics. Dùng bản phát hành chính thức khi có đủ quyền."
+    },
+    {
+      "provider": "Vnstock",
+      "automation": false,
+      "status": "upstream_and_software_rights_not_verified",
+      "indicators": [
+        "macro and interest-rate series from third parties"
+      ],
+      "evidence": [
+        "https://github.com/thinh-vu/vnstock",
+        "https://www.vnstocks.com/docs/vnstock/gioi-thieu"
+      ],
+      "finding": "Thư viện là công cụ kết nối bên thứ ba. Chưa xác minh đồng thời quyền dùng phần mềm cho platform và quyền lưu trữ, hiển thị, phân phối dữ liệu từ nhà cung cấp gốc."
+    }
+  ],
+  "checked_on": "2026-11-27",
+  "norges_daily_fx": {
+    "code": "usd_vnd_norges_cross_mid_d",
+    "source": "Norges Bank",
+    "series_id": "EXR.B.USD.NOK.SP/EXR.B.VND.NOK.SP",
+    "unit": "VND/USD",
+    "frequency": "D",
+    "scope": "macro",
+    "observation_type": "indicative_spot_cross",
+    "definition": "Tỷ giá chéo tham khảo bằng VND trên một USD, do BIZMATH tính từ hai tỷ giá giữa thị trường của Norges Bank tại cùng thời điểm concertation (COLLECTION=C). Đầu vào ghi NOK/1 USD và NOK/100 VND. Tính 100 × giá USD / giá VND rồi làm tròn đến đồng gần nhất (half-even). Sai số làm tròn của hai báo giá nguồn được truyền vào kết quả. Tỷ giá trung tâm NHNN và tỷ giá mua/bán tại Việt Nam có định nghĩa riêng.",
+    "endpoint": "https://data.norges-bank.no/api/data/EXR/B.USD+VND.NOK.SP?format=csv&locale=en",
+    "reference_url": "https://www.norges-bank.no/en/topics/Statistics/exchange_rates/?id=VND&tab=currency",
+    "api_documentation": "https://www.norges-bank.no/en/topics/Statistics/open-data/guide-data-warehouse/",
+    "publication_frequency": "Norwegian business days, normally about 16:00 CET",
+    "rights_checked_on": "2026-11-28",
+    "rights_status": "commercial_with_attribution",
+    "license": "Norwegian Licence for Open Government Data (NLOD) 2.0",
+    "terms_url": "https://data.norge.no/nlod/en/2.0",
+    "license_evidence": "https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79/api-for-apne-data",
+    "permissions": {
+      "api_collection": true,
+      "store_api_responses": true,
+      "cloud_storage": true,
+      "process": true,
+      "derive": true,
+      "commercial_display": true,
+      "redistribute_published_values": true
+    },
+    "attribution": "Contains data under NLOD 2.0 distributed by Norges Bank. BIZMATH calculated and rounded the cross-rate. Cite the bank, source URL and licence; do not imply endorsement.",
+    "rights_scope": "Norges Bank registers its public exchange-rate API distribution under NLOD 2.0. Includes copying, adapting and commercial distribution of its published statistics subject to attribution and change notices. Third-party rights outside the grant are excluded. No independent upstream feed or full-text material is used.",
+    "extraction_method": "api_cross_rate"
+  },
+  "additional_reviews": [
+    {
+      "provider": "Banca d'Italia",
+      "checked_on": "2026-11-28",
+      "series": "Daily VND against USD (indicative cross)",
+      "source": "https://www.bancaditalia.it/compiti/operazioni-cambi/operating_instructions.pdf?language_id=1",
+      "terms": "https://www.bancaditalia.it/footer/copyright/index.html?com.dotmarketing.htmlpage.language=1",
+      "open_data_check": "https://www.dati.gov.it/opendata/api/3/action/package_search?fq=organization%3Abanca-d-italia&rows=300",
+      "decision": "REST time series documented. The bank's general copyright terms restrict commercial reuse except specifically open datasets. The AgID publisher query returned 80 datasets, none identifiable by title as this FX distribution. Commercial use and onward distribution of this particular series were not established. Collector disabled."
+    },
+    {
+      "provider": "World Bank / IMF IFS via WDI",
+      "series": "FR.INR.LEND",
+      "source": "https://api.worldbank.org/v2/sources/2/series/FR.INR.LEND/metadata?format=json",
+      "access": "https://api.worldbank.org/v2/country/VNM/indicator/FR.INR.LEND?source=2&format=json&date=2015:2026",
+      "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+      "decision": "Approved WDI distribution only; series metadata and VN indicator page identify CC BY 4.0, IMF IFS and annual frequency. Credit both providers. Data API HTTP 200; 2015–2023. Full permission dimensions in wdi_series.json."
+    },
+    {
+      "provider": "BIS bilateral exchange rates",
+      "series": "BIS,WS_XRU,1.0/D.VN..",
+      "source": "https://stats.bis.org/api/v1/data/BIS,WS_XRU,1.0/D.VN..",
+      "terms": "https://www.bis.org/about/legal/permitted-use-statistics",
+      "definition": "https://www.bis.org/pages/statistics/xrusd-documentation.pdf",
+      "decision": "Blocked access/coverage: SDMX daily VN test 1–5 Jan 2024 returned 404 (USD control D.US.. 200). Commercial use subject to no additional charge for inclusion and attribution. Not a central parity series. No connector enabled."
+    },
+    {
+      "provider": "State Bank of Viet Nam",
+      "source": "https://www.sbv.gov.vn/documents/d/sbv_portal/527697",
+      "terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
+      "decision": "Published schedule specifies daily central parity and interbank results, policy rates on change. A publication calendar does not establish historical API access or permission to collect and redistribute full files. Automated access, full-document local/cloud storage, processing and commercial republication unverified. See report_sources.json for periodic candidates."
+    }
+  ]
+}

@@ -1,29 +1,55 @@
-# Chạy và tích hợp dữ liệu vĩ mô, ngân hàng
+# Vận hành dữ liệu vĩ mô và ngân hàng
 
-Đã kiểm tra với Python 3.12. Từ thư mục gốc chạy `python -m pip install -r requirements.txt`. Cài thêm `python -m pip install -r requirements-azure.txt` cho SDK và bộ test Azure. WDI/GEM và kho World Bank dùng endpoint công cộng.
+Chạy từ thư mục gốc với Python 3.12. Platform có thể đọc ngay CSV phát hành trong Git. Các lệnh thu thập, kiểm định nguyên bản và replay sau đây dành cho máy vận hành có kho raw và manifest hợp lệ. Cài `python -m pip install -r requirements.txt`. Cài `python -m pip install -r requirements-azure.txt` để kiểm thử hoặc dùng Azure.
 
-| Lệnh | Tác dụng |
-| --- | --- |
-| `python -m src.data_collection.macro_collector backfill` | Kiểm tra lại toàn bộ khoảng từ 2015 đến năm hiện tại, lưu các phản hồi API được phép và xuất dataset. |
-| `python -m src.data_collection.macro_collector update` | Rà soát năm hiện tại và hai năm trước. Sau 30 ngày kể từ lần rà soát toàn bộ của từng chuỗi, lệnh tự kiểm tra lại lịch sử. Sổ đối chiếu trong repo được đọc lại toàn bộ mỗi lần chạy. |
-| `python -m src.data_collection.macro_collector daily` | Chạy cập nhật ngay rồi lặp lúc **08:00 giờ Việt Nam** khi tiến trình và máy đang hoạt động. Dừng bằng Ctrl+C. Có thể dùng Windows Task Scheduler gọi riêng lệnh `update` nếu cần khởi động cùng máy. |
-| `python -m unittest discover -s tests -v` | Kiểm thử bộ đọc nguồn, cập nhật, tính toàn vẹn, file platform và phương pháp benchmark. Backfill trước để chạy cả phép so sánh với bản raw trên máy. |
+```powershell
+python -m src.data_collection.macro_collector backfill
+python -m src.data_collection.macro_collector update --reports --scheduled
+python -m src.data_collection.verify_production
+python -m src.data_collection.replay_updates --holdout-year 2025 --end-year 2026
+python -m src.data_collection.indicator_inventory
+python -m unittest discover -s tests -v
+```
 
-Nếu checkout không có `data/raw/macro/objects/`, test `test_published_world_bank_values_match_raw_observations` tự skip vì không thể đối chiếu raw. Chạy backfill sẽ tải lại phản hồi API hiện tại và cho phép chạy phép đối chiếu đó.
+## Thu thập và tái lập
 
-Dùng `--data-dir THU_MUC` sau tên chế độ để chạy vào kho riêng. Mã thoát 0 biểu thị các chuỗi hoạt động đã xử lý thành công. Nếu một lần lấy dữ liệu lỗi, log ghi mã chuỗi và lỗi, lệnh trả 1 sau khi xử lý các chuỗi còn lại. Chạy lại `update` để thử lại. Hai tiến trình cùng ghi một kho sẽ bị chặn bởi khóa hệ điều hành.
+- WDI/GEM dùng trục năm, quý hoặc tháng do nhà cung cấp công bố. Các yêu cầu tải mới lấy từ 2015 hoặc kỳ bắt đầu muộn hơn của nguồn. Các kỳ trước 2015 đã lưu vẫn đọc được từ kho local. Lượt cập nhật thường kiểm 3 năm, 6 quý hoặc 15 tháng cuối tùy chuỗi. Lần rà soát khi nguồn sửa lịch sử tái dùng các cửa sổ đã xác minh. Bản gốc và các phiên bản ở `data/raw/macro/`.
+- API SDMX Norges Bank trả CSV cho hai mã B.USD.NOK.SP và B.VND.NOK.SP trong một lần tải. Collector giữ cùng fixing và ngày giữa hai chân. Coverage liệt kê ngày chỉ có một chân từ ngày ghép được đầu tiên. Cuối tuần, ngày nghỉ và các ngày nguồn không trả cả hai chân không được nội suy. Chuỗi dùng attribution và điều khoản NLOD trong [source registry](../data/metadata/source_review.json).
+- API Documents & Reports của World Bank phân trang các ấn bản Viet Nam Macro Monitoring. Python đối chiếu hai mã định danh với OKR và kiểm tra giấy phép từng ấn bản trước khi tải. Ba bản CC BY có ghi nguồn số liệu tài chính riêng. Các bản CC BY-NC hoặc chưa ghép được giữ metadata. [Quyền và đối chiếu từng nguồn](../data/metadata/report_sources.json).
+- Niên giám thống kê được khám phá qua API bài đăng của Cục Thống kê. Python tải PDF từ trang ấn bản, kiểm tra tên/năm trên trang thư mục sách, trích chương tổng quan và tài khoản quốc gia theo bookmark. Phiên bản đã xác minh tra được theo SHA-256 và số trang PDF. Các hàng tiền tệ được đối chiếu tổng và thành phần. Năm xuất hiện trong hai niên giám dùng số của bản mới hơn. [Nguồn và điều kiện sử dụng](../data/metadata/report_sources.json).
+- API khám phá của World Bank OKR tìm các ấn bản Taking Stock / Viet Nam Economic Update. Collector chỉ tải PDF tiếng Anh có định danh, kích thước, checksum của nhà phát hành và giấy phép CC BY khớp URI trên ấn bản. `update` tái dùng PDF đã kiểm tra khi checksum nhà phát hành giữ nguyên. Mỗi SHA mới tạo phiên bản tài liệu. Quyền bị rút khiến kết quả của tài liệu hết điều kiện xuất.
+- Python chuyển PDF thật thành JSON chứa số trang vật lý và văn bản native tại `data/raw/reports/converted/<sha256>/`. Parser Taking Stock đọc mọi trang, yêu cầu chủ thể, giá trị phần trăm, cơ sở YoY/YTD và tháng/năm cùng ngữ cảnh. Ứng viên mơ hồ, số dự kiến, mâu thuẫn hoặc ngoài phạm vi chuyển sang hàng đợi local `data/metadata/report_review_queue.csv`. Sửa quy tắc và chạy lại parser khi cần. Các câu không nhận diện được chỉ thể hiện qua giới hạn độ phủ.
+- `daily --reports` xét các nguồn đến hạn lúc khởi động và 22:15 giờ Việt Nam khi máy và tiến trình local đang chạy. Norges Bank công bố tỷ giá khoảng 16:00 CET ngày làm việc và nghỉ 24/12. BIZMATH dùng cửa sổ 22:15 ICT quanh năm, kiểm tra từ thứ Hai đến thứ Sáu trừ 24/12 và đối chiếu 14 ngày chồng lấn. Một lần chạy thủ công buổi sáng vẫn cho phép lượt kiểm tra sau công bố cùng ngày. Ngày lễ khác có thể trả dữ liệu cũ. [FAQ tỷ giá Norges Bank](https://www.norges-bank.no/en/topics/statistics/exchange_rates/valutakursar-faq)
+- GEM cập nhật cơ sở dữ liệu hằng ngày, WDI có các đợt cập nhật theo quý. Hai nhà cung cấp chưa ấn định ngày phát hành riêng cho từng chuỗi Việt Nam trong các tài liệu đã đối chiếu. Khoảng kiểm tra local của BIZMATH là 7 ngày cho GEM tháng, 14 ngày cho GEM quý và 28 ngày cho WDI năm. Các ấn bản niên giám NSO, Taking Stock và Macro Monitoring đã thu được giữ để đọc và tái lập tại local. Đã dừng khám phá và tải ấn bản mới từ các luồng PDF này. Tác vụ NHNN chỉ được bật theo quyền của từng bộ. [Registry báo cáo](../data/metadata/report_sources.json)
 
-## Báo cáo và lịch cập nhật
+Trên máy vận hành, Windows Task Scheduler chạy tác vụ `BIZMATH-Macro-Update` lúc 22:15 giờ Việt Nam. Lệnh là `pythonw -B -m src.data_collection.macro_collector update --reports --scheduled` từ gốc repo. Máy cần hoạt động, có mạng, người dùng đã đăng nhập và đáp ứng điều kiện nguồn điện của tác vụ. Windows được cấu hình chạy bù khi có thể. Tác vụ chỉ thu thập local cho các nguồn đủ quyền và đến hạn. Trên máy đã đăng ký, dùng một mình tác vụ này để tránh chạy song song với lệnh `daily`. Xem lần chạy kế tiếp và kết quả lần trước bằng `Get-ScheduledTaskInfo -TaskName BIZMATH-Macro-Update`.
 
-`python -m src.data_collection.macro_collector backfill --reports` chạy cả hai luồng. Dùng `update --reports` cho lần kế tiếp hoặc `daily --reports --azure plan` để tiến trình local kiểm kê Azure sau mỗi lần cập nhật. Có thể chạy riêng `python -m src.data_collection.report_archive update`. Lỗi mạng được ghi theo tài liệu hoặc theo nguồn.
+Kho giữ một bản gốc theo SHA-256, các cửa sổ và snapshot trỏ tới bản gốc. Bản Excel inventory phục vụ review local và có thể xuất lại từ CSV sau restore. Kho raw và bằng chứng kiểm toán được quản lý trên máy vận hành. [Độ phủ lịch sử](../data/metadata/historical_coverage.csv)
 
-[Catalog](../data/metadata/document_catalog.csv) lập chỉ mục các ấn bản NSO, NHNN và các tổ chức quốc tế. API của World Bank Open Knowledge Repository cung cấp metadata và checksum của PDF tiếng Anh. Pipeline kiểm tra giấy phép từng ấn bản, kích thước, checksum và cấu trúc PDF. Bản gốc nằm tại `data/raw/reports/objects/<sha256>.pdf`. Khi checksum của nguồn giữ nguyên, update kiểm tra bản local. PDF điều chỉnh có SHA-256 và dòng phiên bản riêng. Các mục chỉ lưu metadata có trường `storage_reference` trống. Điều khoản và lý do nằm trong [registry tài liệu](../data/metadata/report_sources.json).
+Các đường dẫn replay đã hợp nhất bằng hard link cùng trỏ tới một tệp NTFS. Đọc trực tiếp được ở từng đường dẫn. Ghi đè tại chỗ sẽ đổi mọi bản liên kết. Collector ghi phiên bản mới theo SHA-256 và thay tệp bằng thao tác nguyên tử. Khi chuyển máy, cần sao lưu riêng các raw object và manifest được phép lưu. Git clone chỉ mang theo tệp được theo dõi. Sao chép theo đường dẫn hoặc giải nén ZIP có thể tốn thêm dung lượng vì tạo các bản độc lập. Đối chiếu từng SHA-256 sau phục hồi. Trên Windows, Azure restore chuyển tệp đã kiểm định vào đích bằng thao tác đổi tên nguyên tử. Trên POSIX, thư mục đích cần hỗ trợ hard link.
+- Để kiểm tra các API và PDF đã lưu, chạy `python -m src.data_collection.verify_production --rebuild` trên máy có raw và manifest tương ứng. Dùng bản restore của snapshot đã phát hành để lấy các CSV và các object được cấp quyền sau khi chuyển máy.
+- Các file PDF gốc ở `data/raw/reports/objects/<sha256>.pdf`. Backfill từ nguồn chỉ khôi phục được phiên bản còn được công bố. Giữ kho raw và requests index riêng khi cần bảo toàn đúng vintage. Bản sao Azure chỉ có thể restore sau khi đã upload manifest.
+- [Bản Excel](../data/metadata/indicator_inventory.xlsx) là snapshot review. Chạy lại CSV bằng lệnh inventory ở trên. Để xuất lại Excel, chạy `node src/data_collection/export_inventory.mjs` trong môi trường có Node, Python và `@oai/artifact-tool` (có thể đặt `NODE_PATH` tới thư mục node_modules chứa package). Pipeline production chạy độc lập với công cụ tạo Excel.
 
-Đối với trang đã duyệt, pypdf trích số từ thuyết minh của PDF có đúng SHA-256. Khi nguồn đổi phiên bản, cần duyệt lại trang và câu chứa số. Bảng trích xuất giữ trang gốc, kỳ, cơ sở so sánh và độ chính xác của ngày công bố. Với PDF lãi suất NHNN do nhóm nhận hợp pháp, chạy `python -m src.data_collection.review_deposit_pdf --help` để xem cách nhập file local, tháng, URL và bằng chứng quyền xử lý. Lệnh in số liệu gợi ý ra stdout. Người phụ trách kiểm tra cận lãi suất, kỳ hạn, ngày công bố và quyền sử dụng trước khi thêm vào [sổ ngân hàng](../data/metadata/banking_releases.json).
+## Backfill NHNN
+
+Để chạy giao diện tải tự động, cài `python -m pip install -r requirements-sbv.txt` và `python -m playwright install chromium`. Chủ dự án duyệt tải lịch sử qua nút tải công khai của tám bộ cho nghiên cứu local. Chạy tuần tự `python -m src.data_collection.sbv_export backfill --local-research --dataset 404 --start 2015-01-01` hoặc `python -m src.data_collection.sbv_pdf --backfill --start 2015-01-01` cho PDF 23. Bộ 404 dùng khoảng ngày ngắn hơn khi file đạt 1.000 dòng. Python lưu bản gốc theo SHA-256, biên nhận từng khoảng và thông báo của cổng. Kiểm định kinh tế, quyền xuất bản và quyền Azure áp dụng riêng. [Hồ sơ quyền từng bộ](../data/metadata/source_review.json)
+
+## Độ mới và tính liên tục
+
+Sau mỗi lượt backfill/update, pipeline phân loại dữ liệu và cập nhật inventory CSV. Bảng MVP gồm ACTIVE và DELAYED có bằng chứng công bố liên tục. Với WDI năm, GEM tháng, GEM quý và tỷ giá ngày, ngưỡng cảnh báo/quá hạn tính từ cuối kỳ lần lượt là 400/630, 65/185, 120/275 và 5/14 ngày lịch. Đây là ngưỡng vận hành BIZMATH. Ngày công bố, độ trễ chính thức và ngày công bố kế tiếp giữ trống hoặc ghi chưa xác định khi thiếu bằng chứng. Bảng độ mới ghi riêng kết quả poll và trạng thái độ trễ. Một lần poll thành công có thể trả NO_NEW_DATA khi dữ liệu đã quá hạn. Lượt API có kỳ mới ghi UPDATED. Lượt chỉ điều chỉnh hoặc thu hồi khóa ghi REVISED. Trường last_new_observation chỉ thay đổi khi thêm kỳ. [Theo dõi từng mã](../data/metadata/series_freshness.csv).
+
+Replay kiểm tra hai cửa sổ năm tham chiếu tách biệt qua API thật với cùng parser. Kết quả phản ánh số liệu hiện do nguồn cung cấp, gồm cả các điều chỉnh sau kỳ quan sát. Để so sánh đúng vintage cần giữ bản raw và SHA của lần tải đó. [Kết quả replay](../data/metadata/update_replay.csv) và [đối chiếu nguồn cho các mục tiêu ngân hàng](../data/metadata/p0_source_audit.json).
+
+Mỗi 30 ngày, Python đọc danh mục phiên bản WDI tại API nguồn 57. Với 12 mã WDI, pipeline so sánh năm Việt Nam mới nhất giữa bản cuối của hai năm trước và các ấn bản cuối quý có sẵn trong cửa sổ 400 ngày gần nhất. Tháng 4/2026, NPL mới đến 2022. Đến bản tháng 7/2026, WDI đã bổ sung đến 2024. NPL được giữ DELAYED tối đa 1.095 ngày từ cuối kỳ khi bằng chứng còn mới (đã kiểm tra trong 90 ngày), bản so sánh nằm trong 400 ngày và năm mới nhất khớp bảng hiện hành. Nếu bằng chứng hết hạn, pipeline quay về ngưỡng WDI thông thường. [Kết quả qua các ấn bản](../data/metadata/wdi_vintages.csv).
 
 ## Azure Blob Storage
 
-Module dùng `AzureCliCredential`, tài khoản `bizmathstorage2026` và bốn container private đã có. Thiết lập biến môi trường theo [file mẫu](../.env.example) trong shell chạy lệnh. Phản hồi API thuộc `raw-data`, PDF thuộc `documents`, CSV chuẩn hóa và số trích xuất thuộc `processed`, catalog và registry thuộc `metadata`. Blob dữ liệu nằm dưới `macro-industry/objects/`. Manifest trong `metadata/macro-industry/snapshots/` ánh xạ object về đường dẫn local. Bản cũ được giữ để kiểm chứng.
+Lấy mã manifest, checksum và số quan sát từ [biên nhận phát hành](../data/metadata/azure_publication.json). Snapshot dùng bốn container private. Lệnh `plan` kiểm tra phần tăng thêm và trần dung lượng mặc định 64 MiB. Lịch sử nghiệm thu và giới hạn đã duyệt cho từng lần chuyển được ghi trong [báo cáo phát hành](../BIZMATH_FULL_REVIEW.md).
+
+Snapshot v3 gồm hai bảng MVP/supporting, series_freshness, wdi_vintages, update_replay và p0_source_audit. Bộ lập kế hoạch đối chiếu quyền hiện tại, bản gốc API/PDF, kết quả replay và nội dung hai bảng xuất. Restore kiểm tra SHA-256, quyền và dữ liệu liên quan trong thư mục tạm trước khi xuất sang đích. Thời điểm phát hiện quan sát lần đầu thuộc nhật ký của máy lập snapshot. Snapshot v2 cũ vẫn dùng được.
+
+Module dùng `AzureCliCredential`, địa chỉ storage account trong biến môi trường và bốn container private đã có. Thiết lập biến môi trường theo [file mẫu](../.env.example) trong shell chạy lệnh. Phản hồi API thuộc `raw-data`, PDF thuộc `documents`, CSV chuẩn hóa và số trích xuất thuộc `processed`, catalog và registry thuộc `metadata`. Blob dữ liệu nằm dưới `macro-industry/objects/`. Manifest trong `metadata/macro-industry/snapshots/` ánh xạ object về đường dẫn local. Bản cũ được giữ để kiểm chứng.
 
 | Lệnh sau `python -m src.data_collection.azure_sync` | Kết quả |
 | --- | --- |
@@ -33,87 +59,47 @@ Module dùng `AzureCliCredential`, tài khoản `bizmathstorage2026` và bốn c
 | `push --cost-reviewed` | Sau khi rà soát dry-run, hạn mức và chi phí, upload object mới và ghi manifest khi đã đủ dữ liệu. |
 | `pull --snapshot HASH --dest THU_MUC` | Dry-run khôi phục bằng hash do push trả về. Thêm `--apply --cost-reviewed` để khôi phục thật. `--reuse-dir BAN_CU` tái sử dụng file trùng SHA-256. |
 
-Ngày 27/11/2026, phép thử thực tế đã xác minh file 51 byte trong container metadata và lần chạy lại nhận đúng blob đã có. Billing của subscription trả về số dư 100 USD. Hạn mức Hot LRS miễn phí còn lại chưa xác minh được. Lần đồng bộ hàng loạt dừng ở dry-run. [Kiểm tra mức sử dụng miễn phí](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/check-free-service-usage) · [API số dư credit](https://learn.microsoft.com/en-us/rest/api/consumption/credits/get?view=rest-consumption-2024-08-01).
+## Đọc dữ liệu trên platform
 
-## Đọc dữ liệu
+Trên máy cần restore, đăng nhập Azure CLI bằng danh tính có quyền đọc blob trong bốn container, ví dụ Storage Blob Data Reader. Chọn thư mục đích mới cho mỗi lần restore. Từ gốc repo, lập kế hoạch tải tới một thư mục mới bằng PowerShell.
 
-```python
-from decimal import Decimal
-from src.data_collection.macro_collector import indicator_catalog, read_observations
-
-catalog = indicator_catalog()
-for row in read_observations(code="system_credit_stock_a", scope="banking_system"):
-    print(row["period"], Decimal(row["value"]), row["unit"], row["source_status"])
-print(catalog["system_credit_stock_a"]["attribution"])
+```powershell
+$release = Get-Content -Raw data/metadata/azure_publication.json | ConvertFrom-Json
+$dest = Join-Path ../restored-production $release.snapshot_sha256
+python -m src.data_collection.azure_sync pull --snapshot $release.snapshot_sha256 --dest "$dest" --max-bytes 134217728
 ```
 
-Hai đầu ra công khai là [số liệu dạng dài](../data/processed/macro_observations.csv) và [độ phủ thực tế](../data/processed/macro_coverage.csv). Khóa, đơn vị, điểm gãy và bằng chứng quyền được mô tả trong [từ điển dữ liệu](../data/metadata/data_dictionary.md). Platform có thể đọc CSV trực tiếp hoặc dùng hai hàm trên. [Hợp đồng với Tấn và Quỳnh](bank_benchmarks.md) mô tả quy trình tạo benchmark khi có snapshot chỉ tiêu từng ngân hàng.
+Lệnh trên chỉ lập kế hoạch. Khi đã duyệt chi phí cho lượt tải trên máy đích, thêm `--apply --cost-reviewed` và chọn thư mục trống. Công cụ kiểm SHA-256 của manifest và nội dung từng object, sau đó tái kiểm quyền. Từ gốc repo có thể dùng ngay bản khôi phục như sau.
 
-## Phạm vi cập nhật và quyền khai thác
+```python
+import json
+from pathlib import Path
+from src.data_collection.sustainability import read_mvp_observations
 
-| Nguồn | Kết luận sử dụng |
-| --- | --- |
-| World Bank Indicators API v2 | 11 chuỗi WDI năm và 6 chuỗi GEM tháng/quý. Bộ đọc xác nhận mã cơ sở dữ liệu, Việt Nam, mã chỉ tiêu, kỳ và số bản ghi từng lần tải. Quyền CC BY 4.0 theo metadata của từng chuỗi WDI và catalog GEM. Ghi công World Bank, bộ dữ liệu và nhà cung cấp nêu trong registry. Gửi kèm giấy phép, điều khoản và ghi chú chuẩn hóa khi chia sẻ. [Điều khoản](https://www.worldbank.org/ext/en/legal/terms-conditions/datasets) · [GEM](https://datacatalog.worldbank.org/search/dataset/0037798/global-economic-monitor) |
-| Niên giám NSO, báo cáo và quyết định NHNN | Sổ do BIZMATH lập từ các số liệu, mốc thời gian và mức lãi suất đã đối chiếu. Cơ sở sử dụng các sự kiện/số liệu và giới hạn truy cập nằm trong từng registry. Người phụ trách tra ấn bản mới, xác nhận phạm vi, đơn vị, số trang và tình trạng sơ bộ trước khi cập nhật sổ. Việc chạy pipeline sau đó tự chuẩn hóa và kiểm tra lại. Quyền đối với bản trình bày, PDF và tải tự động cần xét riêng. [Luật Sở hữu trí tuệ, Điều 15](https://vanban.chinhphu.vn/?docid=219876&pageid=27160) · [Danh mục NSO](https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf) |
-| NSDP, SBV, IMF, BIS, DBnomics, Vnstock | URL đã khảo sát, phương pháp truy cập, quyền còn thiếu và kết quả thử nằm trong [official_sources.json](../data/metadata/official_sources.json). NSDP có XML CPI. Portal SBV chưa cung cấp luồng lịch sử ổn định, có quyền phù hợp cho sản phẩm. Quyết định đưa một chỉ tiêu vào danh mục mở chưa xác nhận điều kiện tự động khai thác từng tệp. Dữ liệu IMF trực tiếp và các bản phân phối lại cần xét điều khoản của nguồn gốc. |
-| ADB KIDB và ADB Data Library | Kiểm tra ngày 25/11/2026. API KIDB v5 trả CSV cho `DF_MF/A..VIE`, có đơn vị, hệ số nhân và nhà cung cấp từng dòng. Dữ liệu tiền tệ Việt Nam có xuất xứ SBV/IMF. Điều khoản KIDB yêu cầu kiểm tra quyền của nhà cung cấp gốc. Chưa bật bộ thu thập. Trang bộ SME Monitor của Data Library trả HTTP 403 khi kiểm tra từ máy local. [API](https://kidb.adb.org/api) · [Điều khoản KIDB](https://kidb.adb.org/terms) · [Điều khoản Data Library](https://data.adb.org/terms-use-data) |
+release = json.loads(Path("data/metadata/azure_publication.json").read_bytes())
+data = Path("../restored-production") / release["snapshot_sha256"] / "data"
+rows = list(read_mvp_observations(data))
+assert len(rows) == release["views"]["mvp"]["observations"]
+credit = list(read_mvp_observations(data, code="nso_yb_credit_stock_eoy_a"))
+```
 
-Dữ liệu liên ngân hàng là các ngày có số liệu đã đối chiếu. Dữ liệu tài sản hệ thống có khoảng trống giữa các ấn bản được xác minh. Tỷ giá trung tâm hằng ngày, lịch sử liên ngân hàng theo kỳ hạn, M2 đúng định nghĩa NHNN, IIP, tổng mức bán lẻ, FDI đăng ký và thực hiện chưa có luồng tự động đủ căn cứ để phát hành. Kim ngạch hàng hóa đã có qua WDI/GEM. Dữ liệu đầu tư nước ngoài ròng theo cán cân thanh toán có định nghĩa khác FDI đăng ký và thực hiện.
+Để lọc theo nhóm chỉ tiêu, nguồn, đơn vị, tần suất, trạng thái kiểm định hoặc khoảng ngày, dùng giao diện chung dưới đây. `start` và `end` bao gồm hai biên, tính theo ngày cuối kỳ quan sát. Với dữ liệu PDF, bộ lọc nguồn tra nhà xuất bản qua mã và phiên bản trong catalog. Có thể chọn `layer="supporting"` để tra cứu lịch sử.
 
-## Kiểm tra bản gốc, chạy lại và điều chỉnh
+```python
+from src.data_collection.sustainability import read_published_observations
 
-Phản hồi API được giữ nguyên trong `data/raw/macro/objects/<sha256>`. `requests.json` ánh xạ URL tới mã băm, thời điểm tải và các phiên bản trước. Khu vực raw nằm ngoài Git theo cấu hình có sẵn. File đã lưu được giữ lại để đối chiếu. URL có ETag hoặc Last-Modified sẽ được kiểm tra bằng HTTP có điều kiện. Với nguồn thiếu hai header này, lệnh vẫn cần tải cửa sổ yêu cầu để phát hiện sửa đổi. Nội dung trùng chỉ chiếm một bản trên đĩa.
+credit = list(read_published_observations(
+    data, layer="mvp", code="nso_yb_credit_stock_eoy_a", scope="banking_system",
+    frequency="A", source="NSO", validation_status="validated",
+    start="2020-01-01", end="2025-12-31",
+))
+```
 
-**Tái tạo raw cache.** Các phản hồi World Bank WDI/GEM có thể tải lại từ API bằng `python -m src.data_collection.macro_collector backfill`. Backfill lấy phản hồi API hiện tại. Nếu cần chứng minh chính xác một vintage đã quan sát trước đó, giữ cache local ở `data/raw/macro/` trong kho lưu trữ nhóm được phép sử dụng. Bản cache cũ không thể bảo đảm tái tạo từ API nếu nhà cung cấp đã sửa chuỗi. `requests.json`, `series_state.json` và `writer.lock` là chỉ mục/trạng thái/khóa chạy local, không phải tài liệu nguồn. Sổ số liệu NSO/NHNN và metadata được version trong repository, nhưng file PDF gốc không được lưu tại đây. Khi cần kiểm chứng tài liệu gốc, lưu bản được phép trong kho tài liệu của nhóm và giữ đường dẫn cùng trang trong registry. Không đưa PDF, credential hoặc cache vào Git nếu chưa xác nhận quyền phân phối.
+Đọc bảng PDF theo `code,period` và nối `document_id,document_version` sang catalog. Định nghĩa, đường dẫn CSV, quy tắc kiểm định và quyền xuất có trong [data dictionary](../data/metadata/data_dictionary.md). Bộ so sánh 27 ngân hàng chờ dữ liệu của Tấn và Quỳnh theo [data contract](bank_benchmarks.md).
 
-Pipeline xác thực toàn bộ kết quả của từng chỉ tiêu trước khi sửa dữ liệu đã xuất. Giá trị mới thay thế cùng khóa, giá trị `null` do API trả về rút quan sát đó khỏi dataset. Một kỳ vắng khỏi phản hồi không đủ để rút số cũ. Sổ thủ công là snapshot đầy đủ và có thể sửa cả ngày của một quan sát. File CSV được thay nguyên tử để bên đọc nhận một bản hoàn chỉnh. Khi cần theo dõi thời điểm người dùng thực sự biết số liệu, dùng ngày công bố đã xác minh và đúng ấn bản gốc.
 
-Các kiểm thử tái hiện thêm kỳ mới, sửa số gần đây và sửa lịch sử, rút số, lỗi nguồn, truy vấn có điều kiện, khóa ghi, đối chiếu từng giá trị WDI/GEM với JSON gốc và đọc kết quả benchmark. Các phép thử thay đổi dùng fixture trong thư mục tạm. Dataset công khai chỉ chứa quan sát từ nguồn thực.
+## Xử lý lỗi thường gặp
 
-**Lần kiểm tra ngày 26/11/2026.** Đã chạy backfill từ API và các sổ đối chiếu, đọc được 947 quan sát thuộc 30 chuỗi qua interface Python. Đã đối chiếu 856 giá trị WDI/GEM với raw và 51 quan sát niên giám với trang nguồn, gồm cả hai thành phần tiền gửi. Chạy lại backfill và một lượt cập nhật thật từ chế độ daily giữ nguyên SHA-256 của cả hai CSV. Cả 20 kiểm thử đạt trên Python 3.12, gồm phép kiểm tra tăng trưởng tín dụng với số dư cùng phạm vi qua hai năm liên tiếp. Lần thử daily đã dừng tại bước chờ. Chưa có dashboard triển khai trong checkout này.
-
-## File bàn giao
-
-### Độ phủ đối chiếu ngày 27/11/2026
-
-Dataset chính có 1.119 quan sát, gồm đủ 947 giá trị của Phase 1. Trong 63 chuỗi, 17 dùng API và 46 đọc sổ đối chiếu. Tỷ lệ lấy số liệu tự động từ nguồn là 27,0%. Bảng trích xuất có thêm 7 số liệu tín dụng trên 2 chuỗi World Bank. Bảng hiệu lực có 36 khoảng của 3 lãi suất. Hai bảng này được tính riêng với số quan sát của dataset chính.
-
-Kho có 79 mục, gồm 14 PDF gốc (60.936.219 byte) và 65 mục chỉ lưu metadata. World Bank có 21 ấn bản giai đoạn 2015–2026, trong đó 14 PDF đủ quyền thuộc các năm 2015–2022. NSO có 4 niên giám và các báo cáo kinh tế, ngân hàng. NHNN có báo cáo thường niên, quyết định và bản tin. Catalog còn ghi nhận IMF Article IV 2025 và ADB Asian Development Outlook 2026. Một quyết định NHNN năm 2014 là căn cứ cho lãi suất đầu năm 2015. Lọc theo `publisher, report_type, reference_period, download_status` để xem chi tiết từng ấn bản.
-
-Đã chạy backfill và update trực tuyến, đối chiếu 14 mã băm và kích thước PDF với catalog, kiểm tra bảng trích xuất và kiểm định toàn bộ khóa quan sát. Bộ unittest trên máy có cả raw và SDK Azure gồm 43 test đạt. Phép thử upload/download một file là tích hợp Azure thực. Kiểm thử snapshot, giới hạn dung lượng, khôi phục có kiểm tra hash và lỗi ghi đè dùng bộ giả lập trong thư mục tạm. Các PDF, cache và khóa tiến trình nằm dưới `data/raw/`, ngoài Git.
-
-Lượt update sau backfill giữ nguyên SHA-256 của bốn CSV dữ liệu và catalog. Dry-run có đối chiếu Azure ghi nhận 64 file đủ quyền, tổng 61.694.264 byte, toàn bộ là object mới. Manifest dự kiến thêm 12.791 byte. Có 65 mục chỉ chuyển thông tin thư mục qua catalog. Tiền tố của module trên Azure hiện có một blob thử 51 byte.
-
-| Chỉ tiêu | Độ phủ và giới hạn so sánh |
-| --- | --- |
-| Liên ngân hàng | Qua đêm có 4 ngày trong 2022–2026. Ngày 25/11/2026 có thêm 1 tuần, 2 tuần, 1, 3, 6 và 9 tháng. Lịch sử ngày còn gián đoạn. |
-| Lãi suất điều hành | Ba công cụ có khoảng hiệu lực từ 01/01/2015 đến ngày rà soát 27/11/2026. Mốc đầu dựa trên QĐ 496 năm 2014. |
-| Lãi suất huy động | Bình quân năm kỳ hạn 3, 6 và 12 tháng có đủ 2015–2025. Hai khoảng kỳ hạn từ 1 đến dưới 6 tháng và từ 6 đến 12 tháng có tháng 3, 6, 7/2025. |
-| Tín dụng | Dư nợ năm 2015–2025 tách tại điểm gãy 2018. Có thêm hai số dư trong 2026, 13 mốc YTD từ 24/06/2024 tới 30/09/2026 và một mốc YoY ngày 30/09/2026. |
-| Tiền gửi và cung tiền | Chuỗi tiền gửi năm 2015–2025 có đổi phân tổ. Tiền gửi dân cư và tổ chức kinh tế có số dư tháng 6–8/2026. Tổng phương tiện thanh toán theo NHNN có số dư tháng 8/2026. Huy động vốn YTD, tổng phương tiện thanh toán YTD và broad money IFS là các khái niệm riêng. |
-| Tổng tài sản và nợ xấu | Tài sản có mốc 2018, bảng năm 2020–2023 và số ước gần 28,9 triệu tỷ đồng cuối 2025 cho 127 TCTD. NPL theo IMF FSI có 2015–2024. Nợ xấu nội bảng NHNN có tháng 12/2018, 3/2019 và 12/2020. Phạm vi các nhóm tổ chức khác nhau. |
-| USD/VND | Tỷ giá trung tâm có 3 ngày từ 04/01/2016 tới 26/11/2026, bình quân năm 2019–2025. Chuỗi tỷ giá bình quân tháng GEM tới tháng 8/2026. |
-| GDP, CPI và thương mại | GDP thực YoY của NSO đến quý III/2026, bao gồm số quý I và II đã chỉnh lý. CPI MoM, CPI YoY, xuất khẩu và nhập khẩu hàng hóa NSO có 10 tháng đầu 2026. GDP quý điều chỉnh mùa vụ của GEM đến quý II, CPI và kim ngạch tháng của GEM đến tháng 7/2026. |
-| IIP, bán lẻ và FDI | Có 10 kỳ tháng trong 2026 cho IIP YoY, doanh thu bán lẻ và dịch vụ theo giá hiện hành, vốn nước ngoài đăng ký lũy kế và FDI thực hiện lũy kế. |
-
-Sổ số liệu nội địa cần người duyệt thêm từng ấn bản. SBV có bảng trực tuyến và công bố định kỳ, nhưng quyền tự động tải lịch sử và tái phân phối từng tập dữ liệu còn cần xác nhận. Phép thử API GEM `RETSALESSA` không trả giá trị cho Việt Nam trong cửa sổ kiểm tra. `IPTOTNSKD` trả sản lượng công nghiệp theo USD cố định, khác chỉ số IIP do NSO công bố. Benchmark chờ snapshot có cỡ mẫu, kỳ, phạm vi hợp nhất và định nghĩa chỉ tiêu của Tấn và Quỳnh.
-
-| Đầu ra Phase 2 | File |
-| --- | --- |
-| Dữ liệu có thể đọc ngay | [Quan sát](../data/processed/macro_observations.csv), [độ phủ từng chuỗi và kỳ thiếu](../data/processed/macro_coverage.csv), [khoảng hiệu lực](../data/processed/policy_rate_intervals.csv), [số trích xuất](../data/processed/report_extracted_facts.csv), [catalog](../data/metadata/document_catalog.csv) |
-| Collector bổ sung | [Số liệu hoạt động ngân hàng](../src/data_collection/banking_releases.py), [báo cáo kinh tế NSO](../src/data_collection/nso_releases.py), [PDF tháng do nhóm cung cấp](../src/data_collection/review_deposit_pdf.py) |
-| Tài liệu gốc và lưu trữ | [Kho báo cáo](../src/data_collection/report_archive.py), [đồng bộ Azure](../src/data_collection/azure_sync.py), [quyền theo nguồn tài liệu](../data/metadata/report_sources.json) |
-| Kiểm thử Phase 2 | [Ngân hàng](../tests/test_banking_releases.py), [truy xuất nguồn](../tests/test_release_provenance.py), [tài liệu](../tests/test_report_archive.py), [đồng bộ](../tests/test_azure_sync.py) |
-
-Các file tích hợp được chỉnh trong đợt này gồm `README.md`, `requirements.txt`, `requirements-azure.txt`, `.env.example`, `docs/data_sources.md`, các module `macro_collector.py`, `macro_http.py`, `official.py`, `wdi.py`, cùng data dictionary và các sổ `nso_series.json`, `nso_reviewed_facts.csv`, `official_sources.json`, `sbv_assets.json`, `wdi_series.json`, `banking_releases.json`, `nso_releases.json` và `report_extraction.json`.
-
-### Các thành phần Phase 1
-
-| Nhóm | File tạo hoặc chỉnh sửa |
-| --- | --- |
-| Dataset | [macro_observations.csv](../data/processed/macro_observations.csv), [macro_coverage.csv](../data/processed/macro_coverage.csv) |
-| Thu thập và chuẩn hóa | [macro_collector.py](../src/data_collection/macro_collector.py), [macro_http.py](../src/data_collection/macro_http.py), [wdi.py](../src/data_collection/wdi.py), [nso.py](../src/data_collection/nso.py), [official.py](../src/data_collection/official.py), [sbv_assets.py](../src/data_collection/sbv_assets.py) |
-| Danh mục và sổ đối chiếu | [wdi_series.json](../data/metadata/wdi_series.json), [nso_series.json](../data/metadata/nso_series.json), [nso_reviewed_facts.csv](../data/metadata/nso_reviewed_facts.csv), [official_sources.json](../data/metadata/official_sources.json), [sbv_assets.json](../data/metadata/sbv_assets.json) |
-| Benchmark và kiểm thử | [bank_benchmarks.py](../src/preprocessing/bank_benchmarks.py), [test_bank_benchmarks.py](../tests/test_bank_benchmarks.py), [test_macro_pipeline.py](../tests/test_macro_pipeline.py) |
-| Tài liệu | [data_dictionary.md](../data/metadata/data_dictionary.md), [bank_benchmarks.md](bank_benchmarks.md), [data_sources.md](data_sources.md) |
-| Khởi tạo package Python | Ba file rỗng ban đầu chứa BOM UTF-16 gây lỗi import. Đã chuẩn hóa [src/__init__.py](../src/__init__.py), [data_collection/__init__.py](../src/data_collection/__init__.py) và [preprocessing/__init__.py](../src/preprocessing/__init__.py). |
+- **Clone mới đọc được CSV nhưng kiểm định báo thiếu raw hoặc requests index.** Restore snapshot đúng phiên bản vào thư mục mới rồi chạy `python -m src.data_collection.verify_production --published-snapshot --data-dir <thu_muc_restore>/data`. Dùng `--rebuild` trên máy lưu đầy đủ các bản gốc cần để replay.
+- **Azure báo thiếu cấu hình, thiếu quyền hoặc vượt trần.** Đặt biến ở [.env.example](../.env.example) trong shell đang chạy, đăng nhập Azure CLI với danh tính đã cấp quyền blob và chạy lại `plan`. Đối chiếu lượng dữ liệu mới với hạn mức của lần chuyển trước khi xác nhận chi phí.
+- **Collector trả NO_NEW_DATA hoặc NOT_DUE.** Tra `series_freshness.csv` theo mã để xem kỳ gần nhất, lần tải thành công và lịch kiểm tra. Khi có lỗi kết nối hoặc thay đổi schema, giữ snapshot đã kiểm định và xử lý lỗi trước lần chạy tiếp theo.

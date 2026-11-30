@@ -1,0 +1,111 @@
+{
+  "checked_on": "2026-11-28",
+  "scope": "Current banking-source selections within the 17 P0 targets. Older candidate probes are retained below as historical evidence. The funding-growth target has been retired.",
+  "method": "One-off public documentation, discovery and bounded SDMX checks with Python urllib. No economic values from the candidate endpoints were published, cached for redistribution or scheduled.",
+  "sources": {
+    "sbv_23": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/23", "format": "Official periodic PDF", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_353": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/353", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_354": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/354", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_363": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/363", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_382": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/382", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_403": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/403", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+    "sbv_404": {"publisher": "State Bank of Viet Nam (NHNN)", "discovery": "https://data.sbv.gov.vn/category/detail/404", "format": "Official JSON export", "rights_status": "See per-purpose dataset review in source_review.json. Historical backfill UNVERIFIED."},
+
+    "nsdp_sbv": {
+      "publisher": "NSDP Viet Nam / State Bank of Viet Nam",
+      "discovery": "https://nsdp.nso.gov.vn/GSO-chung/",
+      "tested_url": "https://nsdp.nso.gov.vn/GSO-chung/SDMXFiles/SBV/INR_Vietnam.xml",
+      "definition_url": "https://dsbb.imf.org/egdds/dqaf-base/country/VNM/category/INR00",
+      "access_result": "HTTP 200, SDMX StructureSpecificData; header prepared 2019-03-19. FII_ON_PA is monthly, 2013-11 to 2019-01. FID_PA and FIR_PA are monthly through 2019-01. Three-month deposit rate FIDR_3M_PA and short-term lending rate FILR_S_PA end in 2018-05. The NSDP Depository Corporations Survey index links only to a metadata document.",
+      "rights_evidence": [
+        "https://www.sbv.gov.vn/documents/d/sbv_portal/527697",
+        "https://congbao.chinhphu.vn/tai-ve-van-ban-so-194-2025-nd-cp-45437-57452?format=pdf"
+      ],
+      "rights_status": "No dataset-specific open release covering this SDMX attachment verified. The dated SBV publication schedule PDF was accessible (HTTP 200); it documents statistical reporting, not a collection licence.",
+      "decision": "STALE for the inspected interest-rate file; no proof that the underlying official surveys stopped. BLOCKED for scheduled production ingestion."
+    },
+    "adb_kidb": {
+      "publisher": "ADB Key Indicators Database",
+      "discovery": "https://kidb.adb.org/api",
+      "schema": "https://kidb.adb.org/api/dataflow/indicators/DF_MF",
+      "probes": [
+        {
+          "url": "https://kidb.adb.org/api/v5/sdmx/data/ADB,DF_MF/M..VIE?format=sdmx-csv",
+          "result": "HTTP 200. All 469 records carried FREQ=A. Periods 2000–2025 across the response. Never infer monthly frequency from the request key."
+        },
+        {
+          "url": "https://kidb.adb.org/api/v5/sdmx/data/ADB,DF_KIDB/Q.FSANL_PT.VIE?format=sdmx-csv",
+          "result": "HTTP 200. All 17 NPL observations carried FREQ=A, 2008–2024, DATA_SOURCE=International Monetary Fund. NPL is nonperforming loans divided by total gross loans."
+        },
+        {
+          "url": "https://kidb.adb.org/api/v5/sdmx/data/ADB,DF_KIDB/A.FSANL_PT+FMDMB_DCO_XDC_PS+FMIR_BM_M2_XDC_PS+FMIR_OD_T6_XPA_PS+FMIR_OLD_ST_XPA_PS.VIE?startPeriod=2020&format=sdmx-csv",
+          "result": "HTTP 200. Annual M2 and six-month deposit-rate rows ran through 2025, DATA_SOURCE=State Bank of Viet Nam. The NPL series ended in 2024. No rows for the requested domestic-credit-outstanding and short-term lending-rate codes in this range."
+        }
+      ],
+      "terms": "https://data.adb.org/terms-use-data",
+      "rights_status": "The Data Library allows API use to specification, reuse and commercial derivatives with attribution under CC BY 3.0 IGO, subject to exclusions for material outside ADB rights. The Vietnam records identify the SBV and IMF as upstream sources. A grant covering these records on the separate KIDB service for the intended publication scope was not verified.",
+      "decision": "BLOCKED for the requested monthly or quarterly series. Annual NPL offers no frequency improvement and would duplicate the IMF-origin WDI series without separate rights clearance."
+    },
+    "asianbondsonline": {
+      "publisher": "ADB AsianBondsOnline",
+      "tested_url": "https://asianbondsonline.adb.org/vietnam/",
+      "terms": "https://asianbondsonline.adb.org/market_watch_specs.php?market=country",
+      "access_result": "HTTP 200 on both pages. Viet Nam Market Watch displays the June 2023 refinancing decision as a recent policy rate. Market Watch describes daily business-day updates for Bloomberg data. This is display HTML, without a verified feed of signed SBV decisions and effective dates.",
+      "rights_status": "Publisher describes an education/research service and predominantly Bloomberg data. Commercial redistribution and bulk processing not established.",
+      "decision": "BLOCKED. A displayed decision date alone does not establish when an event took effect or whether the official rate has changed since."
+    },
+    "imf_sdmx": {
+      "publisher": "IMF Statistics Department",
+      "discovery": "https://data.imf.org/en/Resource-Pages/IMF-API",
+      "flows_tested": [
+        "https://api.imf.org/external/sdmx/3.0/structure/dataflow/IMF.STA/MFS_IR/latest",
+        "https://api.imf.org/external/sdmx/3.0/structure/dataflow/IMF.STA/MFS_DC/latest",
+        "https://api.imf.org/external/sdmx/3.0/structure/dataflow/IMF.STA/FSIC/latest"
+      ],
+      "access_result": "All three SDMX 3.0 dataflow metadata calls returned HTTP 200 and their respective data structures. MFS_IR keys are COUNTRY.INDICATOR.FREQUENCY; MFS_DC adds TYPE_OF_TRANSFORMATION before FREQUENCY; FSIC uses COUNTRY.SECTOR.INDICATOR.UNIT.FREQUENCY. A schema response does not establish Vietnam observation continuity or a licence.",
+      "terms": "https://www.imf.org/en/about/copyright-and-terms",
+      "rights_status": "IMF directs potential commercial reusers of IMF Data to obtain permission. No grant for BIZMATH's use, cloud storage and redistribution verified.",
+      "decision": "BLOCKED; revisit if permission is obtained. Validate residency, deposit categories, sector consolidation and monthly definition before using any IMF series for the domestic targets."
+    },
+    "bis_tc": {
+      "publisher": "Bank for International Settlements",
+      "discovery": "https://data.bis.org/topics/TOTAL_CREDIT",
+      "schema": "https://stats.bis.org/api/v2/structure/dataflow/BIS/WS_TC/latest",
+      "tested_url": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.VN.....?lastNObservations=1&format=csv",
+      "positive_control": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.KR.P.B.M.XDC.A?lastNObservations=1&format=csv",
+      "access_result": "Current flow version 2.0. Vietnam wildcard across borrower, lender, valuation, unit and break-adjustment dimensions returned HTTP 404 SDMX No results for query. Korean private non-financial sector bank credit returned HTTP 200 for the same flow, 2026-Q1.",
+      "terms": "https://data.bis.org/help/legal",
+      "rights_status": "No Vietnamese series found to license or store.",
+      "decision": "BLOCKED. Cross-country credit concepts and borrower/lender scopes require a separate match to the SBV system-credit measure."
+    },
+    "wb_gem": {
+      "publisher": "World Bank Global Economic Monitor",
+      "tested_url": "https://api.worldbank.org/v2/indicator?source=15&format=json&per_page=1000",
+      "access_result": "HTTP 200. Source-15 indicator metadata contained no interest-rate, monetary aggregate, deposit, credit or NPL series. Exchange-rate entries already reviewed in source registry.",
+      "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+      "rights_status": "No candidate GEM banking series to integrate.",
+      "decision": "No additional banking coverage from this API."
+    },
+    "amro_consultation": {
+      "publisher": "ASEAN+3 Macroeconomic Research Office",
+      "discovery": "https://www.amro-asia.org/wp-content/uploads/2026/09/AMRO-ACR-on-Vietnam-2026_final_for-publication.pdf",
+      "terms": "https://amro-asia.org/terms-of-use/",
+      "access_result": "Annual Consultation Report on Vietnam 2026 found in the publisher's index. Python retrieved the terms page (HTTP 200). The indexed report discusses overnight rates; it is an annual report.",
+      "rights_status": "Terms restrict commercial redistribution and commercial derivative works without express written permission. No publisher grant supplied.",
+      "decision": "BLOCKED. Metadata reference only; no report stored or parser enabled."
+    }
+  },
+  "target_families": {
+    "interbank": {"cadence": "D", "candidates": ["sbv_404"], "unmet_condition": "Historical download permission is unverified. Rate currency and competing versions require JSON field definitions."},
+    "policy": {"cadence": "EVENT", "candidates": ["sbv_403"], "unmet_condition": "Historical download permission is unverified. Verify sequence of effective decisions and replacement status."},
+    "deposit_rate": {"cadence": "M", "candidates": ["sbv_23"], "unmet_condition": "Historical download permission is unverified. Identify definitive monthly editions when multiple reports share a month; retain tenors and rate bounds."},
+    "lending": {"cadence": "M", "candidates": ["sbv_23"], "unmet_condition": "Historical download permission is unverified. Identify definitive monthly editions, populations and bounds."},
+    "loans": {"cadence": "M/Q", "candidates": ["sbv_382"], "unmet_condition": "Historical download permission is unverified. Resolve filter-day semantics and conflicting stock amounts in earlier windows."},
+    "credit_yoy": {"cadence": "M/Q", "candidates": ["sbv_382"], "unmet_condition": "Historical download permission is unverified. Use two unambiguous same-definition stocks exactly twelve months apart."},
+    "credit_ytd": {"cadence": "M/Q", "candidates": ["sbv_382"], "unmet_condition": "Historical download permission is unverified. Use the directly reported prior-December comparison; verify conflicting source versions."},
+    "household": {"cadence": "M/Q", "candidates": ["sbv_354"], "unmet_condition": "Historical download permission is unverified. Verify applicable record versions and sector classification around October 2025."},
+    "organization": {"cadence": "M/Q", "candidates": ["sbv_354"], "unmet_condition": "Historical download permission is unverified. Verify applicable record versions and sector classification around October 2025."},
+    "m2": {"cadence": "M", "candidates": ["sbv_353"], "unmet_condition": "Historical download permission is unverified. Keep monthly definition versions separate at the October 2025 break."},
+    "npl": {"cadence": "Q/A", "candidates": ["sbv_363"], "unmet_condition": "Historical download permission is unverified. Confirm the scale, denominator and reporting population; keep IMF FSI separate."}
+  }
+}

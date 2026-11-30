@@ -40,7 +40,7 @@
   "indicator_rights_audit": {
     "NY.GDP.MKTP.CN": "wdi_explicit", "NY.GDP.MKTP.KN": "wdi_explicit", "NY.GDP.MKTP.KD.ZG": "wdi_explicit",
     "FP.CPI.TOTL": "wdi_explicit", "FP.CPI.TOTL.ZG": "wdi_explicit", "FR.INR.DPST": "wdi_explicit",
-    "PA.NUS.FCRF": "wdi_explicit", "FM.LBL.BMNY.CN": "wdi_explicit", "FB.AST.NPER.ZS": "wdi_explicit",
+    "FR.INR.LEND": "wdi_explicit", "PA.NUS.FCRF": "wdi_explicit", "FM.LBL.BMNY.CN": "wdi_explicit", "FB.AST.NPER.ZS": "wdi_explicit",
     "TX.VAL.MRCH.CD.WT": "wdi_explicit", "TM.VAL.MRCH.CD.WT": "wdi_explicit",
     "CPTOTNSXN": "gem_staff_calculations", "CPTOTSAXNZGY": "gem_staff_calculations",
     "DPANUSLCU": "gem_staff_calculations", "DXGSRMRCHNSCD": "gem_staff_calculations",
@@ -52,6 +52,15 @@
     "gem_catalog_gdp": "Catalog 0037798 cấp CC BY 4.0 cho bộ GEM bao gồm GDP và API. Endpoint định danh chỉ tiêu nguồn 15 xác nhận chuỗi GDP và để trống sourceOrganization/sourceNote. Không có ngoại lệ ghi trong catalog hoặc mô tả chỉ tiêu, không đủ bằng chứng về nhà cung cấp đầu vào. Chỉ sử dụng sản phẩm GEM theo giấy phép catalog. Metadata API chi tiết của riêng mã này trả Data not found."
   },
   "series": [
+    {
+      "code": "lending_interest_rate_a",
+      "source": "WDI",
+      "series_id": "FR.INR.LEND",
+      "unit": "%",
+      "observation_type": "annual_rate",
+      "provider": "ifs",
+      "definition": "Representative annual bank lending rate for private-sector short- and medium-term financing as reported by IFS via WDI. Borrower creditworthiness and financing purpose affect rates. No Vietnamese monthly or tenure breakdown."
+    },
     {
       "code": "gdp_nominal_vnd_a",
       "source": "WDI",

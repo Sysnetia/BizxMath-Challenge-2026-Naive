@@ -1,19 +1,48 @@
 """Conditional HTTPS downloads and content-addressed originals for macro data."""
 
 import hashlib
+import ipaddress
 import json
 import logging
 import os
 import tempfile
+import socket
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from http.client import IncompleteRead
+from http.client import HTTPSConnection, IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPSHandler, Request, build_opener, urlopen
+
+
+def open_source(request, timeout):
+    try:
+        return urlopen(request, timeout=timeout)
+    except URLError as error:
+        host = urlsplit(request.full_url).hostname
+        if host != "www.nso.gov.vn" or not isinstance(error.reason, socket.gaierror):
+            raise
+    # A local resolver sometimes returns SERVFAIL for NSO. Resolve the public
+    # hostname via HTTPS, keeping normal Host, SNI and certificate validation.
+    with urlopen(f"https://dns.google/resolve?name={host}&type=A", timeout=timeout) as dns:
+        answer = json.load(dns)
+    address = next((a["data"] for a in answer.get("Answer", []) if a.get("type") == 1 and
+                    a.get("name", "").rstrip(".") == host and ipaddress.ip_address(a["data"]).is_global), None)
+    if answer.get("Status") != 0 or not address:
+        raise URLError(f"No public address for {host}")
+
+    class ResolvedHTTPS(HTTPSHandler):
+        def https_open(self, req):
+            def connection(server, **kwargs):
+                conn = HTTPSConnection(server, **kwargs)
+                if conn.host == host:
+                    conn._create_connection = lambda dest, *args: socket.create_connection((address, dest[1]), *args)
+                return conn
+            return self.do_open(connection, req)
+    return build_opener(ResolvedHTTPS()).open(request, timeout=timeout)
 
 
 def atomic_write(path, data):
@@ -76,7 +105,7 @@ class Archive:
             obj = self.path / "objects" / (previous["sha256"] + suffix)
             if not obj.is_file():
                 previous = {}
-            elif validate is not None and hashlib.sha256(obj.read_bytes()).hexdigest() != previous["sha256"]:
+            elif hashlib.sha256(obj.read_bytes()).hexdigest() != previous["sha256"]:
                 # A corrupt local original cannot satisfy a conditional 304.
                 previous = {}
         if url in self.seen and previous:
@@ -89,7 +118,7 @@ class Archive:
             time.sleep(max(0, self.last_call.get(host, 0) + 0.6 - time.monotonic()))
             self.last_call[host] = time.monotonic()
             try:
-                with urlopen(Request(url, headers=headers), timeout=25) as reply:
+                with open_source(Request(url, headers=headers), timeout=25) as reply:
                     data = reply.read(max_bytes + 1) if max_bytes is not None else reply.read()
                     if max_bytes is not None and len(data) > max_bytes:
                         raise ValueError("Source response exceeds the configured size limit")
@@ -99,7 +128,7 @@ class Archive:
                         validate(data)
                     digest = hashlib.sha256(data).hexdigest()
                     obj = self.path / "objects" / (digest + suffix)
-                    if not obj.exists() or (validate is not None and hashlib.sha256(obj.read_bytes()).hexdigest() != digest):
+                    if not obj.exists() or hashlib.sha256(obj.read_bytes()).hexdigest() != digest:
                         atomic_write(obj, data)
                     entry = {
                         "sha256": digest, "etag": reply.headers.get("ETag"),

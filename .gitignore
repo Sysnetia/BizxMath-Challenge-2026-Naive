@@ -33,6 +33,11 @@ ENV/
 # Environment variables
 .env
 .env.local
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
 
 # IDEs
 .vscode/
@@ -45,3 +50,27 @@ Thumbs.db
 # Large Data files (Keep schemas & samples, ignore raw large downloads if needed)
 data/raw/*
 !data/raw/.gitkeep
+# Candidate excerpts may still require attribution or third-party rights review.
+data/metadata/report_review_queue.csv
+# Archived ledgers contain economic values with separate publication rights.
+data/legacy/*
+!data/legacy/phase2/
+data/legacy/phase2/*
+!data/legacy/phase2/metadata/
+data/legacy/phase2/metadata/*
+!data/legacy/phase2/metadata/indicator_baseline.csv
+!data/legacy/phase2/processed/
+data/legacy/phase2/processed/*
+!data/legacy/phase2/processed/macro_coverage.csv
+!data/legacy/phase2/processed/report_extracted_facts.csv
+docs/research/repository_cleanup.csv
+
+# Local backups, browser state and private research exports
+*.zip
+*.rar
+*.7z
+node_modules/
+ms-playwright/
+playwright-report/
+test-results/
+*.tmp

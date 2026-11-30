@@ -1,6 +1,24 @@
 {
   "rights_checked_on": "2026-11-27",
+  "nso_yearbook": {
+    "collect_new_editions": false,
+    "older_edition_review": {
+      "reviewed_on": "2026-11-29",
+      "edition": "2009",
+      "landing": "https://www.nso.gov.vn/default/2026/01/nien-giam-thong-ke-2009/",
+      "research_pdf_sha256": "249a71ddd2db671908062ffc0b5b62a0bae6ae0383c9396d64d4cf92e85615db",
+      "result": "846-page republished electronic edition inspected. No matching bank table established for a selected P0. Earlier editions still require individual rights, table and methodology evidence."
+    },
+    "reviewed_on": "2026-11-28",
+    "api": "https://www.nso.gov.vn/wp-json/wp/v2/posts",
+    "series_index": "https://www.nso.gov.vn/nien-giam/",
+    "rights": "commercial_nso_open_data",
+    "decision": "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf",
+    "evidence": "Decision 1043/QĐ-CTK, Article 3 and Annex I, explicitly designates the complete official electronic Statistical Yearbook. Law 20/2023/QH15 Article 43(2–5) allows machine processing, storage, copying, sharing, combination and commercial reuse with attribution: https://mst.gov.vn/van-ban-phap-luat/24987.htm",
+    "scope": "Sequential public WordPress metadata API, official landing page for original PDF discovery, conditional HTTPS downloads. National editions from 2024 made available after the decision. Retain whole unmodified originals locally and in private cloud; distribute numeric domestic banking aggregates with original attribution, edition, page and units. Artwork, maps and external international comparisons are not extracted or sublicensed. Portal requests an NSO source credit. The WordPress post date identifies this electronic release, distinct from the nominal year and bibliographic date. Newer editions take precedence for revised years."
+  },
   "world_bank_okr": {
+    "collect_new_editions": false,
     "publisher": "World Bank",
     "terms": "https://www.worldbank.org/ext/en/legal/terms-conditions/open-knowledge-repository",
     "api": "https://openknowledge.worldbank.org/server/api",
@@ -11,19 +29,276 @@
     },
     "use": "Public DSpace discovery and original English PDF bitstream API. Download, retain, process, display, redistribute and adapt a work commercially only under the explicit matching item-level CC BY label and URI. Attribute author, title, year, World Bank, item URL and license; retain notices, identify changes and observe separate third-party credits. Avoid implying endorsement. Catalog conflicting, NC or unspecified licenses as metadata only.",
     "coverage": "BIZMATH tracks English primary reports in the Viet Nam Taking Stock / Economic Update series since 2015. reference_period identifies the edition month, not the reporting horizon of each underlying observation. Partial publication dates preserve repository precision.",
-    "access": "Public metadata API, sequential requests with conditional HTTP caching and delay. PDF size cap 64 MiB. No credentials required."
+    "access": "Public metadata API, sequential requests with conditional HTTP caching and delay. PDF size cap 64 MiB. No credentials required.",
+    "rights_dimensions": {
+      "automation": "Public discovery and bitstream APIs, sequential conditional requests",
+      "pdf_download_local_cloud": "Original licensed item only; private cloud with preserved notices.",
+      "conversion_processing_internal": "Native page JSON local for extraction; page excerpts retain source and attribution.",
+      "commercial_derivatives": "Individual national macroeconomic facts extracted with provenance. Third-party illustrations or separately credited text are excluded from derivative publication.",
+      "redistribution": "Observe item licence and credit exceptions. Full native page JSON stays local pending third-party review."
+    }
+  },
+  "world_bank_monitoring": {
+    "collect_new_editions": false,
+    "checked_on": "2026-11-28",
+    "api": "https://search.worldbank.org/api/v3/wds",
+    "terms": "https://documents.worldbank.org/en/publication/documents-reports/api",
+    "permissions": "https://www.worldbank.org/en/about/legal/permissions",
+    "series": "Viet Nam Macro Monitoring",
+    "okr_query": "dc.title:\"Macro Monitoring\" AND (Vietnam OR \"Viet Nam\")",
+    "coverage": "English final or revised briefs/reports in the Vietnam Macro Monitoring series. The WDS document date identifies the document, and the disclosure date is its public release date. The economic observation month cannot be inferred from either.",
+    "metadata_use": "The documented World Bank Documents & Reports API permits searching, retrieving and incorporating its bibliographic records in external sites. Keep source citation and a direct link; retain retrieved metadata locally and include bibliographic fields in the shared catalog.",
+    "file_use": "WDS-only records are bibliographic. Match WDS numeric document ID and public GUID against both corresponding IDs in OKR. Download only an English OKR original whose explicit item licence satisfies the World Bank policy above. Preserve notices; separately credited data and charts require independent checks. Unmatched and NC items remain metadata only.",
+    "research_use": "CC BY-NC 3.0 IGO permits attribution-based noncommercial uses. Private storage alone does not establish a noncommercial purpose. The shared product pipeline keeps only metadata for these items. No independent grant for the separately credited financial statistics was identified for research storage, conversion or redistribution.",
+    "research_terms": "https://creativecommons.org/licenses/by-nc/3.0/igo/",
+    "credit_screen": "The October and November 2022 English reports credit financial-sector data, including credit information, to the State Bank of Vietnam on PDF pages 6 and 5. The same note is present on page 5 of the December held-out issue. Native extraction locates the attribution alone; no underlying numerical value is collected. Link edition version, PDF SHA-256, page and parser version in the review queue.",
+    "sample_item": "https://openknowledge.worldbank.org/server/api/core/items/0a55569f-fa8a-59e1-ade6-ae9545ad90a6",
+    "held_out_item": "https://openknowledge.worldbank.org/server/api/core/items/92c8ecba-445f-5957-ae30-1e98b74c2937",
+    "review": "2026-11-28: Matching official records for Oct/Nov/Dec 2022 show CC BY 3.0 IGO. Nineteen other matching briefs/reports carry CC BY-NC 3.0 IGO, including Jan 2026 classified Report. World Bank Open Access Policy for Formal Publications allows exceptions; document type or public disclosure alone cannot clear reuse.",
+    "policy_evidence": "https://documents.worldbank.org/en/publication/documents-reports/documentdetail/992881468337274796"
   },
   "other_sources": {
-    "VN reviewed releases": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manually recorded source references in banking_releases.json. Reference periods identify the observation cutoffs in that ledger. Titles are descriptive when the ledger does not contain the original headline. Automated file access and full-text redistribution have not been established."},
-    "NSO": {"terms": "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf", "use": "Catalog editions and releases from the locally reviewed NSO source registers. Open-data listings and rights to individual facts do not establish the right to fetch or redistribute each complete publication."},
-    "SBV": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Use locally reviewed titles, decision numbers, dates and links. The ledger of individual facts does not authorize automated retrieval or redistribution of complete PDFs or government-portal articles."},
-    "Cổng Thông tin điện tử Chính phủ": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manual banking-release references only. Full-text storage, automated retrieval and commercial redistribution of portal articles are unverified."},
-    "Tạp chí Ngân hàng": {"terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160", "use": "Manual reference only. The rights decision covering individual facts does not cover the full journal article."},
-    "IMF": {"terms": "https://www.imf.org/en/about/copyright-and-terms", "use": "Bibliographic metadata only. Permission for commercial redistribution of the full text has not been established."},
-    "ADB": {"terms": "https://www.adb.org/terms-use", "use": "Bibliographic metadata only. The publication-specific license, credit exclusions and automated file access for this edition have not been cleared in the archive."}
+    "NSO": {
+      "terms": "https://www.nso.gov.vn/wp-content/uploads/2025/08/QD1043-danh-muc-du-lieu-mo-nso-2025.pdf",
+      "use": "National monthly releases and annual yearbooks. Open data listing covers designated datasets. Automated retrieval, retention, cloud, conversion and commercial redistribution of these complete editions remain unverified. Bibliography only.",
+      "series_index": "https://www.nso.gov.vn/bao-cao-tinh-hinh-kinh-te-xa-hoi-hang-thang/",
+      "yearbook_index": "https://www.nso.gov.vn/en/statistic-book/"
+    },
+    "SBV": {
+      "terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
+      "use": "Central bank periodic reports and signed policy instruments. Public links identify economic publications. Permission for automated file collection, retention, cloud conversion and redistribution of these complete files remains unverified. Bibliography only."
+    },
+    "IMF": {
+      "terms": "https://www.imf.org/en/about/copyright-and-terms",
+      "use": "Bibliographic metadata only. Permission for commercial redistribution of the full text has not been established."
+    },
+    "ADB": {
+      "terms": "https://www.adb.org/terms-use",
+      "use": "Bibliographic metadata only for the listed ADO. Asia Bond Monitor publishes quarterly. The June 2026 edition explicitly carries CC BY 3.0 IGO with third-party exclusions. Table B cites various central bank websites and marks two reference-date policy levels and month-of-change arrows. It does not specify the Vietnamese instrument and legal effective dates needed to reconstruct an SBV policy-event series. No ADB indicator enabled.",
+      "series_index": "https://asianbondsonline.adb.org/abm.php",
+      "table_evidence": "https://asianbondsonline.adb.org/documents/abm_jun_2026.pdf"
+    }
   },
   "references": [
-    {"document_id":"imf-vnm-article-iv-2025","title":"Vietnam: 2025 Article IV Consultation—Press Release; Staff Report; and Statement by the Executive Director for Vietnam","publisher":"IMF","report_type":"article_iv","topic":"Viet Nam macroeconomy and financial sector","reference_period":"2025","publication_date":"2025-10-03","source_url":"https://www.imf.org/en/publications/cr/issues/2025/10/03/vietnam-2025-article-iv-consultation-press-release-staff-report-and-statement-by-the-570895","download_url":"https://www.imf.org/-/media/files/publications/cr/2025/english/1vnmea2025001-source-pdf.pdf"},
-    {"document_id":"adb-ado-2026-04","title":"Asian Development Outlook April 2026: The Middle East Conflict Challenges Resilience in Asia and the Pacific","publisher":"ADB","report_type":"regional_economic_outlook","topic":"Regional economic outlook, including Viet Nam","reference_period":"2026-04","publication_date":"2026-04-10","source_url":"https://www.adb.org/publications/asian-development-outlook-april-2026"}
+    {
+      "document_id": "imf-vnm-article-iv-2025",
+      "title": "Vietnam: 2025 Article IV Consultation—Press Release; Staff Report; and Statement by the Executive Director for Vietnam",
+      "publisher": "IMF",
+      "report_type": "article_iv",
+      "topic": "Viet Nam macroeconomy and financial sector",
+      "reference_period": "2025",
+      "publication_date": "2025-10-03",
+      "source_url": "https://www.imf.org/en/publications/cr/issues/2025/10/03/vietnam-2025-article-iv-consultation-press-release-staff-report-and-statement-by-the-570895",
+      "download_url": "https://www.imf.org/-/media/files/publications/cr/2025/english/1vnmea2025001-source-pdf.pdf",
+      "series": "Vietnam Article IV Consultation",
+      "publication_frequency": "normally annual"
+    },
+    {
+      "document_id": "adb-ado-2026-04",
+      "title": "Asian Development Outlook April 2026: The Middle East Conflict Challenges Resilience in Asia and the Pacific",
+      "publisher": "ADB",
+      "report_type": "regional_economic_outlook",
+      "topic": "Regional economic outlook, including Viet Nam",
+      "reference_period": "2026-04",
+      "publication_date": "2026-04-10",
+      "source_url": "https://www.adb.org/publications/asian-development-outlook-april-2026",
+      "series": "Asian Development Outlook",
+      "publication_frequency": "periodic outlook and updates"
+    },
+    {
+      "document_id": "nso-economic-2026-10",
+      "title": "Báo cáo tình hình kinh tế – xã hội tháng Mười và 10 tháng năm 2026",
+      "publisher": "NSO",
+      "report_type": "socioeconomic_release",
+      "topic": "Viet Nam economic indicators",
+      "reference_period": "2026-10",
+      "publication_date": "2026-11-03",
+      "source_url": "https://www.nso.gov.vn/bai-top/2026/11/bao-cao-tinh-hinh-kinh-te-xa-hoi-thang-muoi-va-10-thang-nam-2026/",
+      "download_url": "https://www.nso.gov.vn/wp-content/uploads/2026/11/Thang-10.2026_VN-final.pdf",
+      "series": "Tình hình kinh tế – xã hội",
+      "publication_frequency": "monthly"
+    },
+    {
+      "document_id": "nso-yearbook-2019",
+      "title": "Niên giám thống kê 2019",
+      "publisher": "NSO",
+      "report_type": "statistical_yearbook",
+      "topic": "Macroeconomy and banking",
+      "reference_period": "2019",
+      "publication_date": "2020-06-30",
+      "source_url": "https://www.nso.gov.vn/wp-content/uploads/2020/09/Nien-giam-thong-ke-day-du-2019.pdf",
+      "download_url": "https://www.nso.gov.vn/wp-content/uploads/2020/09/Nien-giam-thong-ke-day-du-2019.pdf",
+      "series": "Niên giám thống kê",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "nso-yearbook-2023",
+      "title": "Niên giám thống kê 2023",
+      "publisher": "NSO",
+      "report_type": "statistical_yearbook",
+      "topic": "Macroeconomy and banking",
+      "reference_period": "2023",
+      "publication_date": "2024-06-30",
+      "source_url": "https://www.nso.gov.vn/wp-content/uploads/2024/07/NG-TCTK-2023_Final.pdf",
+      "download_url": "https://www.nso.gov.vn/wp-content/uploads/2024/07/NG-TCTK-2023_Final.pdf",
+      "series": "Niên giám thống kê",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "nso-yearbook-2024",
+      "title": "Niên giám thống kê 2024",
+      "publisher": "NSO",
+      "report_type": "statistical_yearbook",
+      "topic": "Macroeconomy and banking",
+      "reference_period": "2024",
+      "publication_date": "",
+      "source_url": "https://www.nso.gov.vn/wp-content/uploads/2026/01/NG-TONG-CUC-2024_OKIN_Final.pdf",
+      "download_url": "https://www.nso.gov.vn/wp-content/uploads/2026/01/NG-TONG-CUC-2024_OKIN_Final.pdf",
+      "series": "Niên giám thống kê",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "nso-yearbook-2025",
+      "title": "Niên giám thống kê 2025",
+      "publisher": "NSO",
+      "report_type": "statistical_yearbook",
+      "topic": "Macroeconomy and banking",
+      "reference_period": "2025",
+      "publication_date": "",
+      "source_url": "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf",
+      "download_url": "https://www.nso.gov.vn/wp-content/uploads/2026/07/NG-TOAN-QUOC-2025-1.pdf",
+      "series": "Niên giám thống kê",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "sbv-annual-2020",
+      "title": "Báo cáo thường niên 2020",
+      "publisher": "SBV",
+      "report_type": "central_bank_annual_report",
+      "topic": "Banking system",
+      "reference_period": "2020",
+      "publication_date": "2021-12-21",
+      "source_url": "https://sbv.gov.vn/vi/w/sbv471008",
+      "download_url": "https://www.sbv.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FSBV471008%2F%2FidcPrimaryFile&revision=latestreleased",
+      "series": "Báo cáo thường niên NHNN",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "sbv-annual-2021",
+      "title": "Annual Report 2021",
+      "publisher": "SBV",
+      "report_type": "central_bank_annual_report",
+      "topic": "Banking system",
+      "reference_period": "2021",
+      "publication_date": "2023-02-24",
+      "source_url": "https://sbv.gov.vn/vi/w/sbv563023",
+      "download_url": "https://www.sbv.gov.vn/documents/d/sbv_portal/532439",
+      "series": "Báo cáo thường niên NHNN",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "sbv-annual-2022",
+      "title": "Báo cáo thường niên 2022",
+      "publisher": "SBV",
+      "report_type": "central_bank_annual_report",
+      "topic": "Banking system",
+      "reference_period": "2022",
+      "publication_date": "2023-12-29",
+      "source_url": "https://sbv.gov.vn/vi/w/sbv585827",
+      "download_url": "https://sbv.gov.vn/documents/d/sbv_portal/557262",
+      "series": "Báo cáo thường niên NHNN",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "sbv-annual-2023",
+      "title": "Annual Report 2023",
+      "publisher": "SBV",
+      "report_type": "central_bank_annual_report",
+      "topic": "Banking system",
+      "reference_period": "2023",
+      "publication_date": "2024-12-27",
+      "source_url": "https://sbv.gov.vn/vi/w/sbv621213",
+      "download_url": "https://sbv.gov.vn/documents/d/sbv_portal/590044?download=true",
+      "series": "Báo cáo thường niên NHNN",
+      "publication_frequency": "annual"
+    },
+    {
+      "document_id": "sbv-policy-2020-10-01",
+      "title": "Quyết định 1728/QĐ-NHNN",
+      "publisher": "SBV",
+      "report_type": "monetary_policy_decision",
+      "topic": "Policy rates",
+      "reference_period": "2020-10-01",
+      "publication_date": "2020-09-30",
+      "source_url": "https://www.quangninh.gov.vn/bannganh/nganhangNN/Lists/TinTuc/Attachments/492/1728.pdf",
+      "download_url": "https://www.quangninh.gov.vn/bannganh/nganhangNN/Lists/TinTuc/Attachments/492/1728.pdf",
+      "series": "Quyết định lãi suất điều hành",
+      "publication_frequency": "event"
+    },
+    {
+      "document_id": "sbv-policy-2022-10-25",
+      "title": "Quyết định 1809/QĐ-NHNN",
+      "publisher": "SBV",
+      "report_type": "monetary_policy_decision",
+      "topic": "Policy rates",
+      "reference_period": "2022-10-25",
+      "publication_date": "2022-10-24",
+      "source_url": "https://www.sbv.gov.vn/documents/d/sbv_portal/524653",
+      "download_url": "https://www.sbv.gov.vn/documents/d/sbv_portal/524653",
+      "series": "Quyết định lãi suất điều hành",
+      "publication_frequency": "event"
+    },
+    {
+      "document_id": "vn-banking-0d6554b166e22df819f8",
+      "title": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng – 2025-03",
+      "publisher": "SBV",
+      "report_type": "customer_interest_rates",
+      "topic": "Diễn biến lãi suất tiền gửi",
+      "reference_period": "2025-03",
+      "publication_date": "",
+      "source_url": "https://www.sbv.gov.vn/documents/d/sbv_portal/599251",
+      "download_url": "https://www.sbv.gov.vn/documents/d/sbv_portal/599251",
+      "series": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng",
+      "publication_frequency": "monthly"
+    },
+    {
+      "document_id": "vn-banking-24ec48f8204d8b6b6615",
+      "title": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng – 2025-06",
+      "publisher": "SBV",
+      "report_type": "customer_interest_rates",
+      "topic": "Diễn biến lãi suất tiền gửi",
+      "reference_period": "2025-06",
+      "publication_date": "",
+      "source_url": "https://www.sbv.gov.vn/documents/20117/0/Lai%2Bsuat%2Bthang%2B6.2025%2B%281%29.pdf/fb44102c-70d5-4913-1c5c-b45b837b7741?t=1753083536901",
+      "download_url": "https://www.sbv.gov.vn/documents/20117/0/Lai%2Bsuat%2Bthang%2B6.2025%2B%281%29.pdf/fb44102c-70d5-4913-1c5c-b45b837b7741?t=1753083536901",
+      "series": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng",
+      "publication_frequency": "monthly"
+    },
+    {
+      "document_id": "vn-banking-d814e216ff3ece8044cf",
+      "title": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng – 2025-07",
+      "publisher": "SBV",
+      "report_type": "customer_interest_rates",
+      "topic": "Diễn biến lãi suất tiền gửi",
+      "reference_period": "2025-07",
+      "publication_date": "",
+      "source_url": "https://www.sbv.gov.vn/documents/20117/0/Lai%2Bsuat%2Bthang%2B7.2025.pdf/a680b271-5620-28e0-31a3-9ce6a0f5ce0b?t=1755859544967",
+      "download_url": "https://www.sbv.gov.vn/documents/20117/0/Lai%2Bsuat%2Bthang%2B7.2025.pdf/a680b271-5620-28e0-31a3-9ce6a0f5ce0b?t=1755859544967",
+      "series": "Diễn biến lãi suất của tổ chức tín dụng đối với khách hàng",
+      "publication_frequency": "monthly"
+    },
+    {
+      "document_id": "sbv-interbank-2025-06-16-20",
+      "title": "Diễn biến thị trường ngoại tệ và thị trường liên ngân hàng trong tuần từ 16–20/6/2025",
+      "publisher": "SBV",
+      "report_type": "weekly_money_market",
+      "topic": "Foreign exchange and weekly average interbank rates by tenor",
+      "series": "Diễn biến thị trường ngoại tệ và thị trường liên ngân hàng",
+      "publication_frequency": "weekly",
+      "reference_period": "2025-06-16/2025-06-20",
+      "publication_date": "",
+      "source_url": "https://sbv.gov.vn/documents/d/sbv_portal/16-20-6-2025.pdf-1?download=true",
+      "download_url": "https://sbv.gov.vn/documents/d/sbv_portal/16-20-6-2025.pdf-1?download=true"
+    }
   ]
 }
