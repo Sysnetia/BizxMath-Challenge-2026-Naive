@@ -2,6 +2,8 @@
 
 Nghiệm thu ngày 30/11/2026. Production có **36 chuỗi, 5.226 quan sát**. MVP có **23 chuỗi, 5.068 quan sát**. Supporting có **13 chuỗi, 158 quan sát**. Hai tập rời nhau theo khóa mã–kỳ. Kho nghiên cứu riêng có **59 chuỗi, 42.694 quan sát** thuộc tám bộ NHNN.
 
+Bản phát hành code, datasets, biên nhận Azure và kết quả nghiệm thu trên nhánh `Demo-1`. [Commit 79a2869dab46489ff572d608fb3d5cd72c73d461](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/commit/79a2869dab46489ff572d608fb3d5cd72c73d461)
+
 ## Phạm vi cuối cùng và 17 mục tiêu P0
 
 Trong bảng, mỗi ô ghi kỳ đầu, kỳ cuối và số quan sát từ 01/01/2015. Dấu — nghĩa là chưa có quan sát ở lớp đó. Với lãi suất, một kỳ có thể có nhiều giá trị theo nhóm ngân hàng, kỳ hạn hoặc cận. Thống kê toàn bộ production ở đầu tài liệu giữ cả dữ liệu hợp lệ trước 2015.
