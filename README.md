@@ -4,17 +4,17 @@
 
 BIZMATH tập hợp dữ liệu kinh tế vĩ mô, dữ liệu ngành, báo cáo tài chính và dữ liệu thị trường chứng khoán để hỗ trợ nhà đầu tư cá nhân và nhà nghiên cứu tra cứu, so sánh và phân tích trên cùng một nền tảng.
 
-Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. Giai đoạn đầu tập trung xây dựng MVP cho ngành ngân hàng, hướng đến 27 mã cổ phiếu và dữ liệu lịch sử từ năm 2015 đến nay, tùy theo độ phủ của từng nguồn.
+Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. MVP hướng đến 27 mã ngân hàng. Đợt thu thập mới bắt đầu từ 01/01/2015 hoặc kỳ công bố đầu tiên sau mốc này, đến kỳ mới nhất theo tần suất gốc. Dữ liệu trước 2015 đã kiểm định được bảo toàn. [Độ phủ từng chỉ tiêu](data/metadata/historical_coverage.csv)
 
-> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Benchmark đang chờ snapshot từ nhóm phụ trách BCTC. Dashboard, database ứng dụng và định giá thuộc roadmap.
+> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Benchmark của 27 ngân hàng ở trạng thái **DEFERRED — WAITING FOR INPUT**. Dashboard, database ứng dụng và định giá thuộc roadmap.
 
 ## Features
 
-- **Macroeconomic Overview — pipeline dữ liệu đã triển khai:** Thu thập và chuẩn hóa các chuỗi GDP, CPI, tỷ giá, thương mại, nợ xấu theo phạm vi IMF FSI, cùng một số lãi suất và dữ liệu tiền tệ. Dataset có tần suất năm, quý, tháng và một số ngày sự kiện. Chưa có dashboard.
-- **Industry Overview — dữ liệu một phần, benchmark đang chờ đầu vào:** Đã có số liệu tổng hợp hệ thống về tín dụng, tiền gửi và một số mốc tổng tài sản cùng tỷ lệ nợ xấu. Đã có hàm tổng hợp NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi cho mẫu ngân hàng BIZMATH. Benchmark thực tế cần snapshot chỉ tiêu đã kiểm định từ nhóm phụ trách BCTC.
-- **Stock Analysis & Valuation — dự kiến:** BCTC, giá cổ phiếu, vốn hóa và định giá lịch sử chưa được triển khai.
+- **Macroeconomic Overview.** Pipeline xuất GDP, CPI, tỷ giá và thương mại ở tần suất nguồn. Các chuỗi GEM trong MVP mang nhãn DELAYED. Hai lãi suất năm, broad money và tỷ giá bình quân năm của WDI đã quá ngưỡng vận hành và được lưu trong bảng lịch sử.
+- **Industry Overview.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Benchmark NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi chờ snapshot đã kiểm định từ nhóm phụ trách BCTC.
+- **Stock Analysis & Valuation — dự kiến:** Đã có giao diện lưu BCTC thô. Dữ liệu giá, chuẩn hóa BCTC và định giá lịch sử thuộc roadmap.
 - **Stock Screener & Comparison — dự kiến:** Giao diện lọc, so sánh và xuất dữ liệu chưa được triển khai.
-- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank có giấy phép phù hợp và kết quả trích xuất theo trang. Giao diện tra cứu thuộc roadmap.
+- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Giao diện tra cứu thuộc roadmap.
 - **Macro-to-Micro Analysis — mở rộng dự kiến:** Đối chiếu biến động vĩ mô với hoạt động ngành và từng ngân hàng chưa được triển khai.
 
 <details>
@@ -31,7 +31,6 @@ Hai luồng thu thập dùng chung kho local. Sau bước kiểm tra quyền, c�
 ```mermaid
 flowchart TD
     A["API / nguồn đã kiểm định"] --> I["Ingestion"]
-    B["Sổ số liệu đã đối chiếu"] --> I
     I --> R["Raw API cache cục bộ"]
     I --> V["Chuẩn hóa và kiểm định"]
     V -->|Đạt| S["CSV chuẩn hóa và metadata"]
@@ -42,7 +41,9 @@ flowchart TD
     G -->|Đủ quyền| O["PDF gốc theo SHA-256"]
     G -->|Chỉ tra cứu| C["Document Catalog"]
     O --> C
-    O --> E["Số liệu trích xuất theo trang đã kiểm tra"]
+    O --> J["JSON theo trang"]
+    J --> E["Parser → số liệu đủ bằng chứng"]
+    J --> H["Ứng viên cần kiểm định"]
     R --> SY["Kiểm tra quyền và dry-run"]
     S --> SY
     C --> SY
@@ -51,8 +52,8 @@ flowchart TD
     SY --> AZ["Azure Blob Storage private"]
 ```
 
-- **Data ingestion:** API World Bank Indicators có backfill và cập nhật; số liệu niên giám, quyết định và báo cáo NHNN đã kiểm tra thủ công được ghi trong các sổ cục bộ có version trong Git.
-- **Tài liệu gốc.** Kho lưu PDF tại `data/raw/reports/objects/`. Pipeline dùng pypdf đọc các trang đã đối chiếu và giữ phiên bản theo SHA-256. OCR tài liệu scan thuộc roadmap.
+- **Data ingestion:** Python chạy backfill và update từ World Bank Indicators API và API SDMX của Norges Bank. Chuỗi tính từ CPI và GDP tham chiếu hai kỳ gốc và giữ nguyên trạng thái điều chỉnh mùa vụ.
+- **Tài liệu gốc.** Kho lưu PDF tại `data/raw/reports/objects/`. Pipeline dùng pypdf đọc từng trang, kiểm tra ngữ cảnh, đơn vị và kỳ tham chiếu. PDF gốc và bản chuyển đổi có SHA-256. Luồng BCTC riêng hỗ trợ OCR qua MinerU.
 - **Dữ liệu.** CSV nằm ở `data/processed/`, registry và catalog ở `data/metadata/`. Bản raw API ở `data/raw/macro/`. Mỗi container Azure dùng tiền tố `macro-industry/` và manifest ánh xạ các object về đúng đường dẫn local.
 - **Automation:** Có chế độ backfill, update và tiến trình local daily. Lịch chạy tự động chỉ hoạt động khi tiến trình và máy đang chạy.
 
@@ -60,45 +61,61 @@ flowchart TD
 
 | Dữ liệu | Nguồn và trạng thái |
 | --- | --- |
-| Vĩ mô | [World Bank WDI/GEM](https://data.worldbank.org/), [NSO](https://www.nso.gov.vn/), [NSDP](https://nsdp.nso.gov.vn/GSO-chung/), [IMF](https://data.imf.org/). WDI/GEM có API được tích hợp. Một số số liệu NSO lấy thủ công từ niên giám có ghi bảng/trang. |
-| Ngành ngân hàng | [SBV](https://sbv.gov.vn/), thống kê chính thức và số liệu từng ngân hàng. Dataset có một phần số liệu hệ thống và sổ thủ công. |
-| Doanh nghiệp | Website IR ngân hàng, công bố HOSE/HNX, [Vietstock](https://finance.vietstock.vn/). Đang khảo sát, chưa tích hợp dữ liệu BCTC từng ngân hàng. |
+| Vĩ mô | [World Bank WDI/GEM](https://data.worldbank.org/), [NSO](https://www.nso.gov.vn/), [NSDP](https://nsdp.nso.gov.vn/GSO-chung/), [IMF](https://data.imf.org/). WDI/GEM và Norges Bank có API được tích hợp. Các chuỗi NSO trong snapshot cũ có tham chiếu bảng/trang. |
+| Ngành ngân hàng | [SBV](https://sbv.gov.vn/), thống kê chính thức và số liệu từng ngân hàng. Bảy bộ JSON và bộ PDF lãi suất tháng 23 đã được tải cho nghiên cứu local. Quyền phát hành và tải định kỳ được đánh giá riêng. |
+| Doanh nghiệp | Website IR ngân hàng, công bố HOSE/HNX, [Vietstock](https://finance.vietstock.vn/). Demo-1 có giao diện tiếp nhận BCTC thô. Snapshot chỉ tiêu tài chính chuẩn hóa đang chờ nhóm phụ trách bàn giao. |
 | Thị trường | Nguồn API/DataFeed cần có quyền; [Vnstock](https://www.vnstocks.com/) cần xác minh điều khoản thư viện và nguồn gốc dữ liệu trước khi tích hợp. Chưa thu thập giá cổ phiếu. |
 
 Ưu tiên API chính thức và file có cấu trúc. Danh sách nguồn trong README thể hiện định hướng khảo sát, không tự xác lập quyền khai thác. Trạng thái quyền, endpoint và độ phủ được ghi trong [tài liệu nguồn](docs/data_sources.md) và các registry dưới `data/metadata/`.
 
+Trong snapshot nghiệm thu, production có 5.226 quan sát thuộc 36 chuỗi. MVP có 5.068 quan sát thuộc 23 chuỗi, gồm 13 ACTIVE và 10 DELAYED. Supporting giữ 158 quan sát của 13 chuỗi. Platform đọc `read_mvp_observations()` và tra tuổi dữ liệu theo mã. [MVP](data/processed/mvp_observations.csv) · [Supporting](data/processed/supporting_observations.csv) · [Bảng độ mới](data/metadata/series_freshness.csv)
+
+Phạm vi gồm **17 mục tiêu P0**. NHNN cung cấp bảy bộ JSON cho tỷ giá, liên ngân hàng, lãi suất điều hành, tín dụng, tiền gửi, M2 và NPL. Bộ PDF 23 bổ sung lãi suất huy động và cho vay theo tháng. Chủ dự án đã duyệt tải lịch sử vào kho nghiên cứu local. Việc tải định kỳ và phát hành lên platform phụ thuộc quyền từng nguồn và kết quả kiểm định từng trường. Trong 17 mục tiêu, 7 đạt tần suất production và 3 có dữ liệu năm thay thế. [Bảng nghiệm thu 17 P0](BIZMATH_FULL_REVIEW.md)
+
+Catalog có 94 tài liệu riêng biệt, gồm 19 PDF gốc đã lưu và 75 tài liệu chỉ có metadata. Ba PDF Macro Monitoring có giấy phép CC BY ghi nguồn NHNN riêng cho số liệu tài chính. Hệ thống giữ bản gốc và ghi trang dẫn nguồn. [Inventory CSV](data/metadata/indicator_inventory.csv), [Excel có bộ lọc](data/metadata/indicator_inventory.xlsx) và [báo cáo nghiệm thu](BIZMATH_FULL_REVIEW.md) ghi độ phủ, quyền và kết quả kiểm thử.
+
 ### Document processing resources
 
-- [TiniX AI — OCR Annual Financials](https://huggingface.co/datasets/tinixai/ocr_annual_financials): tài nguyên khảo sát, giấy phép CC BY-NC 4.0. Chưa nhập vào dữ liệu sản phẩm.
-- [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): công cụ dự kiến đánh giá cho PDF scan và nhận diện bảng. Chưa tích hợp vào pipeline.
+- [TiniX AI — OCR Annual Financials](https://huggingface.co/datasets/tinixai/ocr_annual_financials): đã tích hợp tải chọn lọc theo mã ngân hàng (27 mã trong [banks.json](data/metadata/banks.json)) và năm báo cáo vào `data/raw/financials/huggingface/`, giấy phép `CC BY-NC 4.0` (research-only, không chạy lại OCR, chưa nhập vào dữ liệu sản phẩm thương mại).
+- [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): đã tích hợp OCR PDF local (MinerU 4.2.3, hỗ trợ nhận diện bảng biểu) qua giao diện `src/ingestion/`, lưu kết quả nguyên bản (`markdown.md`, `middle_json.json`, `structured_content.json`, assets và `metadata.json`) vào `data/raw/financials/pdf/`. Pipeline dừng tại Raw Data Storage.
 
 ## Development
 
-Module đã chạy trên Python 3.12. Cài pypdf cho kho tài liệu và bộ kiểm thử. Cài thêm SDK Azure khi cần đồng bộ với tài khoản đã đăng nhập bằng Azure CLI.
-
-Từ thư mục gốc repository, chạy backfill lịch sử và kiểm thử như sau:
+Từ thư mục gốc, dùng Python 3.12. Có thể đọc trực tiếp CSV đã phát hành. Lệnh dưới đây kiểm tra kết nối dữ liệu qua interface của platform.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pip install -r requirements-azure.txt
-python -m src.data_collection.macro_collector backfill --reports
+python -c "from src.data_collection.sustainability import read_mvp_observations; print(sum(1 for _ in read_mvp_observations()))"
+```
+
+Máy vận hành dùng kho raw và manifest tương ứng với snapshot. Chạy cập nhật các nguồn đến hạn và kiểm định bằng các lệnh sau.
+
+```bash
+python -m src.data_collection.macro_collector update --reports --scheduled
+python -m src.data_collection.verify_production
+```
+
+Lệnh `python -m src.data_collection.macro_collector backfill` thu lịch sử API. Lịch Windows `BIZMATH-Macro-Update` chạy lúc 22:15 ICT khi máy vận hành đáp ứng điều kiện của tác vụ. Máy khác có thể chạy tiến trình `python -m src.data_collection.macro_collector daily --reports` khi cần lập lịch local. Collector NHNN dành cho lịch sử nghiên cứu local có hướng dẫn riêng. [Vận hành, khắc phục lỗi và restore Azure](docs/data_sources.md) · [Data dictionary](data/metadata/data_dictionary.md)
+
+Cài gói kiểm thử cho các thành phần tùy chọn trong môi trường phát triển.
+
+```bash
+python -m pip install -r requirements-azure.txt -r requirements-sbv.txt -r requirements-ingestion.txt
 python -m unittest discover -s tests -v
 ```
 
-Cập nhật dữ liệu mới:
+Phiên bản đã phát hành trên Azure private có manifest và SHA-256 để platform có thể đọc đúng snapshot sau khi restore. [Biên nhận xuất bản](data/metadata/azure_publication.json) · [Ví dụ truy vấn](docs/data_sources.md#đọc-dữ-liệu-trên-platform)
+
+### Raw Data Ingestion UI (BCTC ngân hàng)
+
+Cài đặt dependencies cho luồng nhập liệu BCTC (Hugging Face + MinerU + FastAPI):
 
 ```bash
-python -m src.data_collection.macro_collector update --reports
-python -m src.data_collection.azure_sync plan
+python -m pip install -r requirements-ingestion.txt
+python -m src.ingestion.app --host 127.0.0.1 --port 8501
 ```
 
-Chạy tiến trình cập nhật local lúc 08:00 giờ Việt Nam:
-
-```bash
-python -m src.data_collection.macro_collector daily --reports
-```
-
-Thêm `--azure plan` để kiểm kê Azure sau mỗi lượt cập nhật. Lệnh `daily` cần máy và tiến trình đang hoạt động. Cấu hình, giới hạn dung lượng, điều kiện upload và cách khôi phục snapshot nằm trong [hướng dẫn vận hành](docs/data_sources.md). Xem thêm [data dictionary](data/metadata/data_dictionary.md) và [hợp đồng đầu vào benchmark](docs/bank_benchmarks.md).
+Mở `http://127.0.0.1:8501` để tải file OCR từ `tinixai/ocr_annual_financials` hoặc upload PDF chạy MinerU OCR. Kết quả được lưu nguyên bản dưới `data/raw/financials/` và lập chỉ mục tại `data/raw/financials/manifest.json` (dừng tại Raw Storage, không tự động phân tích chỉ tiêu tài chính).
 
 ## Roadmap
 
@@ -112,7 +129,7 @@ Thêm `--azure plan` để kiểm kê Azure sau mỗi lượt cập nhật. Lệ
 
 ## Data usage
 
-Quyền truy cập tự động, lưu trữ, xử lý, thương mại, sử dụng dữ liệu phái sinh và tái phân phối được đánh giá riêng theo nguồn. Nguồn chưa xác minh quyền không được tự động thu thập. Dữ liệu nghiên cứu và dữ liệu phục vụ thương mại cần được phân biệt theo metadata.
+Quyền truy cập tự động, lưu trữ, xử lý, thương mại, sử dụng dữ liệu phái sinh và tái phân phối được đánh giá riêng theo nguồn. Chủ dự án đã duyệt tải lịch sử tám bộ NHNN bằng chức năng công khai để nghiên cứu local, trong phạm vi điều kiện nguồn cho phép. Bản gốc và kết quả nghiên cứu NHNN chỉ giữ trên máy thu thập. Tải định kỳ, xuất bản và lưu trữ cloud cần căn cứ riêng. Dữ liệu nghiên cứu và dữ liệu phục vụ thương mại cần được phân biệt theo metadata.
 
 Mỗi số liệu cần truy xuất được về nguồn, kỳ báo cáo, ngày công bố nếu có, đơn vị, phiên bản và trang tài liệu nếu áp dụng. Không thay thiếu bằng 0, không gộp chuỗi khác định nghĩa và không trộn BCTC riêng lẻ với hợp nhất. Benchmark nhóm ngân hàng cần phân biệt với thống kê chính thức toàn hệ thống, kèm cỡ mẫu và phương pháp tính.
 
@@ -154,3 +171,7 @@ BIZMATH phục vụ tra cứu và nghiên cứu, không đưa ra khuyến nghị
     </td>
   </tr>
 </table>
+
+## License
+
+Mã nguồn của dự án dùng [MIT License](LICENSE). Với dữ liệu, PDF và kết quả OCR, áp dụng giấy phép của từng nguồn, điều kiện của từng ấn bản và yêu cầu ghi nguồn. Bộ OCR TiniX mang giấy phép CC BY-NC 4.0. Phạm vi sử dụng của dữ liệu vĩ mô và ngân hàng được ghi trong [sổ rà soát nguồn](data/metadata/source_review.json).

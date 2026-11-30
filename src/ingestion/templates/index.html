@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIZMATH — Raw Data Ingestion</title>
+  <link rel="icon" href="/static/logos/01_uel.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #17212b;
+      --text-secondary: #64748b;
+      --navy: #1e3a5f;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --console-bg: #0f172a;
+      --console-border: #1e293b;
+      --radius: 6px;
+      --radius-sm: 4px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .wordmark {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .topbar-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .logo-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-strip img {
+      height: 44px;
+      width: auto;
+      max-width: 112px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sys-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.running { background: var(--primary); }
+    .status-dot.error { background: var(--error); }
+
+    .dev-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .dev-toggle input {
+      accent-color: var(--navy);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Workspace Shell */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 16px 20px 20px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .topbar {
+        height: auto;
+        padding: 10px 16px;
+        flex-wrap: wrap;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .panel-body {
+      padding: 14px 16px 16px;
+    }
+
+    /* Underline Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      gap: 18px;
+      background: var(--surface);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Compact Form */
+    .kv-block {
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .kv-label {
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .kv-value {
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .kv-sub {
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .field select,
+    .field input[type="text"] {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .field select:disabled {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 16px 12px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .dropzone svg {
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .dropzone-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .file-selected {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg);
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      height: auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn-link.danger {
+      color: var(--error);
+    }
+
+    /* Match list */
+    .match-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin: 10px 0 12px;
+      background: var(--bg);
+      font-size: 12px;
+    }
+
+    .match-list {
+      max-height: 136px;
+      overflow-y: auto;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .match-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .match-item span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Real Progress Bar */
+    .progress-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+    }
+
+    .progress-text {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Compact Summary Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 640px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-cell {
+      padding: 10px 14px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.ok { color: var(--success); }
+    .metric-val.err { color: var(--error); }
+
+    /* Table Toolbar */
+    .table-toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filters select {
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .name-cell {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .path-cell {
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* Console Log */
+    .console {
+      margin-top: 16px;
+      background: var(--console-bg);
+      color: #cbd5e1;
+      border: 1px solid var(--console-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .console-bar {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--console-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      background: #111827;
+    }
+
+    .console-title {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .console-state {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .console-state.RUNNING { color: #93c5fd; }
+    .console-state.ERROR { color: #fca5a5; }
+
+    .console-body {
+      padding: 10px 14px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-ts { color: #64748b; }
+    .log-lvl { font-weight: 600; }
+    .lvl-SYSTEM { color: #94a3b8; }
+    .lvl-HF, .lvl-DOWNLOAD { color: #93c5fd; }
+    .lvl-PDF, .lvl-MINERU { color: #cbd5e1; }
+    .lvl-RAW, .lvl-DONE { color: #86efac; }
+    .lvl-WARN { color: #fcd34d; }
+    .lvl-ERROR { color: #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 900px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .preview-pre {
+      background: var(--console-bg);
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 55vh;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    .dev-only { display: none; }
+    body.dev-mode .dev-only { display: inline-block; }
+    body.dev-mode .dev-only-block { display: block; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-strip" title="UEL · Naive · Microfund · CMC">
+        <img src="/static/logos/01_uel.png" alt="UEL" title="UEL" />
+        <img src="/static/logos/02_naive.jpg" alt="Naive" title="Naive" />
+        <img src="/static/logos/03_microfund.png" alt="Microfund" title="Microfund" />
+        <img src="/static/logos/04_cmc.jpg" alt="CMC" title="CMC" />
+      </div>
+      <span class="topbar-sep"></span>
+      <span class="wordmark">BIZMATH</span>
+    </div>
+    <div class="topbar-right">
+      <span class="sys-status">
+        <span class="status-dot" id="headerStatusDot"></span>
+        <span id="headerStatusText">Sẵn sàng</span>
+      </span>
+      <label class="dev-toggle">
+        <input type="checkbox" id="devModeToggle" />
+        Developer Mode
+      </label>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="main-grid">
+      <!-- Left Panel: Data Ingestion -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Nhập liệu Raw</h2>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="hf">Hugging Face</button>
+          <button class="tab-btn" data-tab="pdf">PDF / MinerU</button>
+        </div>
+
+        <div class="panel-body">
+          <!-- Tab 1: Hugging Face -->
+          <div class="tab-pane active" id="tab-hf">
+            <div class="kv-block">
+              <div class="kv-label">Dataset repository</div>
+              <div class="kv-value mono" id="hfRepoDisplay">tinixai/ocr_annual_financials</div>
+              <div class="kv-sub">CC BY-NC 4.0 · Research only</div>
+            </div>
+
+            <div class="field">
+              <label for="hfRepoInput">Repository ID</label>
+              <input type="text" id="hfRepoInput" value="tinixai/ocr_annual_financials" />
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="hfBankSelect">Mã ngân hàng</label>
+                <select id="hfBankSelect"></select>
+              </div>
+              <div class="field">
+                <label for="hfYearSelect">Năm báo cáo</label>
+                <select id="hfYearSelect"></select>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="hfAllYears" />
+              <span>Tải tất cả các năm có sẵn</span>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="hfLicenseConfirm" checked />
+              <span>Xác nhận sử dụng cho nghiên cứu (CC BY-NC 4.0)</span>
+            </label>
+
+            <button class="btn btn-secondary" id="hfFindBtn" style="width:100%; margin-bottom: 8px;">
+              Tìm file phù hợp
+            </button>
+
+            <div class="match-box" id="hfMatchBox" style="display:none;">
+              <div id="hfMatchSummary" style="font-weight:600;"></div>
+              <div class="match-list" id="hfMatchList"></div>
+            </div>
+
+            <button class="btn btn-primary" id="hfIngestBtn">Tải vào Raw</button>
+
+            <div class="progress-wrap" id="hfProgressWrap">
+              <div class="progress-track"><div class="progress-fill" id="hfProgressFill"></div></div>
+              <div class="progress-text num" id="hfProgressText">Đang tải...</div>
+            </div>
+          </div>
+
+          <!-- Tab 2: PDF / MinerU -->
+          <div class="tab-pane" id="tab-pdf">
+            <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;" />
+            <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Chọn file PDF">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <div class="dropzone-title">Chọn hoặc kéo thả file PDF</div>
+              <div class="dropzone-sub">Định dạng .pdf</div>
+              <div class="file-selected" id="pdfFileInfo">Chưa chọn file</div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="pdfBankSelect">Mã ngân hàng</label>
+                <select id="pdfBankSelect"></select>
+              </div>
+              <div class="field">
+                <label for="pdfYearSelect">Năm báo cáo</label>
+                <select id="pdfYearSelect"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pdfLicenseSelect">Quyền sử dụng</label>
+              <select id="pdfLicenseSelect">
+                <option value="User-provided · Research only (chưa xác minh thương mại)">User-provided · Research only</option>
+                <option value="Public IR disclosure · Internal research">Public IR · Internal research</option>
+                <option value="Cleared for storage &amp; processing">Cleared for storage &amp; processing</option>
+              </select>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="pdfTableRec" checked />
+              <span>Nhận diện bảng biểu bằng MinerU</span>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="pdfRightsConfirm" />
+              <span>Xác nhận quyền xử lý tài liệu</span>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="pdfSaveOriginal" />
+              <span>Lưu PDF gốc vào Raw</span>
+            </label>
+
+            <button class="btn btn-primary" id="pdfIngestBtn">OCR và lưu Raw</button>
+
+            <div class="progress-wrap" id="pdfProgressWrap">
+              <div class="progress-track"><div class="progress-fill" id="pdfProgressFill"></div></div>
+              <div class="progress-text num" id="pdfProgressText">Đang OCR...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Raw Data Workspace -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Kho dữ liệu Raw</h2>
+          <span class="dev-only mono" style="font-size:11.5px; color:var(--text-secondary);" id="rawDirLabel"></span>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <span class="metric-label">Tổng tài liệu</span>
+            <span class="metric-val" id="statTotal">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Đã OCR</span>
+            <span class="metric-val" id="statOcr">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Đã lưu Raw</span>
+            <span class="metric-val ok" id="statStored">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Thất bại</span>
+            <span class="metric-val err" id="statFailed">0</span>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="filters">
+            <select id="filterBank" aria-label="Lọc theo ngân hàng">
+              <option value="ALL">Tất cả ngân hàng</option>
+            </select>
+            <select id="filterSource" aria-label="Lọc theo nguồn">
+              <option value="ALL">Tất cả nguồn</option>
+              <option value="huggingface">Hugging Face</option>
+              <option value="pdf_mineru">PDF / MinerU</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refreshRawBtn">Làm mới</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tên file</th>
+                <th>Mã NH</th>
+                <th>Năm</th>
+                <th>Nguồn</th>
+                <th>Định dạng</th>
+                <th>Dung lượng</th>
+                <th>OCR</th>
+                <th>Lưu trữ</th>
+                <th>Đường dẫn Raw</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="rawTableBody">
+              <tr><td colspan="10" class="empty-state">Chưa có tài liệu nào trong kho Raw.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Pipeline Log Console -->
+    <section class="console">
+      <div class="console-bar">
+        <span class="console-title mono">pipeline.log</span>
+        <span class="console-state mono" id="termStatus">IDLE</span>
+      </div>
+      <div class="console-body mono" id="terminalBody"></div>
+    </section>
+  </main>
+
+  <!-- Preview / Error Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong id="modalTitle">Xem trước nội dung OCR</strong>
+          <div id="modalSubtitle" style="font-size:12px; color:var(--text-secondary);"></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="closeModalBtn">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalMeta" class="kv-block" style="margin-bottom:10px;"></div>
+        <pre class="preview-pre mono" id="modalContent"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      banks: [],
+      defaultYears: [],
+      selectedPdf: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === null || bytes === undefined) return "—";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // Tabs (preserve form values across switches)
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Developer Mode
+    $("devModeToggle").addEventListener("change", (e) => {
+      document.body.classList.toggle("dev-mode", e.target.checked);
+    });
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const cfg = await res.json();
+      state.banks = cfg.banks || [];
+      state.defaultYears = cfg.default_years || [];
+      $("rawDirLabel").textContent = cfg.raw_dir;
+
+      const populateSelect = (el, items, includeAll = false) => {
+        el.innerHTML = includeAll ? '<option value="ALL">Tất cả ngân hàng</option>' : "";
+        items.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          el.appendChild(opt);
+        });
+      };
+
+      populateSelect($("hfBankSelect"), state.banks);
+      populateSelect($("pdfBankSelect"), state.banks);
+      populateSelect($("filterBank"), state.banks, true);
+      populateSelect($("hfYearSelect"), state.defaultYears);
+      populateSelect($("pdfYearSelect"), state.defaultYears);
+      if (state.defaultYears.includes("2024")) {
+        $("hfYearSelect").value = "2024";
+        $("pdfYearSelect").value = "2024";
+      }
+      await refreshHfYears();
+    }
+
+    async function refreshHfYears() {
+      const bank = $("hfBankSelect").value;
+      const repo = $("hfRepoInput").value.trim();
+      $("hfRepoDisplay").textContent = repo;
+      try {
+        const res = await fetch(`/api/hf/years?repo_id=${encodeURIComponent(repo)}&bank=${encodeURIComponent(bank)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.years && data.years.length > 0) {
+          const sel = $("hfYearSelect");
+          sel.innerHTML = "";
+          data.years.forEach((y) => {
+            const opt = document.createElement("option");
+            opt.value = y;
+            opt.textContent = y;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (_) {}
+    }
+
+    $("hfBankSelect").addEventListener("change", () => {
+      $("hfMatchBox").style.display = "none";
+      refreshHfYears();
+    });
+
+    $("hfAllYears").addEventListener("change", (e) => {
+      $("hfYearSelect").disabled = e.target.checked;
+    });
+
+    $("hfFindBtn").addEventListener("click", async () => {
+      const repo = $("hfRepoInput").value.trim();
+      const bank = $("hfBankSelect").value;
+      const year = $("hfYearSelect").value;
+      const allYears = $("hfAllYears").checked;
+
+      $("hfFindBtn").disabled = true;
+      $("hfFindBtn").textContent = "Đang tìm...";
+      try {
+        const res = await fetch(
+          `/api/hf/files?repo_id=${encodeURIComponent(repo)}&bank=${encodeURIComponent(bank)}&year=${encodeURIComponent(year)}&all_years=${allYears}`
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi tìm kiếm");
+        $("hfMatchBox").style.display = "block";
+        $("hfMatchSummary").textContent = `${data.count} file · ${formatBytes(data.total_bytes)}`;
+        const list = $("hfMatchList");
+        list.innerHTML = "";
+        if (data.files.length === 0) {
+          list.innerHTML = '<div style="color:var(--text-secondary);">Không có file phù hợp.</div>';
+        } else {
+          data.files.forEach((f) => {
+            const row = document.createElement("div");
+            row.className = "match-item";
+            row.innerHTML = `<span title="${escapeHtml(f.repo_path)}">${escapeHtml(f.file_name)}</span><span class="num">${escapeHtml(f.year)} · ${escapeHtml(f.size_human)}</span>`;
+            list.appendChild(row);
+          });
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        $("hfFindBtn").disabled = false;
+        $("hfFindBtn").textContent = "Tìm file phù hợp";
+        refreshLogs();
+      }
+    });
+
+    async function pollJob(jobId, wrapEl, fillEl, textEl, onDone) {
+      wrapEl.classList.add("visible");
+      fillEl.style.width = "5%";
+      const timer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/jobs/${jobId}`);
+          const job = await res.json();
+          const pct = Math.round((job.progress || 0) * 100);
+          fillEl.style.width = pct + "%";
+          textEl.textContent = `${pct}% · ${job.message || ""}`;
+          await refreshLogs();
+          if (job.status === "completed" || job.status === "failed") {
+            clearInterval(timer);
+            await refreshRawTable();
+            onDone(job);
+          }
+        } catch (_) {
+          clearInterval(timer);
+          onDone({ status: "failed", error: "Mất kết nối theo dõi tác vụ." });
+        }
+      }, 900);
+    }
+
+    $("hfIngestBtn").addEventListener("click", async () => {
+      if (!$("hfLicenseConfirm").checked) {
+        alert("Vui lòng xác nhận điều khoản CC BY-NC 4.0.");
+        return;
+      }
+      $("hfIngestBtn").disabled = true;
+      $("hfIngestBtn").textContent = "Đang tải...";
+      try {
+        const res = await fetch("/api/hf/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            repo_id: $("hfRepoInput").value.trim(),
+            bank: $("hfBankSelect").value,
+            year: $("hfYearSelect").value,
+            all_years: $("hfAllYears").checked,
+            license_confirmed: $("hfLicenseConfirm").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi khởi tạo tải xuống");
+        pollJob(
+          data.job_id,
+          $("hfProgressWrap"),
+          $("hfProgressFill"),
+          $("hfProgressText"),
+          () => {
+            $("hfIngestBtn").disabled = false;
+            $("hfIngestBtn").textContent = "Tải vào Raw";
+          }
+        );
+      } catch (err) {
+        alert(err.message);
+        $("hfIngestBtn").disabled = false;
+        $("hfIngestBtn").textContent = "Tải vào Raw";
+      }
+    });
+
+    // PDF Dropzone
+    const dropzone = $("pdfDropzone");
+    const fileInput = $("pdfFileInput");
+    function setSelectedPdf(file) {
+      if (!file) return;
+      state.selectedPdf = file;
+      $("pdfFileInfo").textContent = `${file.name} (${formatBytes(file.size)})`;
+    }
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", (e) => setSelectedPdf(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        setSelectedPdf(e.dataTransfer.files[0]);
+      }
+    });
+
+    $("pdfIngestBtn").addEventListener("click", async () => {
+      if (!state.selectedPdf) {
+        alert("Vui lòng chọn file PDF.");
+        return;
+      }
+      if (!$("pdfRightsConfirm").checked) {
+        alert("Vui lòng xác nhận quyền xử lý tài liệu.");
+        return;
+      }
+      $("pdfIngestBtn").disabled = true;
+      $("pdfIngestBtn").textContent = "Đang OCR...";
+      const fd = new FormData();
+      fd.append("file", state.selectedPdf);
+      fd.append("bank", $("pdfBankSelect").value);
+      fd.append("year", $("pdfYearSelect").value);
+      fd.append("table_recognition", $("pdfTableRec").checked ? "true" : "false");
+      fd.append("rights_confirmed", $("pdfRightsConfirm").checked ? "true" : "false");
+      fd.append("save_original_pdf", $("pdfSaveOriginal").checked ? "true" : "false");
+      fd.append("license_label", $("pdfLicenseSelect").value);
+
+      try {
+        const res = await fetch("/api/pdf/ingest", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi upload PDF");
+        pollJob(
+          data.job_id,
+          $("pdfProgressWrap"),
+          $("pdfProgressFill"),
+          $("pdfProgressText"),
+          () => {
+            $("pdfIngestBtn").disabled = false;
+            $("pdfIngestBtn").textContent = "OCR và lưu Raw";
+          }
+        );
+      } catch (err) {
+        alert(err.message);
+        $("pdfIngestBtn").disabled = false;
+        $("pdfIngestBtn").textContent = "OCR và lưu Raw";
+      }
+    });
+
+    // Raw table
+    async function refreshRawTable() {
+      const bank = $("filterBank").value || "ALL";
+      const source = $("filterSource").value || "ALL";
+      const res = await fetch(`/api/raw/documents?bank=${encodeURIComponent(bank)}&source=${encodeURIComponent(source)}`);
+      const data = await res.json();
+
+      $("statTotal").textContent = data.stats.total;
+      $("statOcr").textContent = data.stats.ocr_completed;
+      $("statStored").textContent = data.stats.stored_raw;
+      $("statFailed").textContent = data.stats.failed;
+
+      const tbody = $("rawTableBody");
+      if (!data.documents.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Chưa có tài liệu nào trong kho Raw.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      data.documents.forEach((doc) => {
+        const tr = document.createElement("tr");
+        const ocrOk = doc.ocr_status === "completed";
+        const storeOk = doc.storage_status === "stored";
+        const actions = [];
+        if (storeOk) {
+          actions.push(`<button class="btn-link" onclick="openPreview('${escapeHtml(doc.document_id)}')">Xem</button>`);
+          actions.push(`<a class="btn-link" href="/api/raw/documents/${encodeURIComponent(doc.document_id)}/download">Tải</a>`);
+          if (doc.source === "pdf_mineru") {
+            actions.push(`<a class="btn-link dev-only" href="/api/raw/documents/${encodeURIComponent(doc.document_id)}/download?bundle=zip">ZIP</a>`);
+          }
+        }
+        if (doc.error) {
+          actions.push(`<button class="btn-link danger" onclick="showError('${escapeHtml(doc.document_id)}')">Lỗi</button>`);
+        }
+        actions.push(`<button class="btn-link danger" onclick="deleteDoc('${escapeHtml(doc.document_id)}', '${escapeHtml(doc.file_name)}')">Xóa</button>`);
+
+        tr.innerHTML = `
+          <td class="name-cell" title="${escapeHtml(doc.file_name)}">${escapeHtml(doc.file_name)}</td>
+          <td class="mono">${escapeHtml(doc.bank)}</td>
+          <td class="num">${escapeHtml(doc.year)}</td>
+          <td>${escapeHtml(doc.source === "huggingface" ? "Hugging Face" : "PDF / MinerU")}</td>
+          <td class="mono">${escapeHtml(doc.file_format)}</td>
+          <td class="num">${escapeHtml(doc.file_size_human)}</td>
+          <td><span class="status-inline"><span class="status-dot ${ocrOk ? "" : "error"}"></span>${ocrOk ? "Đã OCR" : "Thất bại"}</span></td>
+          <td><span class="status-inline"><span class="status-dot ${storeOk ? "" : "error"}"></span>${storeOk ? "Đã lưu Raw" : "Lỗi lưu"}</span></td>
+          <td class="mono path-cell" title="${escapeHtml(doc.raw_path)}">${escapeHtml(doc.raw_path || "—")}</td>
+          <td><div class="actions-cell">${actions.join("")}</div></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    $("refreshRawBtn").addEventListener("click", refreshRawTable);
+    $("filterBank").addEventListener("change", refreshRawTable);
+    $("filterSource").addEventListener("change", refreshRawTable);
+
+    window.deleteDoc = async (docId, fileName) => {
+      if (!confirm(`Xóa tài liệu "${fileName}" khỏi Raw Storage?`)) return;
+      const res = await fetch(`/api/raw/documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Không thể xóa tài liệu.");
+        return;
+      }
+      await refreshRawTable();
+      await refreshLogs();
+    };
+
+    window.openPreview = async (docId) => {
+      const res = await fetch(`/api/raw/documents/${encodeURIComponent(docId)}/preview`);
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Không thể xem trước tài liệu.");
+        return;
+      }
+      const d = data.document;
+      $("modalTitle").textContent = d.file_name;
+      $("modalSubtitle").textContent = `${d.bank} · ${d.year} · ${data.preview_file} (${data.total_chars.toLocaleString()} ký tự${data.truncated ? ", đã cắt bớt" : ""})`;
+      $("modalMeta").innerHTML = `
+        <strong>Nguồn:</strong> ${escapeHtml(d.source_path)}<br/>
+        <strong>OCR Engine:</strong> ${escapeHtml(d.ocr_engine)} · <strong>License:</strong> ${escapeHtml(d.license)}<br/>
+        <strong>SHA-256:</strong> <span class="mono">${escapeHtml(d.sha256 || "—")}</span><br/>
+        <strong>Raw Path:</strong> <span class="mono">${escapeHtml(d.raw_path)}</span>
+      `;
+      $("modalContent").textContent = data.content;
+      $("previewModal").classList.add("open");
+    };
+
+    window.showError = async (docId) => {
+      const res = await fetch(`/api/raw/documents?bank=ALL&source=ALL`);
+      const data = await res.json();
+      const doc = data.documents.find((x) => x.document_id === docId);
+      if (!doc) return;
+      $("modalTitle").textContent = "Lỗi — " + doc.file_name;
+      $("modalSubtitle").textContent = `${doc.bank} · ${doc.year} · ${doc.source_label}`;
+      $("modalMeta").innerHTML = `<strong>Thời gian:</strong> ${escapeHtml(doc.ingested_at)}`;
+      $("modalContent").textContent = doc.error || "Unknown error";
+      $("previewModal").classList.add("open");
+    };
+
+    $("closeModalBtn").addEventListener("click", () => $("previewModal").classList.remove("open"));
+    $("previewModal").addEventListener("click", (e) => {
+      if (e.target === $("previewModal")) $("previewModal").classList.remove("open");
+    });
+
+    // Logs
+    async function refreshLogs() {
+      const res = await fetch("/api/logs");
+      const data = await res.json();
+
+      const statusEl = $("termStatus");
+      statusEl.textContent = data.status;
+      statusEl.className = "console-state mono " + data.status;
+
+      const dot = $("headerStatusDot");
+      const txt = $("headerStatusText");
+      dot.className = "status-dot" + (data.status === "RUNNING" ? " running" : data.status === "ERROR" ? " error" : "");
+      txt.textContent = data.status === "RUNNING" ? "Đang xử lý" : data.status === "ERROR" ? "Có lỗi" : "Sẵn sàng";
+
+      const body = $("terminalBody");
+      body.innerHTML = "";
+      data.entries.forEach((e) => {
+        const line = document.createElement("div");
+        line.className = "log-line";
+        const devExtra = e.detail ? `<span class="dev-only" style="color:#64748b;"> (${escapeHtml(e.detail)})</span>` : "";
+        line.innerHTML = `<span class="log-ts">[${escapeHtml(e.ts)}]</span> <span class="log-lvl lvl-${escapeHtml(e.level)}">[${escapeHtml(e.level)}]</span> ${escapeHtml(e.message)}${devExtra}`;
+        body.appendChild(line);
+      });
+      body.scrollTop = body.scrollHeight;
+    }
+
+    (async () => {
+      await loadConfig();
+      await refreshRawTable();
+      await refreshLogs();
+    })();
+  </script>
+</body>
+</html>

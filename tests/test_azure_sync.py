@@ -1,5 +1,6 @@
 import csv
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -54,11 +55,47 @@ class MemoryService:
 
 
 class AzureSyncTests(unittest.TestCase):
-    def test_raw_local_register_needs_explicit_cloud_rights(self):
+    def test_manual_ledger_is_outside_production_snapshot(self):
         registry = self.meta / "nso_releases.json"
         registry.write_text(json.dumps({"source": {"rights_status": "permitted_manual_facts"}}))
-        with self.assertRaisesRegex(ValueError, "not cleared"):
-            sync.candidates(self.root, {})
+        entries, _ = sync.candidates(self.root, {})
+        self.assertNotIn("data/metadata/nso_releases.json", {e["path"] for e in entries})
+        with self.assertRaisesRegex(ValueError, "outside sync scope"):
+            sync.route("data/legacy/phase2/metadata/nso_releases.json")
+
+    @unittest.skipIf(ResourceExistsError is None, "Optional azure-core dependency")
+    def test_audit_snapshot_must_pass_current_rights_again_before_restore(self):
+        rel = "data/metadata/p0_source_audit.json"
+        shutil.copyfile(sync.ROOT / rel, self.root / rel)
+        summary = sync.upload(self.root, self.cloud, True, 8, 100_000)
+        dest = self.root / "restored"
+        sync.restore(self.cloud, summary["snapshot"], dest, True, 8, 100_000)
+        self.assertEqual((self.root / rel).read_bytes(), (dest / rel).read_bytes())
+        (self.root / rel).write_text('{"source":"unreviewed fixture"}')
+        with self.assertRaisesRegex(ValueError, "Unreviewed P0"):
+            sync.candidates(self.root)
+        # A hash-valid remote inventory may have become unlicensed since upload.
+        entries = json.loads(self.cloud.store["metadata", sync.PREFIX + "snapshots/" + summary["snapshot"] + ".json"][0])["files"]
+        payload = (self.root / rel).read_bytes()
+        entry = next(e for e in entries if e["path"] == rel)
+        entry.update(sha256=sync.sha(payload), size=len(payload))
+        sync.put(self.cloud.get_blob_client("metadata", sync.PREFIX + "objects/" + entry["sha256"]), payload, entry["sha256"])
+        manifest = sync.snapshot_bytes(entries)
+        key = sync.sha(manifest)
+        sync.put(self.cloud.get_blob_client("metadata", sync.PREFIX + "snapshots/" + key + ".json"), manifest, key)
+        with self.assertRaisesRegex(ValueError, "Unreviewed P0"):
+            sync.restore(self.cloud, key, self.root / "rejected", True, 8, 100_000)
+        self.assertFalse((self.root / "rejected").exists())
+
+    def test_projection_and_audit_files_require_approved_inputs_and_exact_schemas(self):
+        processed = self.root / "data/processed"
+        processed.mkdir()
+        for name in sorted(sync.VIEWS | (sync.AUDITS - {"p0_source_audit.json"})):
+            path = (processed if name in sync.VIEWS else self.meta) / name
+            path.write_text("internal_notes\nprivate fixture\n")
+            with self.subTest(name=name), self.assertRaises((ValueError, FileNotFoundError)):
+                sync.candidates(self.root)
+            path.unlink()
 
     def setUp(self):
         self.tmp = TemporaryDirectory()
@@ -106,6 +143,29 @@ class AzureSyncTests(unittest.TestCase):
         self.assertEqual(excluded["metadata_only_or_unapproved_document"], 2)
         self.assertEqual(excluded["unreviewed_pdf_on_disk"], 1)
 
+    def test_yearbook_document_needs_item_specific_rights_and_attribution(self):
+        from src.data_collection import nso_yearbook
+        payload = b"synthetic yearbook rights fixture"
+        digest = sync.sha(payload)
+        relative = f"data/raw/reports/objects/{digest}.pdf"
+        path = self.root / relative
+        path.parent.mkdir(parents=True)
+        path.write_bytes(payload)
+        doc = {"document_id": "nso-yearbook-2025", "version": "1", "storage_reference": relative,
+               "sha256": digest, "download_status": "archived", "publisher": "NSO", "reference_period": "2025",
+               "title": "Niên giám thống kê 2025", "report_type": "statistical_yearbook",
+               "rights_status": nso_yearbook.LICENSE, "rights_url": nso_yearbook.DECISION,
+               "rights_evidence": nso_yearbook.LAW, "publisher_document_date": "2026-07-01", "attribution": "NSO",
+               "source_url": nso_yearbook.BASE + "/du-lieu/2026/07/nien-giam-thong-ke-2025/",
+               "download_url": nso_yearbook.BASE + "/wp-content/uploads/2026/07/fixture-2025.pdf"}
+        for evidence in (nso_yearbook.LAW, ""):
+            with (self.meta / "document_catalog.csv").open("w", encoding="utf8", newline="") as stream:
+                writer = csv.DictWriter(stream, list(doc))
+                writer.writeheader()
+                writer.writerow(dict(doc, rights_evidence=evidence))
+            entries, _ = sync.candidates(self.root)
+            self.assertEqual(any(e["path"] == relative for e in entries), bool(evidence))
+
     def test_unreviewed_raw_index_is_excluded_and_checksum_is_enforced(self):
         raw = self.root / "data/raw/macro"
         objects = raw / "objects"
@@ -124,6 +184,22 @@ class AzureSyncTests(unittest.TestCase):
         (objects / digest).write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             sync.candidates(self.root, {"test": spec})
+
+    def test_fx_upload_only_accepts_two_reviewed_series_and_public_query(self):
+        from src.data_collection.norges_fx import SPEC
+        raw = self.root / "data/raw/macro"
+        objects = raw / "objects"
+        objects.mkdir(parents=True)
+        payload = b"synthetic SDMX fixture"
+        digest = sync.sha(payload)
+        (objects / digest).write_bytes(payload)
+        url = SPEC["endpoint"] + "&startPeriod=2025-01-01&endPeriod=2025-12-31"
+        index = {url: {"sha256": digest}, url.replace("USD+VND", "EUR+USD+VND"): {"sha256": "a"*64},
+                 url + "&private=fixture": {"sha256": "b"*64}}
+        (raw / "requests.json").write_text(json.dumps(index))
+        files, excluded = sync.candidates(self.root, {SPEC["code"]: SPEC})
+        self.assertEqual([f["sha256"] for f in files if f["container"] == "raw-data"], [digest])
+        self.assertEqual(excluded["unreviewed_raw_url"], 2)
 
     @unittest.skipIf(ResourceExistsError is None, "Optional azure-core dependency")
     def test_snapshot_incremental_push_restore_and_no_clobber(self):

@@ -13,26 +13,25 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from . import banking_releases, nso, nso_releases, official, sbv_assets, wdi
+from . import api_history, norges_fx, wdi
 from .macro_http import Archive, atomic_write, write_json, writer_lock
 
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 START = 2015
-FIELDS = (
+LEGACY_FIELDS = (
     "code", "period", "value", "unit", "frequency", "scope", "source", "series_id",
     "published_at", "updated_at", "validation_status", "source_url", "page", "raw_sha256", "source_status",
 )
+FIELDS = (*LEGACY_FIELDS, "retrieved_at", "field_reference", "extraction_method", "parser_version")
 
 
 def sources():
-    adapters = []
-    for module in (wdi, official, nso, sbv_assets, banking_releases, nso_releases):
-        for series in module.SERIES:
-            status = series["rights_status"]
-            if status in {"commercial_with_attribution", "permitted_manual_facts"}:
-                adapters.append((series, module.fetch))
-    return adapters
+    return [(s, fetch) for specs, fetch in ((wdi.SERIES, wdi.fetch),
+                                             (wdi.derived_series(), wdi.fetch_growth),
+                                             ([norges_fx.SPEC], norges_fx.fetch))
+            for s in specs if s["rights_status"] == "commercial_with_attribution"
+            and s["permissions"].get("api_collection") is True]
 
 
 def indicator_catalog():
@@ -45,7 +44,9 @@ def read_observations(data_dir=DATA, *, code=None, scope=None):
     path = Path(data_dir) / "processed/macro_observations.csv"
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
-        if tuple(reader.fieldnames or ()) not in (FIELDS, FIELDS[:-1]):
+        headers = tuple(reader.fieldnames or ())
+        legacy = Path(data_dir).resolve().parent == (DATA / "legacy").resolve()
+        if headers != FIELDS and not (legacy and headers in (LEGACY_FIELDS, LEGACY_FIELDS[:-1])):
             raise ValueError(f"Unexpected data contract in {path}")
         for row in reader:
             row.setdefault("source_status", "")
@@ -59,7 +60,7 @@ def save_csv(path, fields, rows):
     writer.writeheader()
     writer.writerows(rows)
     data = out.getvalue().encode("utf-8")
-    if not path.exists() or path.read_bytes() != data:
+    if not path.is_file() or path.stat().st_size != len(data) or path.read_bytes() != data:
         atomic_write(path, data)
 
 
@@ -93,11 +94,11 @@ def validate_value(series, value):
     return format(number, "f")
 
 
-def normalize(series, items, urls, start, today, stamp):
+def normalize(series, items, urls, start, today, stamp, retrieval=None):
     """Fully validate a source window before replacing any observation in it."""
     changes = {}
     for item in items:
-        if len(item) not in (2, 3, 5, 6):
+        if len(item) not in (2, 3, 5, 6, 7):
             raise ValueError("Unexpected source row")
         period, value = item[:2]
         observed = period_date(period, series["frequency"])
@@ -108,7 +109,7 @@ def normalize(series, items, urls, start, today, stamp):
         if value is not None and period < series.get("first_applicable_period", ""):
             raise ValueError(f"Observation predates the series definition: {period}")
         if value is not None and not (
-            series.get("first_applicable_year", START) <= observed.year
+            series.get("first_applicable_year", 1) <= observed.year
             <= series.get("last_applicable_year", today.year)
         ):
             raise ValueError(f"Observation outside the definition's applicable years: {period}")
@@ -126,14 +127,27 @@ def normalize(series, items, urls, start, today, stamp):
                    updated_at=stamp, validation_status="validated",
                    source_url=url or " ".join(urls), page=str(page or ""),
                    raw_sha256=" ".join(dict.fromkeys(urls.values())),
-                   source_status=item[5] if len(item) == 6 else "")
+                   source_status=item[5] if len(item) >= 6 else "")
+        periods = [period]
+        if "lag" in series:
+            periods.append(wdi.previous_period(period, series["frequency"], series["lag"]))
+        original = series.get("input_series_id", series["series_id"])
+        row.update(retrieved_at=max((retrieval or {}).values(), default=""),
+                   field_reference=f"country=VNM;indicator={original};period={','.join(periods)};field=value",
+                   extraction_method="api_growth" if "lag" in series else "api_json",
+                   parser_version=wdi.PARSER_VERSION)
+        if series.get("extraction_method") == "api_cross_rate":
+            if len(item) != 7 or not item[6] or url not in urls:
+                raise ValueError("Missing source fixing or archive reference")
+            row.update(field_reference=item[6], extraction_method="api_cross_rate",
+                       parser_version=norges_fx.PARSER_VERSION)
         changes[period] = row
     return changes
 
 
-def expected_periods(frequency, today):
+def expected_periods(frequency, today, start_year):
     """Calendar-based series only. The incomplete current period is not overdue."""
-    for year in range(START, today.year + 1):
+    for year in range(start_year, today.year + 1):
         if frequency == "A" and year < today.year:
             yield str(year)
         elif frequency == "Q":
@@ -148,11 +162,13 @@ def expected_periods(frequency, today):
 
 def coverage(series, periods, today):
     ordered = sorted(periods)
-    first_year = series.get("first_applicable_year", START)
+    first_year = series.get("first_applicable_year", int(ordered[0][:4]) if ordered else today.year)
     last_year = series.get("last_applicable_year", today.year)
-    missing = [p for p in expected_periods(series["frequency"], today)
+    lower = series.get("first_applicable_period") or (
+        str(first_year) if "first_applicable_year" in series else ordered[0] if ordered else "")
+    missing = [p for p in expected_periods(series["frequency"], today, first_year)
                if first_year <= int(p[:4]) <= last_year
-               and p >= series.get("first_applicable_period", "") and p not in periods]
+               and (lower and p >= lower) and p not in periods]
     calendar = {"D": "trading_calendar_unverified", "event": "decision_dates_only"}
     if series.get("observation_type", "").endswith("_as_of"):
         calendar["D"] = "irregular_reporting_dates"
@@ -162,30 +178,77 @@ def coverage(series, periods, today):
             "unobserved_closed_periods": " ".join(missing)}
 
 
-def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None):
+POLL_DAYS = {"D": 1, "M": 7, "Q": 14, "A": 28}
+VIETNAM_TZ = timezone(timedelta(hours=7))
+
+
+def evening_check(local):
+    # 15 minutes after the 16:00 CET publication, also after the summer fixing.
+    return local.replace(hour=22, minute=15, second=0, microsecond=0)
+
+
+def scheduled_api_due(series, now, last_check):
+    local = now.astimezone(VIETNAM_TZ)
+    previous = datetime.fromisoformat(last_check).astimezone(VIETNAM_TZ) if last_check else None
+    if series["code"] == norges_fx.SPEC["code"]:
+        if local.weekday() >= 5 or (local.month, local.day) == (12, 24):
+            return False
+        slot = evening_check(local)
+        return local >= slot and (previous is None or previous < slot)
+    return previous is None or (local.date() - previous.date()).days >= POLL_DAYS[series["frequency"]]
+
+
+def note_new_release(state, previous_period, latest_period, stamp):
+    """Count distinct UTC detection days with a newly published reference period."""
+    if not previous_period or latest_period <= previous_period:
+        return
+    day = stamp[:10]
+    stats = state.setdefault("release_detections", {"days":0, "first":day, "last":""})
+    if day > stats["last"]:
+        stats.update(last=day, days=stats["days"] + 1)
+
+
+def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled=False):
     """Return a mapping of failed indicators. Successful series remain available."""
     data_dir = Path(data_dir)
     raw = data_dir / "raw/macro"
     processed = data_dir / "processed"
     now = now or datetime.now(timezone.utc)
-    today = now.astimezone(timezone(timedelta(hours=7))).date()
+    today = now.astimezone(VIETNAM_TZ).date()
     stamp = now.astimezone(timezone.utc).isoformat(timespec="seconds")
     if mode not in ("backfill", "update"):
         raise ValueError(mode)
-    adapters = sources() if adapters is None else adapters
-    codes = {spec["code"] for spec, _ in adapters}
+    production_adapters = adapters is None
+    adapters = sources() if production_adapters else adapters
+    versions = {spec["code"]: (norges_fx.PARSER_VERSION if spec.get("extraction_method") == "api_cross_rate"
+                               else wdi.PARSER_VERSION) for spec, _ in adapters}
+    codes = set(versions)
     if not codes or len(codes) != len(adapters):
         raise ValueError("Source registry is empty or contains duplicate indicator codes")
     with writer_lock(raw / "writer.lock"):
         archive = archive or Archive(raw)
+        history = api_history.History(archive, today, start_year=START) if production_adapters else None
         output = processed / "macro_observations.csv"
         state_file = raw / "series_state.json"
         state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
         rows = {code: {} for code in codes}
         if output.exists():
+            # Migrate a historical checkout by rebuilding from upstream. Its observations
+            # are preserved in data/legacy and cannot seed the production cache.
+            with output.open(encoding="utf8", newline="") as f:
+                previous_header = tuple(next(csv.reader(f), ()))
+            if previous_header in (LEGACY_FIELDS, LEGACY_FIELDS[:-1]):
+                if mode != "backfill":
+                    raise ValueError("Historical dataset detected. Run backfill to initialize production.")
+                output_is_current = False
+            else:
+                output_is_current = True
+        else:
+            output_is_current = False
+        if output_is_current:
             for row in read_observations(data_dir):
                 code, period = row["code"], row["period"]
-                if code in codes:
+                if code in codes and row.get("parser_version") == versions[code]:
                     if period in rows[code]:
                         raise ValueError(f"Duplicate key in published dataset: {code}, {period}")
                     rows[code][period] = row
@@ -193,59 +256,133 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None):
         archived = {p.name for p in (raw / "objects").glob("*")}
         for series, fetch in adapters:
             code = series["code"]
-            last = state.get(code, {}).get("last_full")
-            manual = series["rights_status"] == "permitted_manual_facts"
-            full = (manual or mode == "backfill" or not last or not rows[code]
+            checked = state.setdefault(code, {})
+            if history:
+                checked["poll_interval_days"] = POLL_DAYS[series["frequency"]]
+            if history and mode == "update" and scheduled and not scheduled_api_due(
+                    series, now, checked.get("last_check")):
+                checked["update_result"] = "NOT_DUE"
+                continue
+            checked["last_attempt"] = stamp
+            last = checked.get("last_full")
+            if series["rights_status"] != "commercial_with_attribution":
+                errors[code] = "Unapproved production source"
+                checked.update(update_result="BLOCKED", error=errors[code])
+                logging.error("%s: %s", code, errors[code])
+                rows[code].clear()
+                continue
+            full = (mode == "backfill" or not last or not rows[code]
+                    or (series.get("extraction_method") == "api_cross_rate"
+                        and "missing_pair_dates" not in state.get(code, {}))
                     or today - date.fromisoformat(last) >= timedelta(days=30))
+            if history:
+                full = mode == "backfill" or not rows[code] or not checked.get("history_extent")
             start = START if full else max(START, today.year - 2)
             urls = {}
 
             def get(url):
-                if manual:
-                    raise ValueError("Manual-source rights do not cover automated retrieval")
                 data = archive.get(url)
+                checked["last_successful_fetch"] = stamp
                 urls[url] = archive.index[url]["sha256"]
                 archived.add(urls[url])
                 return data
 
             try:
-                items = fetch(series, start, today.year, get)
-                changes = normalize(series, items, urls, start, today, stamp)
-                if not changes and (manual or series["frequency"] != "event"):
+                if history:
+                    batches, proof = history.collect(series, full)
+                    prior_edition = checked.get("history_extent", {}).get("source_edition")
+                    old_axis = checked.get("last_incremental", checked.get("history_extent", {})).get("axis_last")
+                    gap = old_axis and min(window[0] for window in proof["windows"]) > old_axis
+                    different_vintage = (prior_edition and proof.get("source_edition") != prior_edition
+                                         and last and today - date.fromisoformat(last) >= timedelta(days=30))
+                    if not full and (gap or different_vintage):
+                        full = True
+                        batches, proof = history.collect(series, full)
+                    changes = {}
+                    if not batches:
+                        raise ValueError("Source returned no periods")
+                    start = min(int(r[0][:4]) for records in batches.values() for r in records)
+                    for refs, records in batches.items():
+                        receipts = {url:archive.index[url]["sha256"] for url in refs}
+                        retrieval = {url:archive.index[url]["retrieved_at"] for url in refs}
+                        normalized = normalize(series, records, receipts, start, today, stamp, retrieval)
+                        if changes.keys() & normalized.keys():
+                            raise ValueError("Overlapping observations after reconciling source windows")
+                        changes.update(normalized)
+                        urls.update(receipts)
+                    archived.update(urls.values())
+                else:
+                    items = list(fetch(series, start, today.year, get))
+                    retrieval = {url: archive.index[url]["retrieved_at"] for url in urls}
+                    changes = normalize(series, items, urls, start, today, stamp, retrieval)
+                checked["last_successful_fetch"] = stamp
+                if not changes and series["frequency"] != "event":
                     raise ValueError("Source returned no periods")
             except Exception as error:
                 errors[code] = f"{type(error).__name__}: {error}"
+                checked.update(update_result="SCHEMA_CHANGED" if isinstance(error, (ValueError, KeyError,
+                               TypeError, ArithmeticError)) else "FAILED", error=errors[code],
+                               consecutive_failed_updates=checked.get("consecutive_failed_updates", 0) + 1)
                 logging.error("%s retained previous observations: %s", code, errors[code])
                 continue
             revised = 0
-            if manual:
-                # The reviewed register is a full local snapshot, including date corrections.
-                for period in rows[code].keys() - changes.keys():
-                    del rows[code][period]
-                    revised += 1
+            added = 0
+            withdrawn = 0
+            prior_latest = max(rows[code], default="")
             for period, new in changes.items():
                 old = rows[code].get(period)
                 if new is None:
                     if old:
                         del rows[code][period]
                         revised += 1
+                        withdrawn += 1
                 elif old is None or any(
-                    old[k] != new[k] for k in FIELDS if k not in ("raw_sha256", "updated_at", "source_url")
-                ) or (manual and old["source_url"] != new["source_url"]):
+                    old[k] != new[k] for k in FIELDS if k not in ("raw_sha256", "updated_at", "source_url", "retrieved_at")
+                ):
                     rows[code][period] = new
                     revised += 1
+                    added += old is None
                 elif urls and not set(old["raw_sha256"].split()).issubset(archived):
                     # A checkout can include the public CSV without its local raw archive.
                     rows[code][period] = {**new, "updated_at": old["updated_at"]}
-            state[code] = {"last_full": today.isoformat() if full else last, "last_check": stamp}
+            checked.update(last_full=today.isoformat() if full else last, last_check=stamp,
+                           last_successful_extraction=stamp, consecutive_failed_updates=0, error="",
+                           update_result="UPDATED" if revised else "NO_NEW_DATA",
+                           new_keys=added, changed_keys=revised)
+            if history:
+                if not full:
+                    note_new_release(checked, prior_latest, max(rows[code], default=""), stamp)
+                checked["revision_count"] = checked.get("revision_count", 0) + revised - added - withdrawn
+                checked["withdrawal_count"] = checked.get("withdrawal_count", 0) + withdrawn
+                checked["update_result"] = "REVISED" if revised and not added else checked["update_result"]
+                if revised:
+                    checked["last_changed_at"] = stamp
+                if full:
+                    checked["history_extent"] = proof
+                elif "history_extent" in checked:
+                    checked["last_incremental"] = proof
+                if rows[code]:
+                    checked["history_extent"].update(first_period=min(rows[code]),last_period=max(rows[code]))
+            if added:
+                checked["last_new_observation"] = stamp
+            if series.get("extraction_method") == "api_cross_rate" and rows[code]:
+                first_pair = min(rows[code])
+                prior_gaps = {p for p in state.get(code, {}).get("missing_pair_dates", [])
+                              if first_pair <= p and int(p[:4]) < start}
+                checked["missing_pair_dates"] = sorted(prior_gaps | {
+                    p for p, observation in changes.items() if observation is None and p >= first_pair
+                })
+            state[code] = checked
             logging.info("%s %s–%s: %s changed, %s available", code, start, today.year,
                          revised, len(rows[code]))
         save_csv(output, FIELDS, (rows[c][p] for c in sorted(rows) for p in sorted(rows[c])))
         summary = [coverage(s, rows[s["code"]], today) for s, _ in adapters]
+        for entry in summary:
+            checked = state.get(entry["code"], {})
+            if "missing_pair_dates" in checked:
+                entry.update(calendar="dates_with_either_source_leg_since_first_pair",
+                             unobserved_closed_periods=" ".join(checked["missing_pair_dates"]))
         save_csv(processed / "macro_coverage.csv", summary[0].keys(), sorted(summary, key=lambda r: r["code"]))
-        if any(s["code"] == "sbv_refinancing_rate_event" for s, _ in adapters):
-            intervals = list(official.policy_intervals())
-            save_csv(processed / "policy_rate_intervals.csv", intervals[0].keys(), intervals)
         write_json(state_file, state)
         return errors
 
@@ -255,15 +392,26 @@ def main():
     parser.add_argument("mode", choices=("backfill", "update", "daily"))
     parser.add_argument("--data-dir", type=Path, default=DATA)
     parser.add_argument("--reports", action="store_true", help="Also update the report archive")
+    parser.add_argument("--sbv", action="store_true", help="Poll only authorized and initialized SBV staging datasets")
+    parser.add_argument("--reports-not-due", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--scheduled", action="store_true", help="Apply native-frequency check intervals")
+    parser.add_argument("--report-days", type=int, default=7,
+                        help="Days between successful report scans in daily mode (default 7)")
     parser.add_argument("--azure", choices=("plan", "push"), help="Plan or sync after local collection")
     parser.add_argument("--cost-reviewed", action="store_true", help="Confirm Azure budget before push")
     args = parser.parse_args()
+    if args.report_days < 1:
+        parser.error("--report-days must be positive")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if args.azure and args.data_dir.resolve() != DATA:
+    if args.azure and args.data_dir.resolve() != DATA.resolve():
         parser.error("Azure sync reads the repository dataset. Omit --azure for an alternate data directory.")
     if args.azure == "push" and not args.cost_reviewed:
         parser.error("Azure push requires --cost-reviewed after reviewing the budget and plan")
     options = ["--data-dir", str(args.data_dir.resolve())]
+    if args.sbv:
+        if args.mode == "backfill":
+            parser.error("SBV backfill needs explicit date bounds via sbv_export")
+        options.append("--sbv")
     if args.reports:
         options.append("--reports")
     if args.azure:
@@ -271,11 +419,38 @@ def main():
     if args.cost_reviewed:
         options.append("--cost-reviewed")
     if args.mode != "daily":
-        failed = bool(run(args.mode, args.data_dir))
+        failed = bool(run(args.mode, args.data_dir, scheduled=args.scheduled))
+        if args.sbv:
+            from .sbv_export import scheduled_updates
+            try:
+                sbv_results = scheduled_updates(args.data_dir, datetime.now(timezone(timedelta(hours=7))))
+                logging.info("SBV staging: %s", sbv_results)
+                failed |= any(v in ("FAILED", "SCHEMA_CHANGED", "BLOCKED_BY_SOURCE") for v in sbv_results.values())
+            except (OSError, ValueError, RuntimeError) as exc:
+                failed = True
+                logging.error("SBV staging unavailable: %s", exc)
+        reports_not_due = args.reports_not_due or not args.reports
         if args.reports:
+            # A successful archive pass leaves its fetch state untouched when all
+            # report families are retired or no family is due in this cycle.
+            report_state = args.data_dir / "raw/reports/series_state.json"
+            before = report_state.stat().st_mtime_ns if report_state.exists() else None
             result = subprocess.run([sys.executable, "-m", "src.data_collection.report_archive",
-                                     args.mode, "--data-dir", str(args.data_dir.resolve())], cwd=DATA.parent)
+                                     args.mode, "--data-dir", str(args.data_dir.resolve()),
+                                     *(["--scheduled"] if args.scheduled else [])], cwd=DATA.parent)
             failed |= bool(result.returncode)
+            after = report_state.stat().st_mtime_ns if report_state.exists() else None
+            reports_not_due |= result.returncode == 0 and before == after
+        from .sustainability import publish
+        if (args.data_dir / "processed/macro_observations.csv").exists():
+            from .replay_updates import refresh_vintages
+            try:
+                refresh_vintages(args.data_dir, datetime.now(timezone(timedelta(hours=7))).date())
+            except (OSError, RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:
+                logging.warning("WDI edition audit unavailable. Retaining dated evidence: %s", exc)
+            publish(args.data_dir, report_not_due=reports_not_due)
+            from .indicator_inventory import publish_inventory
+            publish_inventory(args.data_dir)
         if args.azure:
             command = [sys.executable, "-m", "src.data_collection.azure_sync", args.azure]
             if args.cost_reviewed:
@@ -288,19 +463,33 @@ def main():
     # Standalone local scheduler. Task Scheduler can also call 'update' directly.
     while True:
         try:
+            scheduled_options = list(options)
+            stamp_file = args.data_dir / "raw/reports/last_scheduled_scan.json"
+            previous_scan = None
+            if args.reports and stamp_file.exists():
+                try:
+                    previous_scan = date.fromisoformat(json.loads(stamp_file.read_text("utf8"))["date"])
+                except (ValueError, KeyError, TypeError):
+                    logging.warning("Invalid report scheduler timestamp, rescanning now")
+            started = datetime.now(VIETNAM_TZ)
+            local_day = started.date()
+            if previous_scan and 0 <= (local_day - previous_scan).days < args.report_days:
+                scheduled_options.remove("--reports")
+                scheduled_options.append("--reports-not-due")
             result = subprocess.run(
                 [sys.executable, "-m", "src.data_collection.macro_collector", "update",
-                 *options],
+                 *scheduled_options, "--scheduled"],
                 cwd=DATA.parent, check=False,
             )
             if result.returncode:
                 logging.warning("Daily update returned exit code %d", result.returncode)
-            now = datetime.now(timezone(timedelta(hours=7)))
-            next_run = now.replace(hour=8, minute=0, second=0, microsecond=0)
-            if next_run <= now:
+            elif "--reports" in scheduled_options:
+                write_json(stamp_file, {"date": local_day.isoformat()})
+            next_run = evening_check(started)
+            if next_run <= started:
                 next_run += timedelta(days=1)
             logging.info("Next local update: %s", next_run.isoformat())
-            time.sleep((next_run - now).total_seconds())
+            time.sleep(max(0, (next_run - datetime.now(VIETNAM_TZ)).total_seconds()))
         except KeyboardInterrupt:
             return 0
 

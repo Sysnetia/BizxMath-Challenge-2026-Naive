@@ -1,6 +1,6 @@
 # Benchmark nhóm ngân hàng BIZMATH
 
-Hàm `aggregate_benchmarks(rows)` trong `src.preprocessing.bank_benchmarks` nhận các tỷ lệ từng ngân hàng do Tấn và Quỳnh bàn giao. Phạm vi mục tiêu gồm 27 mã trong README, được giữ cố định khi nhìn lại lịch sử. Ngân hàng thiếu dữ liệu tại một kỳ sẽ làm giảm cỡ mẫu của kỳ đó. Repo hiện chưa có bộ số liệu đầu vào này.
+Hàm `aggregate_benchmarks(rows)` trong `src.preprocessing.bank_benchmarks` nhận các tỷ lệ từng ngân hàng do Tấn và Quỳnh bàn giao. Phạm vi mục tiêu gồm 27 mã trong README, được giữ cố định khi nhìn lại lịch sử. Ngân hàng thiếu dữ liệu tại một kỳ sẽ làm giảm cỡ mẫu của kỳ đó. **DEFERRED — WAITING FOR INPUT**. Nhóm phụ trách BCTC sẽ bàn giao bộ số liệu đầu vào theo hợp đồng dưới đây.
 
 ## Hợp đồng đầu vào
 
@@ -50,9 +50,38 @@ Tỷ lệ đã kiểm định với trọng số còn thiếu vẫn tham gia tru
 
 Mỗi dòng kết quả có `dataset_scope=bizmath_bank_sample`, `frequency`, `unit=%`, `validation_status`, `method`, `value`, `n_valid`, `target_count=27`, danh sách `sample_banks` thực sự sử dụng và ánh xạ `input_refs` từ mã ngân hàng đến bản ghi đầu vào. Hai trường cuối là list/dict trong Python và chuỗi JSON trong CSV. Khi so sánh các kỳ hoặc các phương pháp, đối chiếu thành phần mẫu vì các ngân hàng có thể thiếu tỷ lệ hoặc trọng số.
 
-Từ thư mục gốc repo, chạy lệnh sau khi nhận được file đầu vào đã duyệt. Thay đường dẫn đầu vào bằng vị trí snapshot thực tế.
+## Bàn giao và chạy trên dữ liệu thật
+
+Ngày 30/11/2026, kiểm tra header của 38 CSV trong workspace chưa tìm được snapshot theo hợp đồng trên. Cả 9 chỉ tiêu đang chờ dữ liệu cấp ngân hàng.
+
+Khi nhận snapshot, rà theo từng nhóm cùng kỳ, phạm vi báo cáo và định nghĩa. Đối chiếu tỷ lệ thấp nhất và cao nhất, chênh lệch giữa trung bình và trung vị, cùng các ngân hàng có trọng số lớn qua `input_ref`. Giữ các tỷ lệ bất thường đã đối chiếu được với nguồn. Trường hợp chưa xác định đúng đơn vị hoặc cơ sở tính cần phiên bản đầu vào đã hiệu chỉnh từ nhóm bàn giao trước khi phát hành benchmark.
+
+### Checklist cho Tấn và Quỳnh
+
+- [ ] Giao CSV UTF-8, dấu phân cách phẩy, dấu thập phân chấm. Ghi phiên bản snapshot và các mã/kỳ còn thiếu. Mỗi dòng có một mã ngân hàng trong danh sách 27, một mã chỉ tiêu và một kỳ.
+- [ ] Chọn `indicator_code` theo bảng chỉ tiêu phía trên. Ghi `period`, `basis`, `statement_scope` và giá trị theo **%**. Tách hợp nhất và riêng lẻ. Ô trống dành cho số liệu thiếu.
+- [ ] Giao bảng giải nghĩa `definition_id` có phiên bản, gồm công thức, tử số, mẫu số, quy tắc lấy bình quân/thường niên hóa và kỳ gốc với chỉ tiêu tăng trưởng.
+- [ ] Để tính bình quân gia quyền, giao mẫu số dương phù hợp theo bảng trên, quy về **tỷ VND**. Giữ tử số và mẫu số gốc trong nguồn mà `input_ref` trỏ tới để kiểm chứng. Engine dùng tỷ lệ và mẫu số làm trọng số. Trung bình cộng và trung vị có thể chạy khi chỉ có tỷ lệ hợp lệ.
+- [ ] Gắn `input_ref` với tài liệu, trang/bảng, ngày công bố, lần sửa và nguồn của tỷ lệ lẫn trọng số. Chỉ ghi `commercial_derivatives_cleared` sau khi có bằng chứng quyền dùng dữ liệu để công bố benchmark và đã ghi yêu cầu dẫn nguồn.
+- [ ] Đối chiếu khóa trùng, danh sách ngân hàng thực có dữ liệu và số kỳ. Bàn giao được theo từng chỉ tiêu dù mẫu chưa đủ 27 ngân hàng.
+
+Dòng tiêu đề CSV mà lệnh bên dưới có thể đọc trực tiếp:
+
+```csv
+bank,indicator_code,period,basis,statement_scope,definition_id,value_pct,denominator_type,denominator_vnd_bn,input_ref,usage_status
+```
+
+Với mỗi lần giao, chạy trước vào thư mục tạm từ gốc repo. Biến `$snapshot` trỏ tới CSV thật của nhóm. Kết quả đầu tiên cho biết SHA-256 đầu vào cần lưu cùng lần bàn giao.
 
 ```powershell
-python -m src.preprocessing.bank_benchmarks path/to/bank_indicators.csv data/processed/bank_benchmarks.csv
-python -m unittest discover -s tests -p test_bank_benchmarks.py -v
+$snapshot = Read-Host "Đường dẫn CSV đã duyệt"
+$preview = Join-Path ([IO.Path]::GetTempPath()) ("bizmath-benchmark-" + [guid]::NewGuid() + ".csv")
+Get-FileHash -Algorithm SHA256 -LiteralPath $snapshot
+python -m src.preprocessing.bank_benchmarks "$snapshot" "$preview"
+if ($LASTEXITCODE -ne 0) { throw "Kiểm tra lỗi hợp đồng đầu vào." }
+$rows = @(Import-Csv -LiteralPath $preview)
+if ($rows.Count -eq 0) { throw "Snapshot chưa có tỷ lệ hợp lệ." }
+$rows | Select-Object indicator_code, period, basis, statement_scope, definition_id, method, n_valid, target_count, sample_banks
 ```
+
+Đối chiếu các nhóm và mã trong `sample_banks` với danh sách kỳ và phạm vi thực giao. Mẫu của phương pháp gia quyền có thể nhỏ hơn mẫu trung vị. Kiểm tra được các tham chiếu `input_refs` của snapshot, đặc biệt các dòng điều chỉnh. Khi kết quả đã đối chiếu đạt yêu cầu, dùng chính file `$preview` làm `data/processed/bank_benchmarks.csv` cho platform. File chứa thống kê của nhóm ngân hàng trong BIZMATH.

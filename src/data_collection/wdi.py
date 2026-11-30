@@ -40,6 +40,44 @@ def _load_series():
 
 
 SERIES = _load_series()
+PARSER_VERSION = "wb-v2.1"
+DERIVATIONS = (
+    ("cpi_growth_mom_nsa_m", "cpi_index_nsa_m", 1),
+    ("cpi_growth_yoy_nsa_m", "cpi_index_nsa_m", 12),
+    ("gdp_real_growth_yoy_sa_q", "gdp_real_sa_million_vnd_q", 4),
+)
+
+
+def derived_series():
+    parents = {s["code"]: s for s in SERIES}
+    for code, parent_code, lag in DERIVATIONS:
+        parent = parents[parent_code]
+        yield {**parent, "code": code, "source": "BIZMATH derived",
+               "series_id": f"{parent['series_id']}:growth:{lag}", "unit": "%",
+               "parent_code": parent_code, "input_series_id": parent["series_id"], "lag": lag,
+               "observation_type": "period_growth",
+               "definition": f"100 × (x[t] / x[t-{lag}] − 1), x = {parent_code}. "
+                             "Exact calendar periods, original seasonal treatment, rounded to six decimal places."}
+
+
+def previous_period(period, frequency, lag):
+    per_year = {"M": 12, "Q": 4}[frequency]
+    pos = int(period[:4]) * per_year + int(period.split("-")[1].lstrip("Q")) - 1 - lag
+    year, index = divmod(pos, per_year)
+    return f"{year}-{index + 1:02}" if frequency == "M" else f"{year}-Q{index + 1}"
+
+
+def fetch_growth(series, start_year, end_year, get):
+    parent = next(s for s in SERIES if s["code"] == series["parent_code"])
+    levels = dict(fetch(parent, start_year - 1, end_year, get))
+    for period, value in levels.items():
+        if int(period[:4]) < start_year:
+            continue
+        base = levels.get(previous_period(period, series["frequency"], series["lag"]))
+        if base is None or base <= 0 or value is None:
+            yield period, None
+        else:
+            yield period, ((Decimal(value) / Decimal(base) - 1) * 100).quantize(Decimal("0.000001"))
 _PERIODS = {
     "A": (r"([0-9]{4})", "", ""),
     "Q": (r"([0-9]{4})Q([1-4])", "Q1", "Q4"),
@@ -55,10 +93,17 @@ def fetch(series, start_year, end_year, get):
     """
     if start_year > end_year:
         raise ValueError("Reversed observation window")
+    _, first_suffix, last_suffix = _PERIODS[series["frequency"]]
+    return fetch_window(series, f"{start_year}{first_suffix}", f"{end_year}{last_suffix}", get)
+
+
+def fetch_window(series, first, last, get):
+    """Read a bounded native-period window with complete pagination and provenance via get."""
     freq = series["frequency"]
-    pattern, first_suffix, last_suffix = _PERIODS[freq]
-    base = (f"{series['endpoint']}&date={start_year}{first_suffix}:"
-            f"{end_year}{last_suffix}&per_page=1000")
+    pattern = _PERIODS[freq][0]
+    if first > last or not all(re.fullmatch(pattern, token) for token in (first, last)):
+        raise ValueError(f"Invalid {freq} query bounds: {first}, {last}")
+    base = f"{series['endpoint']}&date={first}:{last}&per_page=1000"
     result = {}
     page = 1
     while True:
@@ -82,7 +127,7 @@ def fetch(series, start_year, end_year, get):
                 raise ValueError("Unexpected indicator or geography")
             date = row["date"]
             match = re.fullmatch(pattern, date)
-            if not match or not start_year <= int(match[1]) <= end_year:
+            if not match or not first <= date <= last:
                 raise ValueError(f"Unexpected {freq} observation period {date!r}")
             period = date.replace("Q", "-Q").replace("M", "-")
             if period in result:

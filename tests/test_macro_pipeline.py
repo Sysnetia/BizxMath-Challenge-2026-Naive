@@ -93,15 +93,14 @@ class PipelineTest(unittest.TestCase):
             return get("https://example.test/blocked")
         with self.assertLogs(level="ERROR"):
             result = macro.run("update", self.path, adapters=[(self.fixture, web_fetch)])
-        self.assertIn("Manual-source rights", result["series"])
+        self.assertIn("Unapproved production source", result["series"])
 
-    def test_corrected_date_in_reviewed_register(self):
-        self.fixture["rights_status"] = "permitted_manual_facts"
+    def test_revoked_source_is_withheld_even_with_existing_rows(self):
         self.collect("backfill")
-        del self.values["2015"]
-        self.values["2016"] = 50
-        self.assertFalse(self.collect("update"))
-        self.assertEqual(set(self.values_on_disk()), {"2016", "2023", "2024"})
+        self.fixture["rights_status"] = "permitted_manual_facts"
+        with self.assertLogs(level="ERROR"):
+            self.assertIn("series", self.collect("update"))
+        self.assertFalse(self.values_on_disk())
 
     def test_daily_scheduler_invokes_update_and_waits(self):
         with patch("sys.argv", ["macro_collector", "daily", "--data-dir", str(self.path)]), \
@@ -144,11 +143,13 @@ class ArchiveTest(unittest.TestCase):
 
 
 class PublishedDatasetTest(unittest.TestCase):
+    @unittest.skipUnless((macro.DATA / "legacy/phase2/processed/macro_observations.csv").is_file(),
+                         "Requires the private Phase 2 observations")
     def test_credit_growth_within_published_rounding_on_comparable_years(self):
         for prefix in ("system_credit", "system_credit_legacy"):
             levels = {int(r["period"]): Decimal(r["value"])
-                      for r in macro.read_observations(code=prefix + "_stock_a")}
-            for r in macro.read_observations(code=prefix + "_yoy_a"):
+                      for r in macro.read_observations(macro.DATA / "legacy/phase2", code=prefix + "_stock_a")}
+            for r in macro.read_observations(macro.DATA / "legacy/phase2", code=prefix + "_yoy_a"):
                 year = int(r["period"])
                 if year in levels and year - 1 in levels:
                     implied = 100 * (levels[year] / levels[year - 1] - 1)
@@ -209,11 +210,16 @@ class PublishedDatasetTest(unittest.TestCase):
             source_value = periods[row["series_id"], row["period"]]
             self.assertEqual(Decimal(source_value), Decimal(row["value"]))
 
+    @unittest.skipUnless((macro.DATA / "legacy/phase2/processed/macro_observations.csv").is_file(),
+                         "Requires the private Phase 2 observations")
     def test_manual_facts_match_ledger(self):
-        for spec, fetch in macro.sources():
+        from src.data_collection import banking_releases, nso, nso_releases, official, sbv_assets
+        adapters = [(s, m.fetch) for m in (banking_releases, nso, nso_releases, official, sbv_assets) for s in m.SERIES]
+        self.assertTrue(adapters)
+        for spec, fetch in adapters:
             if spec["rights_status"] != "permitted_manual_facts":
                 continue
-            entries = list(macro.read_observations(code=spec["code"]))
+            entries = list(macro.read_observations(macro.DATA / "legacy/phase2", code=spec["code"]))
             year = datetime.now(timezone(timedelta(hours=7))).year
             original = {item[0]: (item[1], item[3], str(item[4] or "")) for item in
                         fetch(spec, 2015, year, None) if item[1] is not None}

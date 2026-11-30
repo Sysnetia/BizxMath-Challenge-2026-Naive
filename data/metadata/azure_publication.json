@@ -1,0 +1,35 @@
+{
+  "snapshot_sha256": "0fedcf8a4617536ec491b585d3ec8acd009a1196263d932395e9ee06089edbaa",
+  "previous_snapshot_sha256": "dca9ae9e789b2ec8754291daf9b3ab9d836c5a4668794e38895ac65dfe79f034",
+  "account_url": "https://bizmathstorage2026.blob.core.windows.net",
+  "manifest_container": "metadata",
+  "manifest_blob": "macro-industry/snapshots/0fedcf8a4617536ec491b585d3ec8acd009a1196263d932395e9ee06089edbaa.json",
+  "published_at": "2026-11-30T03:54:05+00:00",
+  "restore_verified_at": "2026-11-30T03:55:49.865821+00:00",
+  "verified_objects": 114,
+  "transfer_bytes_including_manifest": 396542,
+  "snapshot_bytes_including_manifest": 99363077,
+  "new_objects": 6,
+  "restore_download_objects": 6,
+  "restore_download_bytes": 373176,
+  "restore_reused_objects": 108,
+  "post_restore_plan_bytes": 0,
+  "production": {
+    "series": 36,
+    "observations": 5226
+  },
+  "views": {
+    "mvp": {
+      "path": "data/processed/mvp_observations.csv",
+      "sha256": "b33394bf5df6c386970258496e7ea9a39de5ab849c83f99b65871795e160c461",
+      "series": 23,
+      "observations": 5068
+    },
+    "supporting": {
+      "path": "data/processed/supporting_observations.csv",
+      "sha256": "3e67b144b6ddb2a004aa8450557a047ca3e817c3b3db0b69156a185ad11bfb09",
+      "series": 13,
+      "observations": 158
+    }
+  }
+}

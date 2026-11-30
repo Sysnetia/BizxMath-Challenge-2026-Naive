@@ -5,13 +5,15 @@ from decimal import Decimal
 from pathlib import Path
 
 
-_PATH = Path(__file__).resolve().parents[2] / "data/metadata/banking_releases.json"
-_REGISTRY = json.loads(_PATH.read_text(encoding="utf-8"))
-SERIES = [{**_REGISTRY["rights"], **item} for item in _REGISTRY["series"]]
+_PATH = Path(__file__).resolve().parents[2] / "data/legacy/phase2/metadata/banking_releases.json"
+_REGISTRY = json.loads(_PATH.read_text(encoding="utf-8")) if _PATH.is_file() else None
+SERIES = [{**_REGISTRY["rights"], **item} for item in _REGISTRY["series"]] if _REGISTRY is not None else []
 
 
 def fetch(series, start_year, end_year, get):
     """Keep the actual reporting cutoff, even when a quarterly release cites it."""
+    if _REGISTRY is None:
+        raise FileNotFoundError(_PATH)
     field = series["series_id"]
     observations = []
     for release in _REGISTRY["releases"]:

@@ -5,10 +5,9 @@ from datetime import date
 from pathlib import Path
 
 
-_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "data/metadata/official_sources.json"
-_REGISTRY = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
-_LEDGER = _REGISTRY["ledger"]
-_SNAPSHOT = _REGISTRY["interbank_snapshot"]
+_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "data/legacy/phase2/metadata/official_sources.json"
+_REGISTRY = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8")) if _REGISTRY_PATH.is_file() else None
+
 
 
 def _spec(source, code, field, frequency, definition):
@@ -25,31 +24,37 @@ def _spec(source, code, field, frequency, definition):
     }
 
 
-SERIES = [
-    _spec(_LEDGER, "sbv_refinancing_rate_event", "refinancing", "event",
-          "Lãi suất tái cấp vốn do NHNN quy định cho các tổ chức tín dụng, tại ngày quyết định có hiệu lực."),
-    _spec(_LEDGER, "sbv_rediscount_rate_event", "rediscount", "event",
-          "Lãi suất tái chiết khấu do NHNN quy định, tại ngày quyết định có hiệu lực."),
-    _spec(_LEDGER, "sbv_overnight_facility_rate_event", "overnight_facility", "event",
-          "Lãi suất NHNN cho tổ chức tín dụng vay qua đêm trong thanh toán điện tử liên ngân hàng "
-          "và bù đắp thiếu hụt vốn trong thanh toán bù trừ, tại ngày quyết định có hiệu lực."),
-    _spec(_SNAPSHOT, "sbv_interbank_overnight_d", "overnight", "D",
-          "Lãi suất bình quân qua đêm trên thị trường liên ngân hàng theo ngày áp dụng của NHNN. "
-          "Tham chiếu phương pháp bình quân ngày theo doanh số giao dịch. "
-          "Các ngày công bố đã đối chiếu thủ công, lịch sử còn gián đoạn."),
-]
+SERIES = []
+if _REGISTRY is not None:
+    _LEDGER = _REGISTRY["ledger"]
+    _SNAPSHOT = _REGISTRY["interbank_snapshot"]
+    SERIES = [
+        _spec(_LEDGER, "sbv_refinancing_rate_event", "refinancing", "event",
+              "Lãi suất tái cấp vốn do NHNN quy định cho các tổ chức tín dụng, tại ngày quyết định có hiệu lực."),
+        _spec(_LEDGER, "sbv_rediscount_rate_event", "rediscount", "event",
+              "Lãi suất tái chiết khấu do NHNN quy định, tại ngày quyết định có hiệu lực."),
+        _spec(_LEDGER, "sbv_overnight_facility_rate_event", "overnight_facility", "event",
+              "Lãi suất NHNN cho tổ chức tín dụng vay qua đêm trong thanh toán điện tử liên ngân hàng "
+              "và bù đắp thiếu hụt vốn trong thanh toán bù trừ, tại ngày quyết định có hiệu lực."),
+        _spec(_SNAPSHOT, "sbv_interbank_overnight_d", "overnight", "D",
+              "Lãi suất bình quân qua đêm trên thị trường liên ngân hàng theo ngày áp dụng của NHNN. "
+              "Tham chiếu phương pháp bình quân ngày theo doanh số giao dịch. "
+              "Các ngày công bố đã đối chiếu thủ công, lịch sử còn gián đoạn."),
+    ]
 
-for tenor, label in {"1w": "1 tuần", "2w": "2 tuần", "1m": "1 tháng",
-                     "3m": "3 tháng", "6m": "6 tháng", "9m": "9 tháng"}.items():
-    SERIES.append(_spec(
-        _SNAPSHOT, f"sbv_interbank_{tenor}_d", tenor, "D",
-        f"Lãi suất giao dịch liên ngân hàng bình quân ngày, kỳ hạn {label}. "
-        "Đối chiếu theo ngày áp dụng; xem ghi chú về đồng tiền và doanh số trong sổ nguồn.",
-    ))
+    for tenor, label in {"1w": "1 tuần", "2w": "2 tuần", "1m": "1 tháng",
+                         "3m": "3 tháng", "6m": "6 tháng", "9m": "9 tháng"}.items():
+        SERIES.append(_spec(
+            _SNAPSHOT, f"sbv_interbank_{tenor}_d", tenor, "D",
+            f"Lãi suất giao dịch liên ngân hàng bình quân ngày, kỳ hạn {label}. "
+            "Đối chiếu theo ngày áp dụng; xem ghi chú về đồng tiền và doanh số trong sổ nguồn.",
+        ))
 
 
 def fetch(series, start_year, end_year, get):
     """Read individual facts from the local register; websites are never crawled."""
+    if _REGISTRY is None:
+        raise FileNotFoundError(_REGISTRY_PATH)
     policy = series["source"] == _LEDGER["source"]
     records = _LEDGER["decisions"] if policy else _SNAPSHOT["observations"]
     date_key = "effective" if policy else "date"
@@ -64,6 +69,8 @@ def fetch(series, start_year, end_year, get):
 
 def policy_intervals(start=date(2015, 1, 1)):
     """Effective SBV decision intervals, with exclusive end and last review date."""
+    if _REGISTRY is None:
+        raise FileNotFoundError(_REGISTRY_PATH)
     decisions = sorted(_LEDGER["decisions"], key=lambda d: d["effective"])
     effective = [date.fromisoformat(d["effective"]) for d in decisions]
     reviewed = date.fromisoformat(_LEDGER["reviewed_through"])
