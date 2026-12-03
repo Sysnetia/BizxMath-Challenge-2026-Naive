@@ -13,9 +13,28 @@
 | Drive | OAuth chỉ đọc đã refresh và kiểm cả hai thư mục. Thử tiếp tục một PDF sau mốc 8 MiB, đối chiếu checksum và chạy lại với 0 byte nội dung cần tải. Credential và receipt nội bộ nằm trên máy vận hành. |
 | Cloud | Workflow đối chiếu snapshot đã chạy trên Linux ở [PR #12](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/12). Để thực thi định kỳ từ cloud còn cần workflow ở nhánh mặc định, danh tính có quyền trên tài nguyên đã duyệt và đường mạng hợp lệ tới PostgreSQL. Duy trì lịch Windows đến khi có log chạy theo lịch cloud. |
 
+## Kiểm thử và phạm vi triển khai
+
+| Môi trường | Đạt | Lỗi | Bỏ qua | Bằng chứng |
+|---|---:|---:|---:|---|
+| Windows, PostgreSQL và kho bàn giao riêng trên máy vận hành | 137 | 0 | 0 | Suite đầy đủ chạy trong 97,06 giây. Trình duyệt mở năm trang nội bộ, xác nhận 401 khi truy cập ẩn danh, dùng lại vé hoặc dùng phiên đã đăng xuất. |
+| Ubuntu, PostgreSQL 16, checkout phân phối | 126 | 0 | 11 | 11 test cần chứng từ hoặc đầu vào riêng. Trình duyệt mở năm trang và kiểm tra viewport 390 px, bộ lọc, khôi phục kết nối. [Nhật ký CI](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47130734418) |
+
+Cùng job Linux đã build Docker và kiểm toàn bộ danh sách tệp trong image dưới cấu hình read-only và không có mạng. Workflow độc lập đã đối chiếu checksum của hai CSV phát hành. Hai pull request vẫn mở để review. [PR V7 vào Demo-1](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/13) · [Kiểm tra snapshot](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47130734421) · [PR workflow vào main](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/12)
+
+Máy vận hành đã kiểm tra phát hành từ nguồn đã duyệt đến Azure PostgreSQL và truy vấn lại qua FastAPI. Thư viện public có 118 tham chiếu theo phiên bản, bản nghiên cứu có thêm tham chiếu tài chính theo biên nhận của nhóm. Mã chứng khoán và metadata kinh tế đủ quyền có thể chuyển cho đội thiết kế. Chi tiết kiểm định theo mã ngân hàng nằm trong ma trận riêng của nhóm.
+
+## Phần còn chờ
+
+| Hạng mục | Điều kiện để nghiệm thu |
+|---|---|
+| Lịch cloud độc lập máy cá nhân | Chủ repo xét workflow vào nhánh mặc định. Quản trị viên gắn identity quyền tối thiểu, cấu hình môi trường được bảo vệ và runner có mạng được phép. Đối chiếu một lần dispatch và một lần chạy đúng cron trước khi chuyển lịch Windows. |
+| Phạm vi tài chính và Drive | Nhóm có thể đọc gói đã cấp quyền trên máy nghiên cứu. Xử lý qua cloud và hiển thị rộng hơn cần biên nhận theo chủ dữ liệu và phiên bản. Quản trị viên OAuth thu hồi Desktop Client cũ sau khi client thay thế đã được kiểm tra. |
+| Dữ liệu và chi phí | NIM và CAR thiếu thành phần tương thích. Giá thị trường có tần suất cuối ngày. Kiểm tra meter ưu đãi và số tiền thực thu khi Azure cập nhật hóa đơn. |
+
 ## Bàn giao
 
 - [Hướng dẫn khởi động](../README.md), [hướng dẫn vận hành](HANDOVER.md), [quyền truy cập](SECURITY_HANDOVER.md) và [khôi phục](RECOVERY_GUIDE.md).
 - [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md), [schema PostgreSQL](DATABASE_SCHEMA.sql), [ERD](DATABASE_ERD.md), [từ điển](DATA_DICTIONARY.md) và [biên nhận backup](database/blob_publication.json).
-- [Trạng thái tài nguyên và chi phí](CLOUD_ARCHITECTURE.md). Máy chủ B1ms và 32 GiB đã được phê duyệt. Chi phí thực trả và hạn mức ưu đãi còn lại cần đối chiếu khi hóa đơn cập nhật.
+- [Trạng thái tài nguyên và chi phí](CLOUD_ARCHITECTURE.md). Máy chủ B1ms và 32 GiB đã được phê duyệt với dự toán trước ưu đãi khoảng 21,06 USD mỗi 730 giờ. Spending limit đang bật. Chi phí thực trả và hạn mức ưu đãi còn lại cần đối chiếu khi hóa đơn cập nhật.
 - Quyền đưa dữ liệu tài chính của nhóm lên cloud hoặc công bố ra ngoài vẫn cần xác nhận theo gói. NIM, CAR và các chỉ tiêu thiếu thành phần đúng định nghĩa giữ trạng thái thiếu dữ liệu.

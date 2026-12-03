@@ -62,7 +62,7 @@ python scripts/cloud_postgres.py
 
 Sau khi workflow đến nhánh mặc định, `python scripts/cloud_workflow.py trigger` gọi manual run. Dùng `python scripts/cloud_status.py --include-cost` khi cần một truy vấn billing có thể bị throttling. Provisioner có thể đối chiếu hoặc tiếp tục deployment đã duyệt với `python scripts/cloud_postgres.py --apply --cost-reviewed`; kiểm tra monthly envelope và đúng IP trước khi gọi từ máy vận hành. Các credential nằm ngoài Git và Docker build context.
 
-Image dùng entrypoint `python -m src.pipeline`, chạy non-root, chỉ mang code cần thiết và bốn file metadata công khai. CI đã chuẩn bị build, chạy `--help` với filesystem read-only, network tắt, ràng buộc 0,25 CPU và 512 MiB. Host Windows này đã thử import/CLI với đúng allowlist và kiểm allowlist; chưa có Docker Engine để xác minh layer Linux. Hiện lần chạy Linux đã chứng minh là GitHub PR receipt check.
+Image dùng entrypoint `python -m src.pipeline`, chạy bằng UID 65532 và chứa bốn tệp metadata công khai. GitHub Actions đã build image trên Linux và chạy trong filesystem chỉ đọc, tắt mạng, bỏ Linux capabilities, giới hạn 0,25 CPU và 512 MiB. Job kiểm trực tiếp mọi tệp trong /app theo allowlist. [Kết quả build và kiểm tra image](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47130734418)
 
 ```shell
 docker build -t bizmath-job:local .
