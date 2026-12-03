@@ -13,6 +13,8 @@ from psycopg_pool import ConnectionPool, PoolTimeout
 from .etl import canonical
 
 SCHEMA = "bizmath"
+# translate maps đ to d and removes combining accents after NFD decomposition.
+FOLD_CHARACTERS = "đĐ" + "".join(chr(i) for i in range(0x0300, 0x0370))
 LOCK = 1642683517
 JSON_FIELDS = {"inputs_json", "changed_resources", "metadata", "members_json", "sources_json", "rights_evidence"}
 
@@ -81,6 +83,9 @@ class QuerySession:
             query = "SELECT total FROM revision_count"
         query = query.replace("json_extract(metadata,'$.exchange')", "(metadata->>'exchange')")
         query = re.sub(r"instr\(lower\((\w+)\),lower\(\?\)\)", r"strpos(lower(\1),lower(?))", query)
+        # Core PostgreSQL functions suffice on the existing UTF-8 server.
+        query = re.sub(r"instr\(vi_fold\((\w+)\),\?\)",
+                       rf"strpos(lower(translate(normalize(\1, NFD), '{FOLD_CHARACTERS}', 'dd')),?)", query)
         query = query.replace("FROM observations)", "FROM observations) AS period_list")
         query = re.sub(r"(ORDER BY publication_date DESC)(?! NULLS)", r"\1 NULLS LAST", query)
         return self.db.execute(query.replace("?", "%s"), parameters)

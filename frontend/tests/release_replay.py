@@ -48,6 +48,17 @@ def start(db, port):
         raise
 
 
+def vi_period(period):
+    if len(period) == 10:
+        return "/".join(reversed(period.split("-")))
+    if "-Q" in period:
+        year, quarter = period.split("-Q")
+        return f"Quý {('I','II','III','IV')[int(quarter)-1]}/{year}"
+    if len(period) == 7:
+        return period[5:] + "/" + period[:4]
+    return period
+
+
 def replay(old_ref):
     with TemporaryDirectory(prefix="bizmath-browser-replay-") as temporary:
         data = Path(temporary) / "data"
@@ -85,12 +96,12 @@ def replay(old_ref):
                     for _ in range(2):
                         tab = browser.new_page()
                         tab.goto(f"http://127.0.0.1:{port}/#/macro?code={code}&start={marker}", wait_until="domcontentloaded")
-                        expect(tab.locator(".facts strong").nth(1)).to_have_text(before[code])
+                        expect(tab.locator(".facts strong").nth(1)).to_have_text(vi_period(before[code]))
                         expect(tab.locator("#release")).to_contain_text("Đã kết nối")
                         tabs.append((tab, tab.evaluate("performance.timeOrigin")))
                     new = load_new()
                     for tab, _ in tabs:
-                        expect(tab.locator(".facts strong").nth(1)).to_have_text(after[code], timeout=18000)
+                        expect(tab.locator(".facts strong").nth(1)).to_have_text(vi_period(after[code]), timeout=18000)
                     # Stop the actual HTTP listener. Clients must recover a release committed in the outage.
                     server.terminate()
                     server.wait(timeout=10)
@@ -99,7 +110,7 @@ def replay(old_ref):
                     load_old()
                     server = start(db, port)
                     for tab, origin in tabs:
-                        expect(tab.locator(".facts strong").nth(1)).to_have_text(before[code], timeout=20000)
+                        expect(tab.locator(".facts strong").nth(1)).to_have_text(vi_period(before[code]), timeout=20000)
                         expect(tab.get_by_label("Chỉ tiêu", exact=True)).to_have_value(code)
                         expect(tab.get_by_label("Từ kỳ")).to_have_value(marker)
                         assert origin == tab.evaluate("performance.timeOrigin")

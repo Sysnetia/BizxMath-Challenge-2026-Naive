@@ -49,6 +49,29 @@ class PublicPostgresTests(unittest.TestCase):
         migrate(cls.dsn)
         assert migrate(cls.dsn)["applied"] == 0
 
+    def test_dictionary_versions_and_reader(self):
+        import psycopg
+        from scripts.postgres_dictionary import SCHEMA, reviewed, sync as store, verify
+        from src.platform_data.postgres import PostgresReader
+        fingerprint, entries = reviewed(ROOT)
+        with psycopg.connect(self.dsn) as db:
+            db.execute(SCHEMA)
+            self.assertEqual(store(db, fingerprint, entries)["rows"], len(entries))
+            replay = store(db, fingerprint, entries)
+            self.assertEqual((replay["status"], replay["new_definitions"]), ("NO_CHANGE", 0))
+            db.execute("SET LOCAL ROLE bizmath_api")
+            self.assertEqual(verify(db, fingerprint, entries), len(entries))
+            self.assertFalse(db.execute("SELECT has_table_privilege(current_user,"
+                            "'bizmath_metadata.indicator_definition','INSERT')").fetchone()[0])
+        reader = PostgresReader(self.dsn)
+        try:
+            with reader.connection() as db:
+                matched = db.execute("SELECT instr(vi_fold(title),?) FROM (SELECT 'ĐIỀU HÀNH' AS title) s",
+                                     ("dieu hanh",)).fetchone()[0]
+                self.assertEqual(matched, 1)
+        finally:
+            reader.close()
+
     def test_release_concurrency_parity_rollback_and_revision(self):
         import psycopg
         from fastapi.testclient import TestClient

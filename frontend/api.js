@@ -15,7 +15,7 @@ export async function get(resource, params = {}, signal) {
   const reply = await fetch(key, {headers, signal});
   if (reply.status === 304 && cached) { cached.time = performance.now(); return cached.body; }
   if (reply.status === 401) { location.replace("/login"); throw Error("Phiên đăng nhập đã hết hạn."); }
-  if (!reply.ok) throw Error("API trả HTTP " + reply.status + " (" + resource + ")");
+  if (!reply.ok) throw Error("Máy chủ trả về mã HTTP " + reply.status + ".");
   const body = await reply.json();
   if (/\bno-store\b/i.test(reply.headers.get("cache-control") || "")) {
     cache.delete(key);
@@ -25,14 +25,14 @@ export async function get(resource, params = {}, signal) {
   cache.set(key,{time:performance.now(),body,etag:reply.headers.get("etag")});
   return body;
 }
-export async function listing(resource, params, signal, max = 100) {
+export async function listing(resource, params, signal, max = 100, pageSize = 100) {
   // Always bound browser requests; the server owns the source and its request budget.
   const items = [];
-  const size = Math.min(100,max);
+  const size = Math.min(pageSize,500,max);
   let total;
   do {
     const page = await get(resource,{...params,limit:Math.min(size,max-items.length),offset:items.length},signal);
-    if (!Array.isArray(page.items) || !Number.isInteger(page.total)) throw Error("API trả danh sách sai định dạng (" + resource + ")");
+    if (!Array.isArray(page.items) || !Number.isInteger(page.total)) throw Error("Danh sách từ máy chủ sai định dạng.");
     total = page.total;
     items.push(...page.items);
     if (!page.items.length) break;

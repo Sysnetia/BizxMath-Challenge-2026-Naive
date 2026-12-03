@@ -33,6 +33,11 @@
       "bytes": 124157,
       "mode": "exact"
     },
+    "data/metadata/indicator_dictionary.json": {
+      "sha256": "34dfcdc183d934b78b4182f1537b185ba249aa51cce078c7eec724d626786c50",
+      "bytes": 177603,
+      "mode": "text-lf"
+    },
     "data/metadata/indicator_inventory.csv": {
       "sha256": "e06697ac8fc16234110aed468618ea9bd4bd8630a2e3dffd50eed358b052b552",
       "bytes": 269358,
@@ -59,38 +64,48 @@
       "mode": "exact"
     },
     "frontend/api.js": {
-      "sha256": "0ca22908e1d741c3642c43857638ed077f699d707ecdb3c3d88cad47ca0e0b5e",
-      "bytes": 2526,
+      "sha256": "4776ebaaf4c53e21754120be8ca2c7f2fbd5a4a654bb21a9eca98c8b405646ec",
+      "bytes": 2537,
       "mode": "text-lf"
     },
     "frontend/app.js": {
-      "sha256": "fef1b6090cc91bf7baa82e2ec25233d1df9c98ea204a0dc500f28368ce922310",
-      "bytes": 5294,
+      "sha256": "acb23348f31fc0768999912f2a54e73224692b8e75f7711738b4c6681d4e3302",
+      "bytes": 5692,
       "mode": "text-lf"
     },
     "frontend/components.js": {
-      "sha256": "192830b143bbc09ca0d283f4d0aad1a09352d089f50fee4dd9f87317b54bcafd",
-      "bytes": 5874,
+      "sha256": "714b1efcc0ca64c439c50f32cf5d77e7599a541226a10b829a34f3ad3975d9a1",
+      "bytes": 5755,
+      "mode": "text-lf"
+    },
+    "frontend/glossary.js": {
+      "sha256": "8b08ff2b144c3a4bf63e914702d7e8d27a2a3a93a2d331f900c436b9fdbe6d50",
+      "bytes": 3304,
       "mode": "text-lf"
     },
     "frontend/index.html": {
-      "sha256": "d89d81874a9ea9858a1f1c88b4ebaeea8ec94371f6ae01f6ac3a6287a6eb3f30",
-      "bytes": 1255,
+      "sha256": "7108a39f9e5154c433d3d2f9509dd37784bfea14afeb54890cdcb7506e2e059e",
+      "bytes": 1306,
+      "mode": "text-lf"
+    },
+    "frontend/locale.js": {
+      "sha256": "6e5184ec9e5b232b4fb47291ed3e65cdb993476591f2a262b1a8d6ea54b9b49a",
+      "bytes": 7484,
       "mode": "text-lf"
     },
     "frontend/pages.js": {
-      "sha256": "8eb58d81154f9151165cd729b8b3fff4144b8a0064ca14305d955a6d52ef321c",
-      "bytes": 11245,
+      "sha256": "5f6d5f9785c8660f0756749d99433288ebea64e3aa210cc5de803f184464bd35",
+      "bytes": 13594,
       "mode": "text-lf"
     },
     "frontend/stock-reports.js": {
-      "sha256": "45ed264329dd3e7afc258b2141d08f91d0f7477ba585bddb693fc98d22a4b0a4",
-      "bytes": 8487,
+      "sha256": "c370b437e2afb758804bd6b8a78bf16e5e6d5417f1f43ecdfb53714e6c072e79",
+      "bytes": 9848,
       "mode": "text-lf"
     },
     "frontend/theme.css": {
-      "sha256": "d0eea55ee14b01280c9a5ba6149034a2b455c7eb5c95bfa6c8ed68acd99590d8",
-      "bytes": 3640,
+      "sha256": "b04f006ef1c906843325802c30d176860488c1b4cd7647272c4e48d5bec1a3c6",
+      "bytes": 3931,
       "mode": "text-lf"
     },
     "requirements-platform.txt": {
@@ -159,13 +174,13 @@
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
-      "sha256": "1fe3d2f573cee40269dd46cd9d8fbe9b4fb62e568c847afb1476a8c4ad4ae3b1",
-      "bytes": 21250,
+      "sha256": "6e2d65d5163f3762b8203e302390d425a1f18c48b975ea2ef2c1a9045fafeab4",
+      "bytes": 23933,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {
-      "sha256": "0be8f42f4c9f85dc2171d6f3ef8c09ff7a9be09cde276bf0e95f448fe5fde4d0",
-      "bytes": 1660,
+      "sha256": "ba194fa1735aa5735bce0dd6ed9398f8ce7ddf1c2072c9e8b1b1a87647ec3f4e",
+      "bytes": 2005,
       "mode": "text-lf"
     },
     "src/platform_data/etl.py": {
@@ -178,9 +193,14 @@
       "bytes": 11171,
       "mode": "text-lf"
     },
+    "src/platform_data/indicator_dictionary.py": {
+      "sha256": "dab08165ffb62163c749ee0938db05290d0916e00541669c13c1beb15dcecbe4",
+      "bytes": 5492,
+      "mode": "text-lf"
+    },
     "src/platform_data/manifest.py": {
-      "sha256": "547bba26f9d70efb26fac2c14a1288f2c07c95611e57d47ed31964dd3c09e1c2",
-      "bytes": 3722,
+      "sha256": "78a5de5bebb95bccd2a1bd8b8b56b82df798cc86404e00f4420f3bb899e81bd1",
+      "bytes": 3910,
       "mode": "text-lf"
     },
     "src/platform_data/migrations/001.sql": {
@@ -204,8 +224,13 @@
       "mode": "text-lf"
     },
     "src/platform_data/postgres.py": {
-      "sha256": "0f3de46d979f3b96eb1120cc402eb8921afe38477f5b9980e786d436b59252e8",
-      "bytes": 4148,
+      "sha256": "e3a9742ed83955d4e4c20afb9662b04d469498d7259900ea17b3ccc35b6ece17",
+      "bytes": 4541,
+      "mode": "text-lf"
+    },
+    "src/platform_data/presentation_metadata.py": {
+      "sha256": "5babb853a255c056af1959320ec7dabe986dec54a5b77c141599107f15a821ff",
+      "bytes": 4104,
       "mode": "text-lf"
     },
     "src/platform_data/private_store.py": {

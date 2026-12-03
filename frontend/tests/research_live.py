@@ -49,10 +49,15 @@ def run(data,db):
                         expect(page.locator("#results tbody tr").first).to_be_visible()
                         if name=="industry":
                             expect(page.locator("select[name=benchmark]")).to_be_visible()
+                            options=page.locator("select[name=benchmark] option").evaluate_all("(xs)=>xs.map(x=>JSON.parse(x.value)[0])")
+                            assert set(options)=={"CASA","NPL","ROA","ROE","CIR","CREDIT_GROWTH","DEPOSIT_GROWTH"}
+                            sample_meta=page.locator("section").filter(has=page.get_by_role("heading",name="Chỉ tiêu đại diện mẫu 27 ngân hàng"))
+                            sample_meta.locator(".indicator-info summary").first.click()
+                            expect(sample_meta.locator(".definition-body").first).to_contain_text("Công thức tính")
                         if name=="stock":
                             expect(page.locator("select[name=ratioCode] option").nth(1)).to_be_attached()
                             expect(page.locator("select[name=statementCode] option").nth(1)).to_be_attached()
-                            expect(page.locator("#results")).to_contain_text("END_OF_DAY")
+                            expect(page.locator("#results")).to_contain_text("Giá cuối phiên")
                     counts={}
                     for resource in ("financials","ratios","prices","quotes","valuations","benchmarks","financial-quality","reports"):
                         resp=page.request.get(url+"/api/v1/"+resource,params={"limit":1})

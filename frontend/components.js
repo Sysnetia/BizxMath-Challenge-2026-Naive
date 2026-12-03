@@ -1,6 +1,5 @@
-const number = new Intl.NumberFormat("vi-VN",{maximumFractionDigits:6});
-export const numeric = v => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
-export const fmt = value => numeric(value) ? number.format(Number(value)) : "—";
+import {fmt, numeric, amount, periodLabel, term} from "./locale.js";
+export {fmt,numeric};
 export function el(tag, props={}, ...children) {
   const node=document.createElement(tag);
   for(const [key,value] of Object.entries(props)) {
@@ -75,7 +74,7 @@ export function periodStamp(period) {
 export const chartStyle = {width:740,height:225,left:95,right:20,top:20,bottom:38};
 export function chart(rows,{label,x="period",y="value",unit="",bar=false,frequency=""}={}) {
   const points=rows.filter(r=>numeric(r[y])&&(bar||Number.isFinite(periodStamp(r[x]))))
-    .map(r=>({label:String(r[x]),x:bar?0:periodStamp(r[x]),y:Number(r[y])}));
+    .map(r=>({label:bar?String(r[x]):periodLabel(r[x]),x:bar?0:periodStamp(r[x]),y:Number(r[y])}));
   if(!points.length)return state("Chưa có quan sát hợp lệ cho biểu đồ này.");
   if(!bar)points.sort((a,b)=>a.x-b.x);
   const c=chartStyle,W=c.width,H=c.height;
@@ -95,9 +94,9 @@ export function chart(rows,{label,x="period",y="value",unit="",bar=false,frequen
     const gap=!i || !stepDays || p.x-points[i-1].x>stepDays*86400000;
     path+=(gap?"M":"L")+left+","+top+" ";
     const mark=bar?svg("rect",{class:"bar",x:left-width/points.length*.3,y:Math.min(top,ys(0)),width:width/points.length*.6,height:Math.max(Math.abs(top-ys(0)),1)}):svg("circle",{class:"point",cx:left,cy:top,r:points.length>80?1.35:3.1});
-    mark.append(svg("title",{},p.label+" · "+fmt(p.y)+" "+unit));graph.append(mark);
+    mark.append(svg("title",{},p.label+" · "+amount(p.y,unit)));graph.append(mark);
     if(bar || i===0 || i===points.length-1)graph.append(svg("text",{x:left,y:H-12,"text-anchor":bar?"middle":i===0?"start":"end"},p.label));
   });
   if(!bar)graph.prepend(svg("path",{class:"trace",d:path}));
-  return el("figure",{},graph,el("figcaption",{},[unit,points.length+(bar?" ngân hàng":" quan sát")].filter(Boolean).join(" · ")));
+  return el("figure",{},graph,el("figcaption",{},[unit?term("unit",unit):"",fmt(points.length)+(bar?" ngân hàng":" quan sát")].filter(Boolean).join(" · ")));
 }
