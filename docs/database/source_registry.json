@@ -1,9 +1,9 @@
 {
   "metadata": {
     "schema_version": 1,
-    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
-    "timestamp": "2026-12-03T14:04:55.233518+00:00",
-    "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+    "release_id": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+    "timestamp": "2026-12-03T15:57:57.087682+00:00",
+    "source_commit": "95536cfb10b13931b0e5d5ceebcfa53269e10def",
     "server_version": "16.15",
     "migrations": {
       "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
@@ -80,7 +80,7 @@
       "mode": "scheduled",
       "role": "PRIMARY_SOURCE",
       "publication_schedule": "Norwegian banking days, normally about 16:00 CET. Local check at 22:15 ICT on eligible weekdays; no fabricated fixing for a holiday.",
-      "last_successful_check": "2026-12-02 15:15:05+00:00",
+      "last_successful_check": "2026-12-03 15:15:03+00:00",
       "health": "CURRENT"
     },
     {

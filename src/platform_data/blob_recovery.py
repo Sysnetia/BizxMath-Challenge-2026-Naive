@@ -8,7 +8,7 @@ from src.data_collection import azure_sync as blob
 ARTIFACTS={"DATABASE_ERD.md","DATABASE_SCHEMA.sql","DATA_DICTIONARY.md",
            *("database/"+f for f in ("dictionary.json","dictionary.xlsx","lineage.json","quality.json",
               "relationships.mmd","relationships.png","relationships.svg","source_registry.json","manifest.json"))}
-
+REUSABLE_ARTIFACTS = ARTIFACTS - {"database/manifest.json", "database/quality.json", "database/lineage.json"}
 
 
 def plan_bundle(artifact_dir,backup_manifest):
@@ -58,44 +58,103 @@ def plan_bundle(artifact_dir,backup_manifest):
     return payload,sources
 
 
+def _validate_pin(pin):
+    release, digest = pin["release_id"], pin["bundle_sha256"]
+    if not all(isinstance(k, str) and blob.DIGEST.fullmatch(k) for k in (release, digest)):
+        raise ValueError("Expected two SHA-256 release identifiers")
+    return release, digest
+
+
+def _read_pinned_manifest(service, release, digest, limit):
+    key = f"database/release-manifests/{release}/{digest}.json"
+    payload = blob.verified_read(service.get_blob_client("metadata", key), digest, min(limit, 65536))
+    manifest = json.loads(payload)
+    schema = manifest["schema_version"]
+    if manifest["release_id"] != release or type(schema) is not int or not 1 <= schema <= 999:
+        raise ValueError("Invalid release identity")
+    backup = f"bizmath-{release}-v{schema}"
+    migrations = {f"migrations/{i:03}.sql" for i in range(1, schema+1)}
+    required = ARTIFACTS | migrations | {backup+".json", backup+".dump"}
+    entries = manifest["files"]
+    if len(entries) != len(required) or {f["label"] for f in entries} != required:
+        raise ValueError("Unrecognized files in database recovery bundle")
+    for entry in entries:
+        label, sha = entry["label"], entry["sha256"]
+        origin = entry.get("origin_release_id", release)
+        prefix = ("backups" if label == backup+".dump" else "backup-manifests" if label == backup+".json"
+                  else "migrations" if label in migrations else "artifacts")
+        container = "processed" if prefix == "backups" else "metadata"
+        location = f"database/{prefix}/{origin}/{sha}{Path(label).suffix}"
+        if (not all(isinstance(k, str) and blob.DIGEST.fullmatch(k) for k in (origin, sha))
+                or origin != release and label not in migrations and label not in REUSABLE_ARTIFACTS
+                or type(entry["bytes"]) is not int or entry["bytes"] <= 0
+                or (location, container) != (entry["blob"], entry["container"])):
+            raise ValueError("Inconsistent backup object locator")
+    return manifest, payload
+
+
 def publish_bundle(docs,backup,approved=None,limit=64*1024**2):
-    payload,sources=plan_bundle(docs,backup)
-    digest=blob.sha(payload)
-    manifest=json.loads(payload)
-    if approved and approved!=digest:
-        raise ValueError("Requested version differs from reviewed bundle")
-    total=sum(f["bytes"] for f in manifest["files"])+len(payload)
-    if total>limit or limit>64*1024**2:
+    payload, sources = plan_bundle(docs, backup)
+    manifest = json.loads(payload)
+    release = manifest["release_id"]
+    files = manifest["files"]
+    file_bytes = sum(f["bytes"] for f in files)
+    if file_bytes + len(payload) > limit or limit > 64*1024**2:
         raise ValueError("Bundle outside approved budget")
-    pin={"release_id":manifest["release_id"],"bundle_sha256":digest}
-    items=[*manifest["files"],{"label":None,"container":"metadata","bytes":len(payload),"sha256":digest,
-           "blob":f"database/release-manifests/{manifest['release_id']}/{digest}.json"}]
-    missing=[]
-    with blob.connect(("metadata","processed")) as service:
-        for index,f in enumerate(items):
-            obj=service.get_blob_client(f["container"],f["blob"])
+    with blob.connect(("metadata", "processed")) as service:
+        previous_pin = docs / "database/blob_publication.json"
+        if previous_pin.is_symlink() or previous_pin.resolve() != previous_pin.absolute():
+            raise ValueError("Invalid publication receipt path")
+        if previous_pin.exists():
+            prior_release, prior_digest = _validate_pin(json.loads(previous_pin.read_bytes()))
+            previous, _ = _read_pinned_manifest(service, prior_release, prior_digest, limit)
+            previous_files = {f["label"]: f for f in previous["files"]}
+            for entry in files:
+                label = entry["label"]
+                prior = previous_files.get(label)
+                if not prior or not (label in REUSABLE_ARTIFACTS or label.startswith("migrations/")):
+                    continue
+                origin = prior.get("origin_release_id", previous["release_id"])
+                if origin != release and (prior["sha256"], prior["bytes"]) == (entry["sha256"], entry["bytes"]):
+                    entry.update(blob=prior["blob"], origin_release_id=origin)
+            payload = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        digest = blob.sha(payload)
+        if approved and approved != digest:
+            raise ValueError("Requested version differs from reviewed bundle")
+        total = file_bytes + len(payload)
+        if total > limit:
+            raise ValueError("Bundle outside approved budget")
+        items = [*files, {"label": None, "container": "metadata", "bytes": len(payload), "sha256": digest,
+                          "blob": f"database/release-manifests/{release}/{digest}.json"}]
+        missing = {}
+        for entry in items:
+            key = (entry["container"], entry["blob"])
+            obj = service.get_blob_client(*key)
             if obj.exists():
-                if not blob.info_matches(obj.get_blob_properties(),f["sha256"],f["bytes"]):
+                if not blob.info_matches(obj.get_blob_properties(), entry["sha256"], entry["bytes"]):
                     raise ValueError("Remote object metadata conflict")
+            elif "origin_release_id" in entry:
+                raise ValueError("Missing object from previously published release")
             else:
-                missing.append(index)
+                missing[key] = entry["bytes"]
         if approved:
-            for index,f in enumerate(items):
-                obj=service.get_blob_client(f["container"],f["blob"])
-                if index in missing:
-                    raw=sources[f["label"]].read_bytes() if f["label"] else payload
-                    if blob.sha(raw)!=f["sha256"]:
+            created = {}
+            for entry in items:
+                key = (entry["container"], entry["blob"])
+                obj = service.get_blob_client(*key)
+                if missing.pop(key, None) is not None:
+                    raw = sources[entry["label"]].read_bytes() if entry["label"] else payload
+                    if blob.sha(raw) != entry["sha256"]:
                         raise ValueError("Source artifact changed during publication")
-                    blob.put(obj,raw,f["sha256"])
-                blob.verified_read(obj,f["sha256"],f["bytes"])
-    return {**pin,"mode":"verified" if approved else "plan","objects":len(items),"bytes":total,
-            "new_objects":len(missing),"delta_bytes":sum(items[i]["bytes"] for i in missing)}
+                    if blob.put(obj, raw, entry["sha256"]):
+                        created[key] = entry["bytes"]
+                blob.verified_read(obj, entry["sha256"], entry["bytes"])
+            missing = created
+    return {"release_id": release, "bundle_sha256": digest, "mode": "verified" if approved else "plan",
+            "objects": len(items), "bytes": total, "new_objects": len(missing), "delta_bytes": sum(missing.values())}
 
 def restore_bundle(pin,dest,limit=64*1024**2):
-    release=pin["release_id"]
-    digest=pin["bundle_sha256"]
-    if not all(isinstance(k,str) and blob.DIGEST.fullmatch(k) for k in (release,digest)):
-        raise ValueError("Expected two SHA-256 release identifiers")
+    release,digest=_validate_pin(pin)
     dest=Path(dest).absolute()
     if dest!=dest.resolve() or dest.exists():
         raise ValueError("Choose a new recovery directory")
@@ -103,17 +162,9 @@ def restore_bundle(pin,dest,limit=64*1024**2):
         raise ValueError("Recovery budget exceeds the approved envelope")
     dest.parent.mkdir(parents=True,exist_ok=True)
     with blob.connect(("metadata","processed")) as service:
-        receipt=service.get_blob_client("metadata",f"database/release-manifests/{release}/{digest}.json")
-        payload=blob.verified_read(receipt,digest,min(limit,65536))
-        manifest=json.loads(payload)
-        schema=manifest["schema_version"]
-        if manifest["release_id"]!=release or type(schema) is not int or schema<1 or schema>999:
-            raise ValueError("Invalid release identity")
-        backup=f"bizmath-{release}-v{schema}"
+        manifest,payload=_read_pinned_manifest(service,release,digest,limit)
+        backup=f"bizmath-{release}-v{manifest['schema_version']}"
         entries=manifest["files"]
-        required=ARTIFACTS|{f"migrations/{i:03}.sql" for i in range(1,schema+1)}|{backup+".json",backup+".dump"}
-        if len(entries)!=len(required) or {f["label"] for f in entries}!=required:
-            raise ValueError("Unrecognized files in database recovery bundle")
         total=len(payload)+sum(f["bytes"] for f in entries)
         if total>limit:
             raise ValueError("Recovery volume exceeds budget")
@@ -122,15 +173,8 @@ def restore_bundle(pin,dest,limit=64*1024**2):
             candidate.mkdir()
             for entry in entries:
                 label=entry["label"]
-                prefix=("backups" if label.endswith(".dump") else "backup-manifests" if label==backup+".json"
-                        else "migrations" if label.startswith("migrations/") else "artifacts")
-                container="processed" if prefix=="backups" else "metadata"
-                sha=entry["sha256"]
-                location=f"database/{prefix}/{release}/{sha}{Path(label).suffix}"
-                if (not blob.DIGEST.fullmatch(sha) or type(entry["bytes"]) is not int or entry["bytes"]<=0
-                        or (location,container)!=(entry["blob"],entry["container"])):
-                    raise ValueError("Inconsistent backup object locator")
-                raw=blob.verified_read(service.get_blob_client(container,location),sha,entry["bytes"])
+                obj=service.get_blob_client(entry["container"],entry["blob"])
+                raw=blob.verified_read(obj,entry["sha256"],entry["bytes"])
                 if len(raw)!=entry["bytes"]:
                     raise ValueError("Recovery object length mismatch")
                 target=candidate/label

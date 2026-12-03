@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
-  "timestamp": "2026-12-03T14:04:55.233518+00:00",
-  "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+  "release_id": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+  "timestamp": "2026-12-03T15:57:57.087682+00:00",
+  "source_commit": "95536cfb10b13931b0e5d5ceebcfa53269e10def",
   "server_version": "16.15",
   "migrations": {
     "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
   },
+  "catalog_release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
   "artifacts": {
     "DATABASE_SCHEMA.sql": {
       "sha256": "9abb70ca9ae97764a32553189b2f3c0b1d3752ed78681ee862317401c9b6b8f2",
@@ -25,15 +26,15 @@
       "bytes": 43663
     },
     "database/quality.json": {
-      "sha256": "9c3f886b6f5e4880d260750a290b07a4da2381396d31adc19ef7bbd894c996ac",
+      "sha256": "9185d84d49df10192a2d6e37573ff9a821f6d4c7ca71937282a277dabea62449",
       "bytes": 1965
     },
     "database/lineage.json": {
-      "sha256": "76d6750bad514b19c1d353b9e700d1f07b2652dd7ba0b4cc4efde41c073e011e",
+      "sha256": "07c60207a4ebe6b375540da288e4c1ba808f765d6250b171a7e232c5632be12c",
       "bytes": 2865
     },
     "database/source_registry.json": {
-      "sha256": "9b62acaff83e888e70d25c25dcdabfb99fc54df3e5ed43921ff081b8e6326561",
+      "sha256": "39c0cb907aaeaaf96ad7f95aad1f7c15bfaced77a98d78211eb4a9bc4f288caa",
       "bytes": 8222
     },
     "database/relationships.mmd": {
