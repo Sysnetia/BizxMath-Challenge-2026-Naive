@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "public offline platform runtime and released inputs",
-  "azure_macro_snapshot": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
+  "azure_macro_snapshot": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8",
   "files": {
     "BIZMATH.bat": {
       "sha256": "df75fe3ce3b0be9327f91a3947925467a5e6c05de69097663f80f01c196470e9",
@@ -14,8 +14,8 @@
       "mode": "text-lf"
     },
     "data/metadata/azure_publication.json": {
-      "sha256": "792184be1aa3e53054702f024cee1448c2d652f6feb6e3cd3f736c659adc4957",
-      "bytes": 1312,
+      "sha256": "a25ab81b9e413e8e94d4653008b9136a468fe228d183748eecc3536211ba88f0",
+      "bytes": 1296,
       "mode": "exact"
     },
     "data/metadata/bank_master.csv": {
@@ -34,12 +34,12 @@
       "mode": "exact"
     },
     "data/metadata/indicator_inventory.csv": {
-      "sha256": "6e9374a5d1eb892a431660ac1ac4fbb33bfb944b6eaf4eb8cf4728feb69f9275",
-      "bytes": 268332,
+      "sha256": "e06697ac8fc16234110aed468618ea9bd4bd8630a2e3dffd50eed358b052b552",
+      "bytes": 269358,
       "mode": "exact"
     },
     "data/metadata/series_freshness.csv": {
-      "sha256": "ef5de083425b144476984ca54887b20c04eb12ee02c625f9b503dc0cf4028a1e",
+      "sha256": "cd98f2f5aae4c6311304feac7e456cc9e557528198b9fa9feaf596909315e823",
       "bytes": 26696,
       "mode": "exact"
     },
@@ -49,8 +49,8 @@
       "mode": "exact"
     },
     "data/processed/mvp_observations.csv": {
-      "sha256": "2f7f4cb392c0e50cf66b9cb2b416f6e28360cc86bad0b30b560c915cbbc77919",
-      "bytes": 2341943,
+      "sha256": "8514873206c25015bd80438fa6bbf7f71f7f9cc9f82f971c2a0ca792dafd4860",
+      "bytes": 2342468,
       "mode": "exact"
     },
     "data/processed/supporting_observations.csv": {

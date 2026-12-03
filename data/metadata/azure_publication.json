@@ -1,29 +1,29 @@
 {
   "account_url": "https://bizmathstorage2026.blob.core.windows.net",
-  "manifest_blob": "macro-industry/snapshots/9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151.json",
+  "manifest_blob": "macro-industry/snapshots/1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8.json",
   "manifest_container": "metadata",
-  "new_objects": 11,
+  "new_objects": 7,
   "post_restore_plan_bytes": 0,
-  "previous_snapshot_sha256": "0fedcf8a4617536ec491b585d3ec8acd009a1196263d932395e9ee06089edbaa",
+  "previous_snapshot_sha256": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
   "production": {
-    "observations": 5229,
+    "observations": 5230,
     "series": 36
   },
-  "published_at": "2026-12-03T04:23:57.352110+00:00",
-  "restore_download_bytes": 5138215,
-  "restore_download_objects": 11,
-  "restore_reused_objects": 106,
-  "restore_verified_at": "2026-12-03T04:24:31.449261+00:00",
-  "snapshot_bytes_including_manifest": 99402347,
-  "snapshot_sha256": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
-  "transfer_bytes_including_manifest": 5162211,
-  "verified_objects": 117,
+  "published_at": "2026-12-03T15:50:45+00:00",
+  "restore_download_bytes": 4989576,
+  "restore_download_objects": 7,
+  "restore_reused_objects": 111,
+  "restore_verified_at": "2026-12-03T15:52:02+00:00",
+  "snapshot_bytes_including_manifest": 99407861,
+  "snapshot_sha256": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8",
+  "transfer_bytes_including_manifest": 5013782,
+  "verified_objects": 118,
   "views": {
     "mvp": {
-      "observations": 5053,
+      "observations": 5054,
       "path": "data/processed/mvp_observations.csv",
       "series": 18,
-      "sha256": "2f7f4cb392c0e50cf66b9cb2b416f6e28360cc86bad0b30b560c915cbbc77919"
+      "sha256": "8514873206c25015bd80438fa6bbf7f71f7f9cc9f82f971c2a0ca792dafd4860"
     },
     "supporting": {
       "observations": 176,

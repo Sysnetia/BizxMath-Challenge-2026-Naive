@@ -62,7 +62,17 @@ class PublicPostgresTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             imports = list(pool.map(lambda _:load(),range(2)))
         self.assertEqual(sorted(r["status"] for r in imports),["NO_CHANGE","UPDATED"])
-        self.assertEqual(imports[0]["counts"]["observations"],5229)
+        receipt = json.loads((self.source / "metadata/azure_publication.json").read_bytes())
+        layer_counts = {}
+        for layer in ("mvp", "supporting"):
+            path = self.source / "processed" / f"{layer}_observations.csv"
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                layer_counts[layer] = sum(1 for _ in csv.DictReader(stream))
+        self.assertEqual(layer_counts, {layer: view["observations"] for layer, view in receipt["views"].items()})
+        total = sum(layer_counts.values())
+        self.assertEqual(total, receipt["production"]["observations"])
+        for result in imports:
+            self.assertEqual(result["counts"]["observations"], total)
         with TestClient(create_app(self.sqlite)) as s, TestClient(create_app(self.sqlite,postgres_dsn=self.dsn)) as p:
             for route in [*RESOURCES,"release","banks/ABB","banks?exchange=HOSE","reports?search=bAnK",
                           "observations?layer=supporting&start=2020&limit=25","periods?start=2026"]:
