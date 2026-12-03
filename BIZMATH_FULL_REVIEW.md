@@ -1,5 +1,9 @@
 # BIZMATH · Bàn giao dữ liệu vĩ mô và ngành ngân hàng
 
+## Bản bàn giao hiện hành ngày 04/12/2026
+
+Release `a3e765a3` phục vụ 5.230 quan sát thuộc 36 chuỗi, trong đó có 5.054 quan sát MVP và 176 supporting. Năm trang public đã sẵn sàng cho UI/UX. Phần bên dưới lưu kết quả nghiệm thu theo các mốc trước. Trạng thái writer PostgreSQL, Drive, quyền tài chính và bằng chứng mới nhất được duy trì ở một nơi. [Nghiệm thu V7](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sổ nghiệm thu](docs/COMPLETION_LEDGER.json) · [Hướng dẫn UI/UX](docs/DESIGN_HANDOVER.md)
+
 ## Nghiệm thu pipeline ngày 03/12/2026
 
 Platform đọc được **5.053 quan sát MVP thuộc 18 chuỗi** và **176 quan sát supporting thuộc 18 chuỗi** ở cả local và bản restore từ Azure. Tổng cộng 5.229 quan sát đã kiểm định, gồm 5.180 từ API hoặc phép tính có đầu vào API và 49 từ PDF. So với 30/11, chuỗi tỷ giá chéo Norges bổ sung ba ngày đến 02/12. Năm chuỗi niên giám với 18 quan sát chuyển sang supporting khi lịch thu thập ấn bản mới đã dừng. **7/17 P0** đạt tần suất trong MVP. Ba fallback năm về cho vay và tín dụng còn ở lớp lịch sử. Kho riêng NHNN giữ 59 chuỗi và 42.694 quan sát thuộc tám bộ đã chọn. Bộ 22 đã ngừng thu thập, có 11 giá trị lưu riêng ngoài tổng này.

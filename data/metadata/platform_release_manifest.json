@@ -84,8 +84,8 @@
       "mode": "text-lf"
     },
     "frontend/stock-reports.js": {
-      "sha256": "abece34da7440e306fab99666c6ea185e7e9240d177837e36158db90e8b76ae3",
-      "bytes": 8006,
+      "sha256": "45ed264329dd3e7afc258b2141d08f91d0f7477ba585bddb693fc98d22a4b0a4",
+      "bytes": 8487,
       "mode": "text-lf"
     },
     "frontend/theme.css": {
@@ -159,8 +159,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
-      "sha256": "cc9d217995a1f5929b1dc4cfdcb23aa444fa2455086369ed19ef43a59ffd4d09",
-      "bytes": 20108,
+      "sha256": "1fe3d2f573cee40269dd46cd9d8fbe9b4fb62e568c847afb1476a8c4ad4ae3b1",
+      "bytes": 21250,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {

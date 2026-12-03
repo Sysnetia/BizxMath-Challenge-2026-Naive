@@ -2,7 +2,20 @@ import {get,listing} from "./api.js";
 import {el,panel,state,fact,select,input,paged,sourceLink,chart,fmt,periodStamp} from "./components.js";
 import {form} from "./pages.js";
 const infoColumns=[["Chỉ tiêu","code"],["Kỳ","period"],["Giá trị",r=>fmt(r.value)],["Đơn vị","unit"],["Phạm vi","scope"],["Ngày công bố","published_at"],["Nguồn",r=>sourceLink(r.source_url)]];
-const refCols=[["Tên tài liệu","title"],["Kỳ","reference_period"],["Ngày công bố","publication_date"],["Loại","report_type"],["Đơn vị","publisher"],["Quyền","rights_status"],["Tra cứu",r=>sourceLink(r.source_url,"Trang nhà phát hành")],["Tệp gốc",r=>r.pdf_path?el("a",{href:r.pdf_path,download:""},"Tải PDF"):null],["Ghi nguồn","attribution"],["Giấy phép",r=>sourceLink(r.license_url,"Điều khoản")]];
+function originalLinks(row) {
+  const path="/api/v1/documents/"+encodeURIComponent(row.document_id)+"/"+encodeURIComponent(row.version)+"/pdf";
+  if(row.pdf_path!==path)return null;
+  return el("span",{},el("a",{href:path+"?preview=true",target:"_blank",rel:"noopener noreferrer"},"Xem PDF"),
+    " · ",el("a",{href:path,download:""},"Tải PDF"));
+}
+const ocrLabels={native_text:"Có văn bản gốc",review_required:"Cần kiểm tra OCR"};
+const refCols=[
+  ["Tên tài liệu","title"],["Kỳ","reference_period"],["Ngày công bố","publication_date"],
+  ["Loại","report_type"],["Đơn vị","publisher"],["Quyền","rights_status"],
+  ["OCR / văn bản",r=>ocrLabels[r.ocr_status]||"Chưa có OCR xác minh"],
+  ["Tra cứu",r=>sourceLink(r.source_url,"Trang nhà phát hành")],["Tệp gốc",originalLinks],
+  ["Ghi nguồn","attribution"],["Giấy phép",r=>sourceLink(r.license_url,"Điều khoản")]
+];
 const bySeries=r=>[r.code,r.unit,r.scope,r.definition_version||""].join(" · ");
 const groups=rows=>[...new Set(rows.map(bySeries))].sort();
 function seriesPanel(title,rows,ctx,key,explanation,definitions=groups(rows)) {

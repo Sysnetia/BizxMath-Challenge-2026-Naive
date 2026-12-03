@@ -1,6 +1,6 @@
 # BIZMATH V7 · Nghiệm thu phiên bản bàn giao
 
-**READY WITH DOCUMENTED EXTERNAL LIMITATIONS.** Bản phân phối phục vụ dữ liệu kinh tế qua PostgreSQL và FastAPI. Bộ tài chính của nhóm chạy trên máy vận hành qua API xác thực. Các số đếm dưới đây là kết quả kiểm tra ngày 03/12/2026.
+**READY WITH DOCUMENTED EXTERNAL LIMITATIONS.** Bản phân phối phục vụ dữ liệu kinh tế qua PostgreSQL và FastAPI. Bộ tài chính của nhóm chạy trên máy vận hành qua API xác thực. Các số đếm dữ liệu thuộc release ngày 03/12/2026. Nghiệm thu bổ sung ngày 04/12/2026 dùng cùng release.
 
 | Hạng mục | Bằng chứng nghiệm thu |
 |---|---|
@@ -12,6 +12,21 @@
 | Lịch local | Windows kích hoạt lúc 22:15:01 ICT ngày 03/12. Run 385e44817324470e8da560a049d7a6a7 kết thúc PARTIAL, mã tác vụ 0. Một kỳ FX mới vào SQLite, nâng MVP local từ 5.053 lên 5.054. Bước tự động giữ bản cũ đến khi chủ dự án duyệt đúng snapshot mới và writer phát hành từ Windows. Supporting vẫn đủ 176 dòng và khớp checksum. |
 | Drive | OAuth chỉ đọc đã refresh và kiểm cả hai thư mục. Thử tiếp tục một PDF sau mốc 8 MiB, đối chiếu checksum và chạy lại với 0 byte nội dung cần tải. Credential và receipt nội bộ nằm trên máy vận hành. |
 | Cloud | Azure reader trên GitHub-hosted Linux đã kiểm manifest và hai object public. Danh tính staging riêng đã tải 10 kỳ Norges, ghi original cùng checkpoint và tái chạy cùng ngày với ALREADY_STAGED. [Kiểm snapshot](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452) · [Ghi staging](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780) · [Chạy lại](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684) |
+
+## Bản giao cho UI/UX ngày 04/12/2026
+
+| Phần bàn giao | Trạng thái và bằng chứng |
+|---|---|
+| Main và quyền vận hành | Khởi động sạch và biên nhận xoay mật khẩu PostgreSQL đã merge. Server từ chối mật khẩu cũ, ba phiên quản trị, đọc và ghi đã xác nhận kết nối sau khi đổi. [PR 29](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/29) |
+| Năm trang và API | Macro, ngành, screener, cổ phiếu và thư viện báo cáo đã mở từ release public trên máy local. Không có lỗi JavaScript hoặc request ngoài loopback. 10 phép đo ở 390 và 1280 px đều khớp viewport. Designer chạy `BIZMATH.bat` trên Windows với Python 3.12 và mở cả năm trang. Lần cài đầu cần quyền ghi checkout và truy cập kho package. [Hướng dẫn A–J và năm ảnh](DESIGN_HANDOVER.md) · [PR 30](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/30) |
+| Thư viện báo cáo | 118 ấn bản có trạng thái văn bản. 19 bản có văn bản gốc và tệp đủ quyền trên máy vận hành, 99 bản chưa có OCR được xác minh. Cả 38 phản hồi cho hai thao tác xem/tải khớp checksum. Checkout sạch chỉ hiện nút khi có bản gốc và đủ bằng chứng theo phiên bản. |
+| PostgreSQL và dữ liệu | Public có 5.230 quan sát, 118 tham chiếu báo cáo và 27 mã ngân hàng. Backup cho release này đã có biên nhận. Schema dữ liệu public và ERD giữ nguyên. SQL worker là phần triển khai cho kỳ mới khi đủ điều kiện. [Bàn giao database](DATABASE_HANDOVER.md) · [Backup](database/blob_publication.json) |
+| Writer tỷ giá | Replay cặp release 02–03/12 trên PostgreSQL 16 thêm một quan sát, kiểm được revision, tranh khóa, rollback và chạy lặp. Đối chiếu Azure bằng HEAD cho release hiện hành thấy 5/8 object đầu vào đã có, 3 object còn thiếu tổng 63.382 byte, envelope NO_CHANGE là 2.049 byte. Không chuyển lại release cũ. [PR 31](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/31) |
+| Staging → kiểm định | Entrypoint đã đọc receipt và CSV thật từ staging ngày 03/12. Parser xác nhận 10 fixing, 5.181 quan sát API khớp provenance. Chạy lại trả `NO_NEW_DATA`, không có khóa mới, không tính lại bảng downstream. Replay từ bảng đã khôi phục ngày 02/12 với state dựng lại từ archive đã thêm đúng ngày 03/12, rồi xác minh 5.181 quan sát API và 49 quan sát PDF ở hai phân vùng. Revision được kiểm riêng bằng fixture. [Lệnh vận hành](HANDOVER.md#đưa-checkpoint-tỷ-giá-cloud-qua-kiểm-định) |
+| Cấp quyền và lịch | Chủ dự án đã duyệt một kỳ tỷ giá mới với tối đa 8 MiB/gói, hai lần đọc và 0,10 USD giao dịch. Việc cấp quyền được gắn với chín tên Blob cụ thể của candidate mới. Tại 00:26 ICT ngày 04/12, GitHub trả 0 run `event=schedule` trên main. Windows tiếp tục làm writer lúc 22:15 ICT. |
+| Kiểm thử tại máy vận hành | Worker và trình tạo lịch đã qua kiểm thử trên PostgreSQL 16 local. Ba bài kiểm thử cho lịch một lần, gồm trường hợp giao dịch lỗi sau khi đã dùng quyền đọc, đều đạt. Bảy suite staging có 30 đạt và 4 bỏ qua. CI Linux khi tích hợp staging có 145 đạt, 14 bỏ qua, 0 lỗi. [CI PR 32](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47166033652) Mốc nghiệm thu cloud cần release `UPDATED`, API/SSE trả đúng kỳ và tài nguyên nằm trong giới hạn. |
+| Tài chính, Drive và Design | 10 tệp nguồn tài chính đã khớp biên nhận. Tám nhóm vẫn chờ quyền xử lý/lưu trữ cloud của chủ nguồn. Dữ liệu có quyền xem nội bộ phục vụ trong chế độ có xác thực. Google admin cần cấu hình WIF và cấp Viewer theo nguồn. Nhóm Design còn nghiệm thu tương phản và trình đọc màn hình. [Ma trận quyền](DATA_INTEGRATION_MATRIX.md) · [Hướng dẫn quản trị Drive](drive_scheduler.md) |
+| Chi phí, runtime và khôi phục | Dùng lại kiểm định Zero OpenAI, backup và restore của cùng release. Chi phí thực thu của PostgreSQL vẫn chờ billing. [Ledger](COMPLETION_LEDGER.json) · [Biên nhận vận hành](RECOVERY_GUIDE.md) |
 
 ## Kiểm thử và phạm vi triển khai
 
@@ -34,7 +49,7 @@ Công cụ độ phủ trên máy nghiên cứu trả 22.996 nhóm mã, chỉ ti
 
 | Hạng mục | Điều kiện để nghiệm thu |
 |---|---|
-| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Writer Windows tiếp tục chạy lúc 22:15 ICT. PostgreSQL đã tự đọc và kiểm định gói qua Blob. Cloud writer chờ gói đủ tám đầu vào và phép thử promote release kế tiếp. [Canary PostgreSQL](DATABASE_HANDOVER.md#canary-postgresql-đọc-trực-tiếp-azure-blob) [Chi phí và điều kiện](COST_PERFORMANCE.md) |
+| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Writer Windows tiếp tục chạy lúc 22:15 ICT. PostgreSQL đã tự đọc và kiểm định gói qua Blob. Công cụ đã tạo và kiểm đủ tám đầu vào. Lần chạy production chờ một kỳ Norges mới trong phạm vi đã duyệt. [Canary PostgreSQL](DATABASE_HANDOVER.md#canary-postgresql-đọc-trực-tiếp-azure-blob) [Chi phí và điều kiện](COST_PERFORMANCE.md) |
 | Tài chính và Drive | Biên nhận hiện có cho phép thành viên xác thực xem gói trên máy nghiên cứu. Chủ dự án phê duyệt hạ tầng có điều kiện. Tám nhóm tài chính còn thiếu quyền của chủ nguồn theo phiên bản cho Azure. Chủ dự án đã xác nhận thu hồi OAuth Desktop Client cũ tại Google. Client thay thế đã đọc được hai thư mục. Workflow kiểm metadata trên cloud chờ quản trị viên cấu hình WIF, quyền Viewer và bằng chứng quyền nguồn. [Bàn giao cho quản trị viên](drive_scheduler.md) [Phạm vi theo gói](DATA_INTEGRATION_MATRIX.md) |
 | Dữ liệu và chi phí | NIM và CAR thiếu thành phần tương thích. Giá thị trường có tần suất cuối ngày. Kiểm tra meter ưu đãi và số tiền thực thu khi Azure cập nhật hóa đơn. |
 
