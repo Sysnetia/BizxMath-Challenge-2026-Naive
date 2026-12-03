@@ -110,11 +110,13 @@
       "acceptance_criteria": "Observe one dispatch and one actual cron validating released views.",
       "verified_commit": "f9bd8ff146b9f353f53d703100a2310d5922ce33",
       "evidence_location": [
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47145608350"
       ],
       "test_run_id": [
         47134375456,
-        47136461452
+        47136461452,
+        47145608350
       ],
       "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
       "schema_version": null,
@@ -344,25 +346,34 @@
     {
       "task_id": "DB-20261203",
       "description": "Publish the approved 3 December fixing",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "Restore the exact approved Blob snapshot, verify all source rights, guarded PostgreSQL promotion, API count and date filter.",
-      "verified_commit": null,
+      "verified_commit": "99795dfb35cb37311f4c6578fc91da40b3d0485c",
       "evidence_location": [
         "data/metadata/azure_publication.json",
         "data/metadata/platform_release_manifest.json",
-        "docs/FINAL_ACCEPTANCE_REPORT.md"
+        "docs/FINAL_ACCEPTANCE_REPORT.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/22"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47144621643,
+        47145608350
+      ],
       "input_version": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8",
       "schema_version": 1,
       "dependencies": [
         "DB"
       ],
       "verification_date": "2026-12-03",
-      "merge_status": "data release for main",
+      "merge_status": "main via PR 22",
       "remaining_blocker": null,
       "deployed_release_id": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
-      "verified_observations": 5230
+      "verified_observations": 5230,
+      "verified_backup_tables": 12,
+      "backup_storage": "Operator-only local recovery copy for this release; verified in a fresh loopback PostgreSQL 16 cluster.",
+      "restored_blob_objects": 118,
+      "replayed_postgres_changed_rows": 0,
+      "local_scheduled_task_dispatch": "b89e8d10d41f41c6aa254cd9dd92062d"
     }
   ]
 }
