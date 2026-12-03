@@ -125,7 +125,9 @@
       ],
       "verification_date": "2026-12-03",
       "merge_status": "workflow on main",
-      "remaining_blocker": "Manual cloud verification succeeded. Await first event=schedule receipt after main deployment."
+      "remaining_blocker": "Manual cloud verification succeeded. Await first event=schedule receipt after main deployment.",
+      "last_schedule_query_utc": "2026-12-03T16:35:33Z",
+      "main_schedule_runs_observed": 0
     },
     {
       "task_id": "1b",
@@ -133,7 +135,10 @@
       "status": "BLOCKED",
       "acceptance_criteria": "Bounded source update, checkpoint, authorized staging, PostgreSQL transaction and scheduler cutover.",
       "verified_commit": null,
-      "evidence_location": [],
+      "evidence_location": [
+        "docs/COST_PERFORMANCE.md",
+        ".github/workflows/cloud-release.yml"
+      ],
       "test_run_id": [],
       "input_version": null,
       "schema_version": null,
@@ -141,9 +146,21 @@
         "1a",
         "2"
       ],
-      "verification_date": null,
+      "verification_date": "2026-12-03",
       "merge_status": "pending",
-      "remaining_blocker": "Owner confirmed no eligible fixed-egress or private-network cloud runner. A separate scoped database writer and a new reviewed publication are required. Production workflow remains disabled."
+      "remaining_blocker": "Windows is the active writer. VM purchase not approved. Options below the target cost require approval for scoped network controls or database extensions, identity and maintenance window. Neither has executed from cloud. No scheduler cutover.",
+      "candidate_monthly_usd": {
+        "github_with_independent_lease_cleanup_at_10_or_15_minutes": [
+          2.01,
+          2.91
+        ],
+        "postgres_blob_pull_fixed_increment_if_capacity_available": 0,
+        "flex_private_example_before_grants": [
+          8.1,
+          8.82
+        ]
+      },
+      "estimate_scope": "30 runs, retail assumptions documented in COST_PERFORMANCE. Transaction, billing, data-plane and cancellation checks remain before cutover."
     },
     {
       "task_id": "2",
@@ -206,7 +223,9 @@
       ],
       "verification_date": "2026-12-03",
       "merge_status": "pending",
-      "remaining_blocker": "Infrastructure approved conditionally. Existing evidence for all eight financial groups covers local authenticated display. Version-specific Azure storage, processing, backup and permitted use must be supplied by the data owners."
+      "remaining_blocker": "Infrastructure approved conditionally. Existing evidence for all eight financial groups covers local authenticated display. Version-specific Azure storage, processing, backup and permitted use must be supplied by the data owners.",
+      "cloud_eligible_financial_groups": 0,
+      "financial_groups_reviewed": 8
     },
     {
       "task_id": "4a",
@@ -237,16 +256,19 @@
       "verified_commit": null,
       "evidence_location": [
         "docs/drive_scheduler.md",
-        "docs/DATA_INTEGRATION_MATRIX.md"
+        "docs/DATA_INTEGRATION_MATRIX.md",
+        ".github/workflows/drive-metadata-admission.yml"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47150483548
+      ],
       "input_version": null,
       "schema_version": null,
       "dependencies": [
         "4a"
       ],
       "verification_date": "2026-12-03",
-      "merge_status": "Manual root metadata workflow prepared for main, disabled by default",
+      "merge_status": "Manual root metadata check merged via PR 25. Cloud activation pending.",
       "remaining_blocker": "Project owner approved a metadata-only main workflow. Google administrator must configure a dedicated keyless service account, scoped WIF trust, Viewer on both roots and the source grant for cloud metadata. No live Google cloud identity run yet. Content or synchronization requires separate source rights."
     },
     {
@@ -353,7 +375,9 @@
         "data/metadata/azure_publication.json",
         "data/metadata/platform_release_manifest.json",
         "docs/FINAL_ACCEPTANCE_REPORT.md",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/22"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/22",
+        "docs/database/blob_publication.json",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/24"
       ],
       "test_run_id": [
         47144621643,
@@ -377,33 +401,43 @@
       "backup_bundle": "c262da334e7de6615c9f3c520c6d20632fdaf61f20064ca18c04d1c1f557260d",
       "backup_objects": 16,
       "backup_delta_bytes": 372953,
-      "backup_post_sync_delta_bytes": 0
+      "backup_post_sync_delta_bytes": 0,
+      "backup_verified_commit": "98c5adac4d013ed81417fae7a63609b036216a5d",
+      "backup_test_run_ids": [
+        47149288054,
+        47149288189
+      ]
     },
     {
       "task_id": "4a-rotation",
       "description": "Rotate the operator Google Desktop client and invalidate stale identity receipts",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "Owner confirms provider-side revocation. Verify replacement by refresh and two root checks, then reuse the matching receipt.",
-      "verified_commit": null,
+      "verified_commit": "98bbbdd13785167a740c0018a84100cf09368358",
       "evidence_location": [
         "docs/SECURITY_HANDOVER.md",
-        "tests/test_drive_sync.py"
+        "tests/test_drive_sync.py",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/25"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47150483548
+      ],
       "input_version": "Replacement operator Desktop grant. Provider-side revocation attested by project owner on 2026-12-03.",
       "schema_version": null,
       "dependencies": [
         "4a"
       ],
       "verification_date": "2026-12-03",
-      "merge_status": "pending main review",
+      "merge_status": "main via PR 25",
       "remaining_blocker": null,
       "live_probe": {
         "checked_at": "2026-12-03T16:18:43Z",
         "requests": 3,
         "verified_roots": 2,
         "repeat_status": "NOT_DUE"
-      }
+      },
+      "deployment_commit": "1f311bfa0fd8d13d70865205e1711eccea77805f",
+      "deployment_zero_request_check": "NOT_DUE"
     }
   ]
 }
