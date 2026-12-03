@@ -1,9 +1,9 @@
 {
-  "observed_at": "2026-12-03T22:06:37.834866+00:00",
+  "observed_at": "2026-12-03T22:17:21.616262+00:00",
   "policy_id": "owner-private-azure-20261204",
   "local_data_tree": {
-    "files": 3068,
-    "logical_bytes": 3629579731
+    "files": 3074,
+    "logical_bytes": 3629648523
   },
   "postgres": {
     "logical_database_bytes": 378608663,
@@ -74,7 +74,7 @@
     "manifest_bytes": 366918
   },
   "supplemental_edition": {
-    "archive": "381a2a53003eaa9b2d003103fa644c8471d0f9a1ba4030105c8b2306bb821c9f",
+    "archive": "992808e2ce684cadc2163fab1de0da927e92ef0b536d52b1ce570f829bcc47f2",
     "edition": "c65294b293ce6e2a823043db2e711b87918d86aa8bf75dc44c5ce339e15b2efa",
     "files": 30,
     "policy": "7bf75f1e44dfee2a2aaef57fc19752fc9540c5beb70a596e8e449e62674e9a8c",
@@ -105,13 +105,13 @@
     }
   },
   "source_archive": {
-    "distinct_bytes": 305426230,
+    "distinct_bytes": 305426231,
     "excluded": {
       "non_payload_or_sensitive_path": 706
     },
     "files": 1532,
-    "inputs": "de136a9a8cd91248846e1070f3ff28307975da39b4cb34ce7323b104f82e7e3b",
-    "manifest": "381a2a53003eaa9b2d003103fa644c8471d0f9a1ba4030105c8b2306bb821c9f",
+    "inputs": "27539cd23b53790474b163f82a249003b7117de008dbd6cd631acb45b18e248d",
+    "manifest": "992808e2ce684cadc2163fab1de0da927e92ef0b536d52b1ce570f829bcc47f2",
     "manifest_bytes": 579531,
     "policy_id": "owner-private-azure-20261204",
     "unique_objects": 1284
@@ -130,10 +130,10 @@
       "bytes": 47015931
     },
     "metadata": {
-      "blobs": 78,
-      "bytes": 5695111
+      "blobs": 80,
+      "bytes": 6357422
     }
   },
-  "current_blob_count": 1952,
-  "current_blob_bytes": 2930646692
+  "current_blob_count": 1954,
+  "current_blob_bytes": 2931309003
 }

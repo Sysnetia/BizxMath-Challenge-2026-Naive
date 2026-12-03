@@ -1,5 +1,7 @@
 # Bàn giao database và API
 
+Khi chạy theo lịch Windows, kiểm tra IP và rule có thời hạn 55 giây. Nếu hết thời gian, tác vụ kiểm tra kết nối tới đúng máy chủ PostgreSQL rồi sử dụng phiên TLS xác minh đầy đủ khi đường kết nối sẵn có. Operator xem trường `preflight` trong `raw/pipeline/scheduler/last-writer-check.json`. Quyền chỉnh rule vẫn thuộc operator.
+
 ## Database trung tâm V7
 
 PostgreSQL Flexible Server 16 tại Malaysia West giữ bản phát hành công khai. FastAPI dùng login chỉ đọc qua TLS `verify-full`. Writer đối chiếu staging và nguồn, giữ khóa giao dịch rồi áp dụng số dòng thay đổi. Nếu transaction thất bại, API tiếp tục đọc bản đã commit trước đó. Các kiểu dữ liệu và khóa được trích từ server đã triển khai. [ERD](DATABASE_ERD.md) · [Schema SQL](DATABASE_SCHEMA.sql) · [Từ điển](DATA_DICTIONARY.md) · [Lineage](database/lineage.json)

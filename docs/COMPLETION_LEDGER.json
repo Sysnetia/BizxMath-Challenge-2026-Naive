@@ -459,6 +459,14 @@
         "content_objects": 593,
         "sha256_full_readbacks": 593,
         "rerun_new_uploads": 0
+      },
+      "windows_trigger": {
+        "run_id": "bb413954a1cd44d6b7a78d575f12dad6",
+        "time_ict": "2026-12-04T05:15:41+07:00",
+        "task_result": 0,
+        "private_stages": "NO_CHANGE",
+        "schedule": "22:15 Asia/Ho_Chi_Minh",
+        "evidence": "docs/database/private_migration_acceptance.json"
       }
     },
     {

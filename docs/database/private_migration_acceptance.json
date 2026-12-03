@@ -136,5 +136,39 @@
   "previous_backup": {
     "edition": "7d840873482dc68ce36ee256a62fd4f228c873df6882349ed658d98ad5cd63d4",
     "manifest_sha256": "67adec6ac9fbaa7717f0a671719429c511651a3cbbc29c4c1b46dfa1e8186d09"
+  },
+  "final_windows_task_trigger": {
+    "run_id": "bb413954a1cd44d6b7a78d575f12dad6",
+    "scheduler_invocation": "20261203T221543462Z",
+    "attempt": 2,
+    "task_result": 0,
+    "preflight": "MATCH",
+    "writer": "CONFIGURED",
+    "status": "PARTIAL",
+    "ended_at": "2026-12-03T22:16:38+00:00",
+    "stages": {
+      "drive_cloud_catalog": "NO_CHANGE",
+      "private_finance": "NO_CHANGE",
+      "private_sbv": "NO_CHANGE",
+      "private_data_archive": "NO_CHANGE",
+      "private_supplements": "NO_CHANGE",
+      "inventory_excel": "NO_CHANGE",
+      "statement_pdf_replay": "NO_CHANGE",
+      "statement_tables": "BLOCKED",
+      "financial_inbox": "NO_CHANGE"
+    },
+    "newly_ocr_pages": 0,
+    "runtime_commit": "e092b51",
+    "trigger": "operator dispatched through Windows Task Scheduler"
+  },
+  "acceptance_pr_45": {
+    "commit": "12af7447b609cf8a3ed20979cff5f77ef038df5e",
+    "linux_run": 47213833566,
+    "tests": 190,
+    "linux_passed": 176,
+    "linux_skipped": 14,
+    "windows_passed": 173,
+    "windows_skipped": 17,
+    "failed": 0
   }
 }
