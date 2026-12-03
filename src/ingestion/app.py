@@ -18,14 +18,6 @@ from typing import Any
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-
-from .hf_ingestor import (
-    DEFAULT_HF_REPO,
-    find_matching_files,
-    ingest_from_huggingface,
-    list_bank_years,
-)
 from .mineru_ingestor import ingest_pdf_with_mineru
 from .storage import RawFinancialsStorage, load_banks
 
@@ -43,7 +35,7 @@ class PipelineLogStore:
         self._max = max_entries
         self._status = "IDLE"
         self.append("SYSTEM", "Raw ingestion initialized.")
-        self.append("SYSTEM", "Waiting for input source (Hugging Face API or Upload PDF).")
+        self.append("SYSTEM", "Waiting for input source (authorized PDF).")
 
     def set_status(self, status: str) -> None:
         with self._lock:
@@ -125,14 +117,6 @@ class JobManager:
             return dict(job) if job else None
 
 
-class HfIngestRequest(BaseModel):
-    repo_id: str = DEFAULT_HF_REPO
-    bank: str
-    year: str | None = None
-    all_years: bool = False
-    license_confirmed: bool = False
-
-
 def create_app(data_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="BIZMATH — Raw Data Ingestion", version="0.4.0")
     if STATIC_DIR.exists():
@@ -158,7 +142,6 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     def get_config() -> dict[str, Any]:
         return {
             "banks": load_banks(),
-            "default_hf_repo": DEFAULT_HF_REPO,
             "default_years": DEFAULT_YEARS,
             "raw_dir": str(storage.financials_dir),
         }
@@ -166,77 +149,6 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.get("/api/logs")
     def get_logs() -> dict[str, Any]:
         return logs.snapshot()
-
-    @app.get("/api/hf/years")
-    def api_hf_years(
-        repo_id: str = Query(DEFAULT_HF_REPO),
-        bank: str = Query("VCB"),
-    ) -> dict[str, Any]:
-        try:
-            years = list_bank_years(repo_id, bank)
-            return {"bank": bank.upper(), "years": years}
-        except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Không thể lấy danh sách năm từ Hugging Face: {exc}") from exc
-
-    @app.get("/api/hf/files")
-    def api_hf_files(
-        repo_id: str = Query(DEFAULT_HF_REPO),
-        bank: str = Query("VCB"),
-        year: str | None = Query(None),
-        all_years: bool = Query(False),
-    ) -> dict[str, Any]:
-        try:
-            files = find_matching_files(repo_id, bank, year=year, all_years=all_years)
-            total_bytes = sum(f.size or 0 for f in files)
-            logs.append(
-                "HF",
-                f"Tìm thấy {len(files)} file phù hợp cho {bank.upper()} ({'tất cả các năm' if all_years else year}).",
-                detail=f"repo={repo_id}",
-            )
-            return {
-                "repo_id": repo_id,
-                "bank": bank.upper(),
-                "count": len(files),
-                "total_bytes": total_bytes,
-                "files": [f.to_dict() for f in files],
-            }
-        except Exception as exc:
-            logs.append("ERROR", f"Lỗi tìm file Hugging Face: {exc}")
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-    @app.post("/api/hf/ingest")
-    def api_hf_ingest(req: HfIngestRequest) -> dict[str, Any]:
-        if not req.license_confirmed:
-            raise HTTPException(
-                status_code=400,
-                detail="Vui lòng xác nhận giấy phép CC BY-NC 4.0 (Research only) trước khi tải.",
-            )
-        job_id = jobs.create("huggingface")
-        logs.set_status("RUNNING")
-
-        def _worker() -> None:
-            def _cb(level: str, msg: str, progress: float | None) -> None:
-                logs.append(level, msg)
-                jobs.update(job_id, progress=progress, message=msg)
-
-            try:
-                result = ingest_from_huggingface(
-                    storage=storage,
-                    repo_id=req.repo_id,
-                    bank=req.bank,
-                    year=req.year,
-                    all_years=req.all_years,
-                    license_confirmed=req.license_confirmed,
-                    log_cb=_cb,
-                )
-                jobs.complete(job_id, result)
-                logs.set_status("IDLE" if not result.get("failed") else "ERROR")
-            except Exception as exc:
-                jobs.fail(job_id, str(exc))
-                logs.set_status("ERROR")
-
-        threading.Thread(target=_worker, daemon=True).start()
-        return {"job_id": job_id}
 
     @app.post("/api/pdf/ingest")
     async def api_pdf_ingest(

@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "scope": "public offline platform runtime and released inputs",
+  "azure_macro_snapshot": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
+  "files": {
+    "LICENSE": {
+      "sha256": "3566d3a79e3b05345919532bc6cd26217c97861807496849ac2821da0d857408",
+      "bytes": 1081,
+      "mode": "text-lf"
+    },
+    "data/metadata/azure_publication.json": {
+      "sha256": "792184be1aa3e53054702f024cee1448c2d652f6feb6e3cd3f736c659adc4957",
+      "bytes": 1312,
+      "mode": "exact"
+    },
+    "data/metadata/bank_master.csv": {
+      "sha256": "f0061484e28d8b42da8cda065ac89f37f17cd4d33bcb5009f109b2e1e9079fb4",
+      "bytes": 938,
+      "mode": "exact"
+    },
+    "data/metadata/banks.json": {
+      "sha256": "0280160aa468d8356d6c1a9346c1b392efcc699290693edca74538a965165cb7",
+      "bytes": 472,
+      "mode": "text-lf"
+    },
+    "data/metadata/document_catalog.csv": {
+      "sha256": "e602014c0b77d26426da9140b6f0d2a578dac16722e272be027fc8f074e46bbc",
+      "bytes": 124157,
+      "mode": "exact"
+    },
+    "data/metadata/indicator_inventory.csv": {
+      "sha256": "6e9374a5d1eb892a431660ac1ac4fbb33bfb944b6eaf4eb8cf4728feb69f9275",
+      "bytes": 268332,
+      "mode": "exact"
+    },
+    "data/metadata/series_freshness.csv": {
+      "sha256": "ef5de083425b144476984ca54887b20c04eb12ee02c625f9b503dc0cf4028a1e",
+      "bytes": 26696,
+      "mode": "exact"
+    },
+    "data/metadata/source_review.json": {
+      "sha256": "98f22da7a047b7d4fa9b16761ef6239cc686390e8e48c89f9ac6e3b873e2055d",
+      "bytes": 61972,
+      "mode": "exact"
+    },
+    "data/processed/mvp_observations.csv": {
+      "sha256": "2f7f4cb392c0e50cf66b9cb2b416f6e28360cc86bad0b30b560c915cbbc77919",
+      "bytes": 2341943,
+      "mode": "exact"
+    },
+    "data/processed/supporting_observations.csv": {
+      "sha256": "fc6c6f6ea1d8debf9b660e8b316c2989f58f3b18ec17e4086046c3424782d26f",
+      "bytes": 82233,
+      "mode": "exact"
+    },
+    "frontend/api.js": {
+      "sha256": "56aea5f46e4101005bee0acf200cf4923334f30ba2298f7c2575bd39d872d79c",
+      "bytes": 2411,
+      "mode": "text-lf"
+    },
+    "frontend/app.js": {
+      "sha256": "8e4148c54521306a88680fb25c56c623d2b0efe945e10b8c102aca486dd3e888",
+      "bytes": 4619,
+      "mode": "text-lf"
+    },
+    "frontend/components.js": {
+      "sha256": "192830b143bbc09ca0d283f4d0aad1a09352d089f50fee4dd9f87317b54bcafd",
+      "bytes": 5874,
+      "mode": "text-lf"
+    },
+    "frontend/index.html": {
+      "sha256": "ece5540ddd4d34fd4b2cd31816a1bb6aa02df06e96cc2cd772bcdeab0735d678",
+      "bytes": 1226,
+      "mode": "text-lf"
+    },
+    "frontend/pages.js": {
+      "sha256": "b49796e0a8a4b024e4d049314c81ea5aebd152295fa722797bb5910c839d3a15",
+      "bytes": 10049,
+      "mode": "text-lf"
+    },
+    "frontend/stock-reports.js": {
+      "sha256": "dc5a82465b1619ef75228a926c524af051a1baccdbabfb35d7b391425bdd02ca",
+      "bytes": 7285,
+      "mode": "text-lf"
+    },
+    "frontend/theme.css": {
+      "sha256": "2ecc4754fdc86b018e569e7ce1c85893030b498454230098c7232fd91d47ed16",
+      "bytes": 3587,
+      "mode": "text-lf"
+    },
+    "requirements-platform.txt": {
+      "sha256": "5189a0c88e3973fcb8031fac305b26483fe4714c9c542fde0d35662793f17933",
+      "bytes": 70,
+      "mode": "text-lf"
+    },
+    "requirements.txt": {
+      "sha256": "6b9d3af92e9bdb2317e9ac845c8349f4b6a44b7d05e628ea717938589b583fc2",
+      "bytes": 14,
+      "mode": "text-lf"
+    },
+    "src/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": "text-lf"
+    },
+    "src/data_collection/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": "text-lf"
+    },
+    "src/data_collection/macro_http.py": {
+      "sha256": "4625f39869eba5fd02f9d7fb0678fec0f0556565f20870fea4618db2fa48a530",
+      "bytes": 13194,
+      "mode": "text-lf"
+    },
+    "src/data_collection/pipeline_release.py": {
+      "sha256": "28b111be16a78fa132bc74acea17556666ee8e8b0e2e13467fffce27876be10f",
+      "bytes": 9622,
+      "mode": "text-lf"
+    },
+    "src/platform_data/__init__.py": {
+      "sha256": "2528708ec67cab56b67c75fda537c962a8e256d1b4f719fdabe2c115f7b07b44",
+      "bytes": 79,
+      "mode": "text-lf"
+    },
+    "src/platform_data/__main__.py": {
+      "sha256": "7b97a92b59fef1b665c6454896cd217b46cd42f1031fa3132108d5b86db81fff",
+      "bytes": 1864,
+      "mode": "text-lf"
+    },
+    "src/platform_data/api.py": {
+      "sha256": "9262a116827c15c98f6ed1d882ffa77ba201b23f5c499b10453bd40b6bffde73",
+      "bytes": 11450,
+      "mode": "text-lf"
+    },
+    "src/platform_data/db.py": {
+      "sha256": "0be8f42f4c9f85dc2171d6f3ef8c09ff7a9be09cde276bf0e95f448fe5fde4d0",
+      "bytes": 1660,
+      "mode": "text-lf"
+    },
+    "src/platform_data/etl.py": {
+      "sha256": "e045e5b089a355b5ccd4ad1df86ccc0435cc96d0d96a3cf963bbf7f969e99f6d",
+      "bytes": 11453,
+      "mode": "text-lf"
+    },
+    "src/platform_data/financial_release.py": {
+      "sha256": "d6f9a43fad45692001b05d47982a1c872d225a96ed6264b593c15a1dfc34148b",
+      "bytes": 11171,
+      "mode": "text-lf"
+    },
+    "src/platform_data/manifest.py": {
+      "sha256": "e2fa4401bb415cf0a1e2a9e58c15a5a1d25d140ad2f68783f796c904b0cd66b7",
+      "bytes": 3503,
+      "mode": "text-lf"
+    },
+    "src/platform_data/migrations/001.sql": {
+      "sha256": "7a5ee76224ad07315e118671877b27e5870c803ce037539335fb11978e679a2b",
+      "bytes": 3065,
+      "mode": "text-lf"
+    },
+    "src/platform_data/migrations/002.sql": {
+      "sha256": "f0c71542607e42d10e61281e1407ff8ab3b67eff00436ceefe0641a15fcdd385",
+      "bytes": 1288,
+      "mode": "text-lf"
+    },
+    "src/platform_data/migrations/003.sql": {
+      "sha256": "d9a1819753380943c93613cb913d46ad7a476adbf16c5cc9f83d5d1f49330964",
+      "bytes": 950,
+      "mode": "text-lf"
+    },
+    "src/preprocessing/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": "text-lf"
+    },
+    "src/preprocessing/bank_benchmarks.py": {
+      "sha256": "65b8c6fcb263dc506503c0067aba3e89fca67702c2cfa37d31f5105297406b41",
+      "bytes": 7338,
+      "mode": "text-lf"
+    }
+  }
+}

@@ -74,3 +74,11 @@ ms-playwright/
 playwright-report/
 test-results/
 *.tmp
+
+# Platform runtime and private publication candidates
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+client_secret*.json
+application_default_credentials.json
+data/approved/financial/

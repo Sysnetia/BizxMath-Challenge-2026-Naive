@@ -19,6 +19,16 @@ FIELDS = "id,name,parents,trashed,mimeType,size,version,modifiedTime,md5Checksum
 ID = re.compile(r"[A-Za-z0-9_-]{1,256}")
 
 
+APPROVED_ROOT_HASHES = frozenset({
+    "74e7a931b1228234dd3f6f2489cebe1e2bbcfc72effd0da528452d273d3705e7",
+    "5eec1396c9fcdf9132046f787f63c64555f28c189392def80985147bfa4eac96",
+})
+
+
+def approved_root(folder):
+    return isinstance(folder, str) and hashlib.sha256(folder.encode()).hexdigest() in APPROVED_ROOT_HASHES
+
+
 class Deferred(Exception):
     def __init__(self, status, reason, retry_at=None):
         super().__init__(reason)
@@ -26,17 +36,17 @@ class Deferred(Exception):
 
 
 def _headers(charge_auth):
-    key = os.environ.get("BIZMATH_DRIVE_API_KEY")
-    if key:
-        return {"X-Goog-Api-Key": key}
     try:
         import google.auth
         from google.auth.transport.requests import Request
         from google.auth.exceptions import GoogleAuthError
     except ImportError:
-        raise Deferred("BLOCKED", "Configure a Drive-restricted API key for public files or install google-auth[requests] and supply read-only ADC.") from None
+        raise Deferred("BLOCKED", "Install requirements-drive.txt and supply read-only ADC.") from None
     if os.name == "nt" and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
         config = Path(os.environ.get("CLOUDSDK_CONFIG", Path(os.environ.get("APPDATA", "")) / "gcloud"))
+        private_adc = Path.home() / ".bizmath/google/application_default_credentials.json"
+        if private_adc.is_file():
+            config = private_adc.parent
         if not (config / "application_default_credentials.json").is_file():
             raise Deferred("BLOCKED", "The Windows task account has no Drive ADC file. Complete the read-only OAuth setup.")
     try:
@@ -47,7 +57,11 @@ def _headers(charge_auth):
             kwargs["timeout"] = 20
             return transport(url=url, **kwargs)
 
-        credentials, _ = google.auth.default(scopes=[SCOPE], request=auth_request)
+        if os.name == "nt" and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+            credentials, _ = google.auth.load_credentials_from_file(
+                str(config / "application_default_credentials.json"), scopes=[SCOPE], request=auth_request)
+        else:
+            credentials, _ = google.auth.default(scopes=[SCOPE], request=auth_request)
         credentials.refresh(auth_request)
         headers = {}
         credentials.apply(headers)
@@ -70,11 +84,30 @@ def _verified(path, key):
         return hashlib.file_digest(stream, "sha256").hexdigest() == key
 
 
-def _scan(root, folder, max_requests, max_bytes, request_count, result):
+def _scan(root, folder, max_requests, max_bytes, request_count, result, selected_ids=None):
     import requests
 
     progress = root / "progress.json"
     state = _read(progress, {"queue": [folder], "page": None, "entries": {}, "root_checked": False})
+    if selected_ids is not None:
+        if progress.exists():
+            raise Deferred("PARTIAL", "Complete the in-progress scoped inventory before a targeted download.")
+        payload = (root / "manifest.json").read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
+        if (root / "manifests" / (digest + ".json")).read_bytes() != payload:
+            raise ValueError("Inventory checksum mismatch.")
+        inventory = json.loads(payload)
+        if inventory["folder_id"] != folder or not set(selected_ids) <= inventory["files"].keys():
+            raise ValueError("Selected item is absent from the approved folder inventory.")
+        state = {"queue": [], "page": None, "entries": inventory["files"], "root_checked": False}
+        progress = root / ("selected-" + hashlib.sha256("\n".join(sorted(selected_ids)).encode()).hexdigest() + ".json")
+        # A previous attempt may have been rate limited. Resume only the same selection and inventory.
+        saved = _read(progress, {})
+        if saved.get("retry_at"):
+            state["retry_at"] = saved["retry_at"]
+        if saved.get("inventory_sha256") == digest:
+            state = saved
+        state["inventory_sha256"] = digest
     now = datetime.now(timezone.utc)
     if state.get("retry_at") and now < datetime.fromisoformat(state["retry_at"]):
         raise Deferred("NOT_DUE", "Drive Retry-After cooldown is active.", state["retry_at"])
@@ -155,6 +188,8 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result):
     objects.mkdir(exist_ok=True)
     checked = {}
     for file_id, item in sorted(entries.items()):
+        if selected_ids is not None and file_id not in selected_ids:
+            continue
         if item["mimeType"].startswith("application/vnd.google-apps."):
             continue  # Folders, Workspace-native exports and shortcuts are metadata only.
         old = previous.get("files", {}).get(file_id, {})
@@ -206,10 +241,22 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result):
             for parent in reversed(ancestors):
                 with get("/" + parent, fields="id,mimeType,parents,trashed", supportsAllDrives="true") as reply:
                     live = reply.json()
-                if (live.get("id") != parent or live.get("mimeType") != FOLDER or live.get("trashed")
-                        or live.get("parents") != entries[parent]["parents"]):
+                expected_parents = entries[parent]["parents"]
+                member = live.get("parents") == expected_parents
+                if ("parents" not in live and not live.get("trashed") and live.get("id") == parent
+                        and live.get("mimeType") == FOLDER and len(expected_parents) == 1):
+                    # Shared folders can omit parents from files.get. Require positive membership
+                    # from files.list inside the already verified, in-scope parent.
+                    label = entries[parent]["name"].replace(chr(92), chr(92)*2).replace("'", chr(92)+"'")
+                    q = f"'{expected_parents[0]}' in parents and name = '{label}' and trashed = false"
+                    with get(q=q, fields="files(id,mimeType),incompleteSearch", pageSize=100,
+                             supportsAllDrives="true", includeItemsFromAllDrives="true") as reply:
+                        page = reply.json()
+                    member = not page.get("incompleteSearch") and any(
+                        v.get("id") == parent and v.get("mimeType") == FOLDER for v in page.get("files", []))
+                if live.get("id") != parent or live.get("mimeType") != FOLDER or live.get("trashed") or not member:
                     progress.unlink(missing_ok=True)
-                    raise Deferred("PARTIAL", "Drive ancestor moved; next call refreshes the scoped inventory.")
+                    raise Deferred("PARTIAL", "Drive ancestor membership could not be verified; refresh scoped inventory.")
             with get("/" + file_id, fields=FIELDS, supportsAllDrives="true") as reply:
                 current = reply.json()
             if current.get("trashed") or any(current.get(k) != item.get(k) for k in (
@@ -257,6 +304,9 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result):
     payload = (json.dumps(published, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
     digest = hashlib.sha256(payload).hexdigest()
     result.update(manifest_sha256=digest, inventory_items=len(entries),
+                  removed_or_moved_out=len(previous.get("files", {}).keys() - entries.keys()),
+                  moved_files=sum(item.get("parents") != previous["files"][k].get("parents")
+                                  for k, item in entries.items() if k in previous.get("files", {})),
                   new_files=len(entries.keys() - previous.get("files", {}).keys()),
                   revised_files=sum(new.get("version") != previous["files"][k].get("version")
                                     for k, new in entries.items() if k in previous.get("files", {})))
@@ -268,20 +318,20 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result):
                         "UPDATED" if published != previous else "NO_CHANGE")
 
 
-def sync(data_dir, *, folder_id=None, max_requests=32, max_bytes=0):
+def sync(data_dir, *, folder_id=None, max_requests=32, max_bytes=0, selected_ids=None):
     """Scan only this shared subtree. A positive byte budget opts in to private binary transfer."""
     folder = folder_id or os.environ.get("BIZMATH_DRIVE_FOLDER_ID", "")
     result = dict(status="BLOCKED", request_count=0, cache_hits=0, download_files=0,
                   download_bytes=0, held_files=0, over_budget_files=0)
-    if not ID.fullmatch(folder):
-        return {**result, "reason": "Configure BIZMATH_DRIVE_FOLDER_ID for the approved shared folder."}
+    if not approved_root(folder):
+        return {**result, "reason": "Configure one of the two approved Drive roots."}
     if min(max_bytes, max_requests) < 0:
         raise ValueError("Drive budgets must be nonnegative.")
     root = Path(data_dir) / "raw/team_drive" / hashlib.sha256(folder.encode()).hexdigest()
     count = [0]
     try:
         with writer_lock(root / "writer.lock"):
-            _scan(root, folder, max_requests, max_bytes, count, result)
+            _scan(root, folder, max_requests, max_bytes, count, result, selected_ids)
     except Deferred as exc:
         result.update(status=exc.status, reason=str(exc), retry_at=exc.retry_at)
     except RequestBudgetExceeded:
@@ -292,4 +342,85 @@ def sync(data_dir, *, folder_id=None, max_requests=32, max_bytes=0):
         # Errors may contain private file IDs, URLs or host-specific credentials.
         result.update(status="FAILED", reason=type(exc).__name__ + ": scoped Drive read failed; previous snapshot retained.")
     result["request_count"] = count[0]
+    return result
+
+def update_scoped(data, folder, max_requests, max_bytes):
+    """Inventory the authorized subtree and download only newly seen or revised releases."""
+    if not approved_root(folder):
+        return {"status":"BLOCKED","request_count":0,"download_bytes":0,"reason":"Unknown Drive root"}
+    root = Path(data)/"raw/team_drive"/hashlib.sha256(folder.encode()).hexdigest()
+    pointer = root/"watch.json"
+    def versions():
+        return {ident:item.get("version") for ident,item in _read(root/"manifest.json",{}).get("files",{}).items()
+                if item.get("version") and item.get("capabilities", {}).get("canDownload")
+                and not item["mimeType"].startswith("application/vnd.google-apps.")}
+    with writer_lock(root/"watch.lock"):
+        has_baseline = (root/"manifest.json").is_file() or pointer.is_file()
+        old = _read(pointer, {"versions":versions(),"pending":[]})
+        scan = sync(data,folder_id=folder,max_requests=max_requests,max_bytes=0)
+        if not scan.get("manifest_sha256"):  # skipped or interrupted inventory
+            return scan
+        if scan["status"] not in {"UPDATED","NO_CHANGE","PARTIAL"}:
+            return scan
+        current = versions()
+        pending = set(old["pending"]).intersection(current)
+        if has_baseline:
+            pending.update(item for item,version in current.items() if version!=old["versions"].get(item))
+        state = {"versions":current,"pending":sorted(pending)}
+        if state!=old or not pointer.is_file():
+            write_json(pointer,state)
+        if not pending or not max_bytes:
+            return {**scan,"pending_downloads":len(pending)}
+        out = sync(data,folder_id=folder,max_requests=max(0,max_requests-scan["request_count"]),
+                   max_bytes=max_bytes,selected_ids=pending)
+        # Confirm each version against the immutable local object, including resumed partial transfers.
+        manifest=_read(root/"manifest.json",{})
+        remaining=[ident for ident in sorted(pending) if not _verified(
+            root/"objects", manifest.get("files",{}).get(ident,{}).get("local_sha256"))]
+        write_json(pointer,{"versions":current,"pending":remaining})
+        status = scan["status"] if out["status"]=="NO_CHANGE" else out["status"]
+        if scan["held_files"] and status in {"UPDATED","NO_CHANGE"}:
+            status = "PARTIAL"
+        return {**out, "status":status, "held_files":scan["held_files"]+out["held_files"],
+                "request_count":scan["request_count"]+out["request_count"],
+                "new_files":scan["new_files"],"revised_files":scan["revised_files"],
+                "removed_or_moved_out":scan["removed_or_moved_out"],"pending_downloads":len(remaining)}
+
+def scheduler_access(data, folders, request_budget):
+    """Verify access under the unattended identity once; daily inventory uses its own calendar."""
+    import requests
+    from getpass import getuser
+    if len(folders)!=2 or len(set(folders))!=2 or not all(approved_root(f) for f in folders):
+        return {"status":"BLOCKED","reason":"Expected both approved roots"}
+    path=Path(data)/"raw/pipeline/drive_oauth_check.json"
+    label=hashlib.sha256((getuser()+"|"+os.environ.get("USERDOMAIN","")+"|"+"|".join(sorted(folders))).encode()).hexdigest()
+    prior=_read(path,{})
+    if prior.get("identity_and_roots")==label and prior.get("status")=="VALIDATED":
+        return {"status":"NOT_DUE","last_successful_check":prior["checked_at"]}
+    if request_budget<3:
+        return {"status":"PARTIAL","reason":"Need an OAuth refresh and two folder metadata reads"}
+    meter=RequestBudget.configured()
+    calls=0
+    def charge(host):
+        nonlocal calls
+        if calls>=request_budget:
+            raise Deferred("PARTIAL","Drive authentication check reached request budget")
+        if meter: meter.record(host,request_count=1)
+        calls+=1
+    try:
+        headers=_headers(charge)
+        for folder in folders:
+            charge("www.googleapis.com")
+            with requests.get(API+"/"+folder,params={"fields":"id,mimeType,trashed","supportsAllDrives":"true"},
+                              headers=headers,timeout=(8,20),allow_redirects=False) as reply:
+                if reply.status_code!=200:
+                    return {"status":"BLOCKED","reason":f"Drive returned HTTP {reply.status_code}"}
+                item=reply.json()
+                if item.get("id")!=folder or item.get("mimeType")!=FOLDER or item.get("trashed"):
+                    return {"status":"REVIEW_REQUIRED","reason":"Drive identity could not verify both folders"}
+    except Deferred as exc:
+        return {"status":exc.status,"reason":str(exc)}
+    result={"status":"VALIDATED","verified_roots":2,"requests":calls,
+            "checked_at":datetime.now(timezone.utc).isoformat(),"identity_and_roots":label}
+    write_json(path,result)
     return result

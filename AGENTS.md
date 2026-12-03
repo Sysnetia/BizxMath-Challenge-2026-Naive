@@ -6,7 +6,7 @@ BIZMATH is a Vietnamese economic and financial data platform developed by Team E
 
 Read `README.md` for the project direction. Treat its architecture and technology choices as proposals unless they are already implemented.
 
-The 17 P0 economic targets are defined in `src/data_collection/indicator_inventory.py` (`TARGETS`). Total mobilized funding growth is archived. The nine financial benchmarks use the team's 27-bank data contract. Their execution is deferred until the owners deliver validated inputs.
+The 17 P0 economic targets are defined in `src/data_collection/indicator_inventory.py` (`TARGETS`). Total mobilized funding growth is archived. The nine financial benchmarks use the team's 27-bank data contract. Private calculations may run on traceable, validated inputs. Publication requires a separately approved immutable release with rights for each input and derived field.
 
 ## Working in this repository
 
@@ -54,3 +54,9 @@ The 17 P0 economic targets are defined in `src/data_collection/indicator_invento
 - Follow verified setup and test commands from the repository. Do not claim a feature works, a source is licensed or a test passes without evidence.
 - If blocked, record the limitation and continue with independent work within scope. Flag shared-interface changes that require team coordination.
 - Summarize the changes, actual test results, unresolved issues and commands needed to reproduce the work. Keep documentation proportionate to the task.
+
+## Platform release
+
+- Serve released observations through SQLite and FastAPI. Keep Drive file IDs, original reports, OCR text, OAuth credentials and private analytics outside public routes and Git. Record a rights decision for each use and version.
+- Restrict Drive collection to the two approved RAW and OCR roots. Keep the retired third-party OCR archive isolated from calculations. Prefer receipted issuer originals, and distinguish an OCR match from a verified financial statement.
+- Run the application smoke tests and replay after changing the database/API contract. Report market feed freshness separately from delivery of release events over SSE.

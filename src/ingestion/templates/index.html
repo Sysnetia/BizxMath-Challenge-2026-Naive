@@ -782,64 +782,11 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" data-tab="hf">Hugging Face</button>
-          <button class="tab-btn" data-tab="pdf">PDF / MinerU</button>
+          <button class="tab-btn active" data-tab="pdf">PDF / MinerU</button>
         </div>
 
         <div class="panel-body">
-          <!-- Tab 1: Hugging Face -->
-          <div class="tab-pane active" id="tab-hf">
-            <div class="kv-block">
-              <div class="kv-label">Dataset repository</div>
-              <div class="kv-value mono" id="hfRepoDisplay">tinixai/ocr_annual_financials</div>
-              <div class="kv-sub">CC BY-NC 4.0 · Research only</div>
-            </div>
-
-            <div class="field">
-              <label for="hfRepoInput">Repository ID</label>
-              <input type="text" id="hfRepoInput" value="tinixai/ocr_annual_financials" />
-            </div>
-
-            <div class="form-row">
-              <div class="field">
-                <label for="hfBankSelect">Mã ngân hàng</label>
-                <select id="hfBankSelect"></select>
-              </div>
-              <div class="field">
-                <label for="hfYearSelect">Năm báo cáo</label>
-                <select id="hfYearSelect"></select>
-              </div>
-            </div>
-
-            <label class="check-row">
-              <input type="checkbox" id="hfAllYears" />
-              <span>Tải tất cả các năm có sẵn</span>
-            </label>
-
-            <label class="check-row">
-              <input type="checkbox" id="hfLicenseConfirm" checked />
-              <span>Xác nhận sử dụng cho nghiên cứu (CC BY-NC 4.0)</span>
-            </label>
-
-            <button class="btn btn-secondary" id="hfFindBtn" style="width:100%; margin-bottom: 8px;">
-              Tìm file phù hợp
-            </button>
-
-            <div class="match-box" id="hfMatchBox" style="display:none;">
-              <div id="hfMatchSummary" style="font-weight:600;"></div>
-              <div class="match-list" id="hfMatchList"></div>
-            </div>
-
-            <button class="btn btn-primary" id="hfIngestBtn">Tải vào Raw</button>
-
-            <div class="progress-wrap" id="hfProgressWrap">
-              <div class="progress-track"><div class="progress-fill" id="hfProgressFill"></div></div>
-              <div class="progress-text num" id="hfProgressText">Đang tải...</div>
-            </div>
-          </div>
-
-          <!-- Tab 2: PDF / MinerU -->
-          <div class="tab-pane" id="tab-pdf">
+          <div class="tab-pane active" id="tab-pdf">
             <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;" />
             <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Chọn file PDF">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -930,7 +877,6 @@
             </select>
             <select id="filterSource" aria-label="Lọc theo nguồn">
               <option value="ALL">Tất cả nguồn</option>
-              <option value="huggingface">Hugging Face</option>
               <option value="pdf_mineru">PDF / MinerU</option>
             </select>
           </div>
@@ -1044,84 +990,13 @@
         });
       };
 
-      populateSelect($("hfBankSelect"), state.banks);
       populateSelect($("pdfBankSelect"), state.banks);
       populateSelect($("filterBank"), state.banks, true);
-      populateSelect($("hfYearSelect"), state.defaultYears);
       populateSelect($("pdfYearSelect"), state.defaultYears);
       if (state.defaultYears.includes("2024")) {
-        $("hfYearSelect").value = "2024";
         $("pdfYearSelect").value = "2024";
       }
-      await refreshHfYears();
     }
-
-    async function refreshHfYears() {
-      const bank = $("hfBankSelect").value;
-      const repo = $("hfRepoInput").value.trim();
-      $("hfRepoDisplay").textContent = repo;
-      try {
-        const res = await fetch(`/api/hf/years?repo_id=${encodeURIComponent(repo)}&bank=${encodeURIComponent(bank)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.years && data.years.length > 0) {
-          const sel = $("hfYearSelect");
-          sel.innerHTML = "";
-          data.years.forEach((y) => {
-            const opt = document.createElement("option");
-            opt.value = y;
-            opt.textContent = y;
-            sel.appendChild(opt);
-          });
-        }
-      } catch (_) {}
-    }
-
-    $("hfBankSelect").addEventListener("change", () => {
-      $("hfMatchBox").style.display = "none";
-      refreshHfYears();
-    });
-
-    $("hfAllYears").addEventListener("change", (e) => {
-      $("hfYearSelect").disabled = e.target.checked;
-    });
-
-    $("hfFindBtn").addEventListener("click", async () => {
-      const repo = $("hfRepoInput").value.trim();
-      const bank = $("hfBankSelect").value;
-      const year = $("hfYearSelect").value;
-      const allYears = $("hfAllYears").checked;
-
-      $("hfFindBtn").disabled = true;
-      $("hfFindBtn").textContent = "Đang tìm...";
-      try {
-        const res = await fetch(
-          `/api/hf/files?repo_id=${encodeURIComponent(repo)}&bank=${encodeURIComponent(bank)}&year=${encodeURIComponent(year)}&all_years=${allYears}`
-        );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Lỗi tìm kiếm");
-        $("hfMatchBox").style.display = "block";
-        $("hfMatchSummary").textContent = `${data.count} file · ${formatBytes(data.total_bytes)}`;
-        const list = $("hfMatchList");
-        list.innerHTML = "";
-        if (data.files.length === 0) {
-          list.innerHTML = '<div style="color:var(--text-secondary);">Không có file phù hợp.</div>';
-        } else {
-          data.files.forEach((f) => {
-            const row = document.createElement("div");
-            row.className = "match-item";
-            row.innerHTML = `<span title="${escapeHtml(f.repo_path)}">${escapeHtml(f.file_name)}</span><span class="num">${escapeHtml(f.year)} · ${escapeHtml(f.size_human)}</span>`;
-            list.appendChild(row);
-          });
-        }
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        $("hfFindBtn").disabled = false;
-        $("hfFindBtn").textContent = "Tìm file phù hợp";
-        refreshLogs();
-      }
-    });
 
     async function pollJob(jobId, wrapEl, fillEl, textEl, onDone) {
       wrapEl.classList.add("visible");
@@ -1145,44 +1020,6 @@
         }
       }, 900);
     }
-
-    $("hfIngestBtn").addEventListener("click", async () => {
-      if (!$("hfLicenseConfirm").checked) {
-        alert("Vui lòng xác nhận điều khoản CC BY-NC 4.0.");
-        return;
-      }
-      $("hfIngestBtn").disabled = true;
-      $("hfIngestBtn").textContent = "Đang tải...";
-      try {
-        const res = await fetch("/api/hf/ingest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            repo_id: $("hfRepoInput").value.trim(),
-            bank: $("hfBankSelect").value,
-            year: $("hfYearSelect").value,
-            all_years: $("hfAllYears").checked,
-            license_confirmed: $("hfLicenseConfirm").checked,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Lỗi khởi tạo tải xuống");
-        pollJob(
-          data.job_id,
-          $("hfProgressWrap"),
-          $("hfProgressFill"),
-          $("hfProgressText"),
-          () => {
-            $("hfIngestBtn").disabled = false;
-            $("hfIngestBtn").textContent = "Tải vào Raw";
-          }
-        );
-      } catch (err) {
-        alert(err.message);
-        $("hfIngestBtn").disabled = false;
-        $("hfIngestBtn").textContent = "Tải vào Raw";
-      }
-    });
 
     // PDF Dropzone
     const dropzone = $("pdfDropzone");

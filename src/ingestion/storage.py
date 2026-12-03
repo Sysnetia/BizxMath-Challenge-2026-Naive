@@ -87,7 +87,6 @@ class RawFinancialsStorage:
         self.pdf_dir = self.financials_dir / "pdf"
         self.manifest_path = self.financials_dir / "manifest.json"
         self.financials_dir.mkdir(parents=True, exist_ok=True)
-        self.hf_dir.mkdir(parents=True, exist_ok=True)
         self.pdf_dir.mkdir(parents=True, exist_ok=True)
 
     def _load_manifest(self) -> dict[str, dict[str, Any]]:
@@ -115,65 +114,6 @@ class RawFinancialsStorage:
         docs[record["document_id"]] = record
         self._save_manifest(docs)
         return record
-
-    def save_huggingface_file(
-        self,
-        *,
-        bank: str,
-        year: str,
-        repo_id: str,
-        repo_file_path: str,
-        source_file_path: Path,
-        license_label: str = "CC BY-NC 4.0 (research-only)",
-    ) -> dict[str, Any]:
-        """Store an untouched Hugging Face OCR file into Raw Storage."""
-        bank_seg = sanitize_segment(bank.upper())
-        year_seg = sanitize_segment(str(year))
-        file_name = Path(repo_file_path).name
-        target_dir = self.hf_dir / bank_seg / year_seg
-        target_dir.mkdir(parents=True, exist_ok=True)
-
-        # Avoid accidental overwrite of distinct repo paths sharing a basename
-        target_path = target_dir / file_name
-        sha256 = compute_sha256_file(source_file_path)
-        if target_path.exists():
-            existing_sha = compute_sha256_file(target_path)
-            if existing_sha != sha256:
-                stem = target_path.stem
-                suffix = target_path.suffix
-                target_path = target_dir / f"{stem}_{sha256[:8]}{suffix}"
-
-        shutil.copy2(source_file_path, target_path)
-        file_size = target_path.stat().st_size
-        rel_raw_path = target_path.relative_to(self.data_dir.parent).as_posix()
-        doc_id = f"hf-{bank_seg}-{year_seg}-{sha256[:12]}"
-        ext = target_path.suffix.lstrip(".").upper() or "TXT"
-
-        record: dict[str, Any] = {
-            "document_id": doc_id,
-            "file_name": target_path.name,
-            "bank": bank_seg,
-            "year": year_seg,
-            "source": "huggingface",
-            "source_label": "Hugging Face",
-            "source_path": f"{repo_id}/{repo_file_path}",
-            "ingested_at": datetime.now(timezone.utc).isoformat(),
-            "ocr_engine": "tinixai/ocr_annual_financials (pre-OCR)",
-            "ocr_status": "completed",
-            "storage_status": "stored",
-            "license": license_label,
-            "sha256": sha256,
-            "file_size": file_size,
-            "file_size_human": format_bytes(file_size),
-            "file_format": ext,
-            "raw_path": rel_raw_path,
-            "preview_path": str(target_path),
-            "ocr_dir": str(target_dir),
-            "error": None,
-        }
-        sidecar = target_dir / f"{target_path.name}.metadata.json"
-        _atomic_write_json(sidecar, record)
-        return self.upsert_record(record)
 
     def prepare_pdf_document_dir(self, bank: str, year: str, file_name: str, pdf_bytes: bytes) -> tuple[str, Path, Path, str]:
         """Create a collision-free document directory for a PDF MinerU ingestion."""

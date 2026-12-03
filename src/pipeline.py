@@ -26,6 +26,11 @@ DEPENDENCIES = {
     "drive": ["google_drive"], "financial_inbox": ["bank_ocr", "google_drive"],
     "team_handoff": ["team_handoff"], "financial": ["team_handoff", "bank_disclosures", "market", "corporate_actions"],
     "inventory_excel": ["quality_release"],
+    "platform_database": ["quality_release", "bank_master", "financial_publication"],
+    "statement_tables": ["financial_inbox"],
+    "statement_pdf_replay": ["financial_catalog"],
+    "financial_catalog": ["google_drive"], "drive_oauth": ["google_drive"],
+    "financial_archive_plan": ["google_drive", "rights"],
     "sync-azure": ["quality_release", "rights", "cost_approval"],
 }
 RETRY = {"FAILED", "QUOTA_EXHAUSTED", "INTERRUPTED"}
@@ -292,6 +297,9 @@ def execute(args):
     home = data / "raw/pipeline"
     pointer = home / "last_run.json"
     config = summary(home / "config.json")
+    if args.mode == "platform":
+        from .platform_data.etl import sync
+        return sync(data, Path(os.environ.get("BIZMATH_DATABASE_PATH") or data / "raw/platform/bizmath.sqlite3"))
     if args.mode == "status":
         from .data_collection.source_registry import describe
         return {"last_run": summary(pointer), "release": summary(home / "current.json"),
@@ -433,23 +441,40 @@ def execute(args):
             approved_release = stage("quality_release", publish)["status"] in {"NO_CHANGE", "UPDATED"}
             if approved_release:
                 stage("inventory_excel", lambda: release.inventory_excel(data, home, config))
+            # The ETL reads the last verified macro release even when new collection failed.
+            from .platform_data.etl import sync as sync_database
+            stage("platform_database", lambda: sync_database(data, Path(os.environ.get("BIZMATH_DATABASE_PATH")
+                                                                      or data / "raw/platform/bizmath.sqlite3")))
 
             def drive():
-                from .data_collection.drive_sync import sync
-                folder = os.getenv("BIZMATH_DRIVE_FOLDER_ID") or config.get("drive_folder_id")
+                from .data_collection.drive_sync import approved_root, update_scoped
+                folders = config.get("drive_folder_ids", [])
+                if (not isinstance(folders, list) or len(folders) != 2 or not all(approved_root(f) for f in folders)
+                        or len(set(folders)) != 2):
+                    return {"status": "BLOCKED", "reason": "Configure exactly the approved RAW and OCR roots."}
                 receipt = home / "drive_check.json"
                 last = summary(receipt)
                 now = datetime.now(timezone.utc)
                 limit = int(config.get("drive_max_bytes", 0))
-                if ((last.get("folder"), last.get("limit")) == (folder, limit) and last.get("next_check")
+                if ((last.get("folders"), last.get("limit")) == (folders, limit) and last.get("next_check")
                         and now < datetime.fromisoformat(last["next_check"])):
                     return {"status": "NOT_DUE", "next_check": last["next_check"],
                             "last_successful_fetch": last["last_successful_fetch"]}
-                out = sync(data, folder_id=folder, max_requests=max(0, budget - meter.summary()["request_count"]),
-                           max_bytes=limit)
+                results = []
+                for index, folder in enumerate(folders):
+                    remaining = max(0, limit - sum(item["download_bytes"] for item in results))
+                    results.append(update_scoped(data, folder=folder,
+                                        max_requests=max(0, budget - meter.summary()["request_count"]) // (len(folders) - index),
+                                        max_bytes=remaining // (len(folders) - index)))
+                statuses = {item["status"] for item in results}
+                state = next((v for v in ("FAILED", "BLOCKED", "PARTIAL", "NOT_DUE", "UPDATED") if v in statuses), "NO_CHANGE")
+                out = {"status": state, "roots": results, "download_bytes": sum(item["download_bytes"] for item in results)}
+                retry_dates = [item["retry_at"] for item in results if item.get("retry_at")]
+                if retry_dates:
+                    out["retry_at"] = min(retry_dates)
                 if out["status"] in {"NO_CHANGE", "UPDATED"}:
                     out["next_check"] = (now + timedelta(days=1)).isoformat()
-                    write_json(receipt, {"folder": folder, "limit": limit, "next_check": out["next_check"],
+                    write_json(receipt, {"folders": folders, "limit": limit, "next_check": out["next_check"],
                                          "last_successful_fetch": now.isoformat()})
                 return out
             def handoff():
@@ -465,9 +490,21 @@ def execute(args):
                            handoff_root=handoff_state.get("root") or config.get("financial_root"))
 
             if mode not in ("rebuild", "reconcile"):
+                if record.get("scheduler_invocation"):
+                    from .data_collection.drive_sync import scheduler_access
+                    stage("drive_oauth", lambda: scheduler_access(data,config.get("drive_folder_ids",[]),
+                                                                 max(0,budget-meter.summary()["request_count"])))
                 stage("drive", drive, skip_completed=True)
+                from .ingestion import financial_catalog
+                stage("financial_catalog", lambda: financial_catalog.sync(data))
+                from .preprocessing.drive_statement_replay import update_cached
+                stage("statement_pdf_replay", lambda: update_cached(data))
                 from .ingestion import financial_inbox
                 stage("financial_inbox", lambda: financial_inbox.sync(data))
+                from .preprocessing import statement_tables
+                from .data_collection import financial_archive
+                stage("statement_tables", lambda: statement_tables.sync(data))
+                stage("financial_archive_plan", lambda: financial_archive.transfer(data, save_plan=True))
                 stage("team_handoff", handoff, skip_completed=True)
                 stage("financial", financial)
                 def scheduled_sync():
@@ -508,7 +545,7 @@ def execute(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("daily", "update", "backfill", "rebuild", "resume", "reconcile",
-                                         "validate", "status", "sync-azure"))
+                                         "validate", "status", "sync-azure", "platform"))
     parser.add_argument("--data-dir", type=Path, default=macro.DATA)
     parser.add_argument("--request-budget", type=int)
     parser.add_argument("--published-snapshot", action="store_true")

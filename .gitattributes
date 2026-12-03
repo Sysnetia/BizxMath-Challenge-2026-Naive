@@ -20,3 +20,5 @@ data/metadata/wdi_vintages.csv -text whitespace=cr-at-eol
 data/legacy/phase2/metadata/indicator_baseline.csv -text whitespace=cr-at-eol
 data/legacy/phase2/processed/macro_coverage.csv -text whitespace=cr-at-eol
 data/legacy/phase2/processed/report_extracted_facts.csv -text whitespace=cr-at-eol
+data/metadata/bank_master.csv -text whitespace=cr-at-eol
+data/metadata/platform_release_manifest.json -text whitespace=cr-at-eol
