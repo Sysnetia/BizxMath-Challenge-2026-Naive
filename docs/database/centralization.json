@@ -756,5 +756,6 @@
     "drive_subfolders": 55,
     "available_financial_slots": 404273,
     "missing_financial_slots": 443364
-  }
+  },
+  "scope_note": "Earlier public release and private catalog checkpoint. For current private content, database counts and file readback use private_migration.json and private_migration_acceptance.json in this directory."
 }

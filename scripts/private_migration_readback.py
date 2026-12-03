@@ -24,7 +24,7 @@ def financial_groups(source):
            FROM research_values GROUP BY 1 ORDER BY 1""")}
 
 
-def inventory(data):
+def inventory(data, count_all_tables=False):
     data = data.resolve(strict=True)
     finance = receipt(data / "raw/platform/team/private_finance_cloud_receipt.json")
     sbv = receipt(data / private_sbv.STATE)
@@ -74,6 +74,30 @@ def inventory(data):
         raise ValueError("Drive edition count or byte total differs")
     if len(manifests[1]["objects"]) != other["unique_objects"] or len(manifests[1]["files"]) != other["files"]:
         raise ValueError("Source archive count differs")
+    supplement = receipt(data / "raw/pipeline/private_supplements/verified.json")
+    physical_rows = {}
+    if count_all_tables:
+        from psycopg import sql
+        schemas = ["bizmath", "bizmath_metadata", "bizmath_team_finance", "bizmath_team_research", "bizmath_team_drive"]
+        with db_login("ADMIN") as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            db.execute("SET LOCAL statement_timeout='45s'")
+            mapped = db.execute("SELECT count(*),sum(s.records) FROM bizmath_team_research.supplement_current c "
+                                "JOIN bizmath_team_research.supplement_file f USING(edition) "
+                                "JOIN bizmath_team_research.supplement_source s USING(digest)").fetchone()
+            if mapped != (supplement["files"], supplement["records"]):
+                raise ValueError("Supplemental source manifest differs, including empty sources")
+            for schema, table in db.execute("SELECT schemaname,tablename FROM pg_tables WHERE schemaname=ANY(%s) ORDER BY 1,2",
+                                            (schemas,)).fetchall():
+                group = physical_rows.setdefault(schema, {"tables":0,"rows":0})
+                statement = sql.SQL("SELECT count(*) FROM {}.{}").format(sql.Identifier(schema),sql.Identifier(table))
+                group["rows"] += db.execute(statement).fetchone()[0]
+                group["tables"] += 1
+    with db_login("TEAM_METADATA") as db:
+        checked = db.execute("SELECT count(DISTINCT path),count(*),min(edition) FROM bizmath_team_research.supplemental_archive").fetchone()
+        if checked[0] > supplement["files"] or checked[1:] != (supplement["records"],supplement["edition"]):
+            raise ValueError("Legacy and supporting records differ from the committed edition")
+    supplement["nonempty_files"] = checked[0]
     paths = [p.stat().st_size for p in data.rglob("*") if p.is_file()]
     return {"observed_at": datetime.now(timezone.utc).isoformat(), "policy_id": private_sbv.POLICY,
             "local_data_tree": {"files":len(paths), "logical_bytes":sum(paths)},
@@ -84,6 +108,7 @@ def inventory(data):
             "drive": {"manifest_sha256": drive["snapshot"], "references": len(files), "content_objects":len(unique),
                       "files_by_mime":dict(by_type), "unique_bytes":sum(unique.values()),
                       "logical_bytes":sum(r["size"] for r in files), "manifest_bytes":drive["manifest_bytes"]},
+            "supplemental_edition":supplement, "physical_tables_by_schema":physical_rows,
             "source_archive":other, "azure_blob_current":totals,
             "current_blob_count":sum(t["blobs"] for t in totals.values()),
             "current_blob_bytes":sum(t["bytes"] for t in totals.values())}
@@ -92,5 +117,6 @@ def inventory(data):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--data-dir", type=Path, required=True)
+    cli.add_argument("--count-all-tables",action="store_true",help="Count every base-table row using a read-only admin transaction")
     args = cli.parse_args()
-    print(json.dumps(inventory(args.data_dir), indent=2))
+    print(json.dumps(inventory(args.data_dir, args.count_all_tables), indent=2))

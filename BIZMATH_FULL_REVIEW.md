@@ -1,5 +1,8 @@
 # BIZMATH · Bàn giao dữ liệu vĩ mô và ngành ngân hàng
 
+
+Kho nghiên cứu nội bộ Azure đã nhận 404.273 giá trị tài chính, 170 benchmark, 42.694 quan sát NHNN và đủ 594 tham chiếu PDF/OCR. Số liệu công khai tiếp tục được quản lý theo phạm vi phát hành của từng nguồn. [Nghiệm thu migration, khôi phục và giao diện](docs/FINAL_ACCEPTANCE_REPORT.md) · [Mở Research Workspace](docs/design/WORKSPACE.md)
+
 ## Bản bàn giao hiện hành ngày 04/12/2026
 
 Release `a3e765a3` phục vụ 5.230 quan sát thuộc 36 chuỗi, trong đó có 5.054 quan sát MVP và 176 supporting. Năm trang public đã sẵn sàng cho UI/UX. Phần bên dưới lưu kết quả nghiệm thu theo các mốc trước. Trạng thái writer PostgreSQL, Drive, quyền tài chính và bằng chứng mới nhất được duy trì ở một nơi. [Nghiệm thu V7](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sổ nghiệm thu](docs/COMPLETION_LEDGER.json) · [Hướng dẫn UI/UX](docs/DESIGN_HANDOVER.md)

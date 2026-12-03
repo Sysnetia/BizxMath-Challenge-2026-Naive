@@ -288,31 +288,37 @@
     },
     {
       "task_id": "3b",
-      "description": "Cloud financial integration",
-      "status": "BLOCKED",
+      "description": "Authenticated private cloud financial data integration",
+      "status": "MERGED",
       "acceptance_criteria": "Verify each version, cloud processing, storage, backups and authorized audience.",
-      "verified_commit": "0c00e8e967e4e5049d06b3dfcf5ae32b097df694",
+      "verified_commit": "f51842207c2c7b57a990397279f822154bbe0511",
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37",
         "docs/database/centralization.json",
         "scripts/team_finance_coverage.py",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41",
+        "data/metadata/private_cloud_authorization.json",
+        "docs/database/private_migration.json",
+        "docs/database/private_migration_acceptance.json",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/44"
       ],
       "test_run_id": [
         47180391019,
         47198673802,
-        47198673789
+        47198673789,
+        47211713753,
+        47211713791
       ],
-      "input_version": "Internal display grant v1 and handoff manifest for ten source files",
+      "input_version": "4c72999f24fa2a24c87bf68448217a13026fe280bbb3b8d8ed5c97c108d15c9c",
       "schema_version": null,
       "dependencies": [
         "3a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "Private coverage edition in main and verified on Azure. Source values remain local.",
-      "remaining_blocker": "All eight source-value packages still require source-specific cloud processing, storage and backup rights. Team-owned coverage counts are on Azure and readable through the authenticated team endpoint.",
-      "cloud_eligible_financial_groups": 0,
+      "merge_status": "main via PR 44 (4f8738ed4c4900f7d59be7a124c66ab838978c85)",
+      "remaining_blocker": null,
+      "cloud_eligible_financial_groups": 8,
       "financial_groups_reviewed": 8,
       "source_review": {
         "version": "e44696968bbcc27cca49f450819db4fc6d375708",
@@ -326,7 +332,8 @@
           "VSDC and issuer notices",
           "team-derived measures"
         ],
-        "private_receipt": "raw/platform/team/financial_cloud_rights.md"
+        "private_receipt": "raw/platform/team/financial_cloud_rights.md",
+        "superseded_for_private_cloud_by": "owner-private-azure-20261204"
       },
       "local_receipt_verification": {
         "verified_commit": "7368f7acaa2488bfd22408de9661ddf29b27f7a8",
@@ -341,7 +348,16 @@
         "new_files": 9,
         "new_bytes": 133948
       },
-      "deployed_windows_runtime": "8c154db4c79098416c9c5a155d15331ff3ccd172"
+      "deployed_windows_runtime": "4f8738ed4c4900f7d59be7a124c66ab838978c85",
+      "private_finance_and_research": {
+        "finance_values": 404273,
+        "missing": 443364,
+        "benchmarks": 170,
+        "sbv": 42694,
+        "supplemental_records": 25646
+      },
+      "backup_edition": "168304cc6fb76f658f19110631ec7bc3331114ad050ed20450cf9ca0a62a6239",
+      "restore_evidence": "docs/database/private_migration_acceptance.json"
     },
     {
       "task_id": "4a",
@@ -367,9 +383,9 @@
     {
       "task_id": "4b",
       "description": "Cloud Drive automation",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
-      "verified_commit": "0c00e8e967e4e5049d06b3dfcf5ae32b097df694",
+      "verified_commit": "f51842207c2c7b57a990397279f822154bbe0511",
       "evidence_location": [
         "docs/drive_scheduler.md",
         "docs/DATA_INTEGRATION_MATRIX.md",
@@ -379,23 +395,29 @@
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/34",
         "docs/database/centralization.json",
         "src/ingestion/drive_cloud_catalog.py",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41",
+        "data/metadata/private_cloud_authorization.json",
+        "docs/database/private_migration.json",
+        "docs/database/private_migration_acceptance.json",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/44"
       ],
       "test_run_id": [
         47150483548,
         47178879246,
         47179784298,
         47198673802,
-        47198673789
+        47198673789,
+        47211713753,
+        47211713791
       ],
-      "input_version": null,
+      "input_version": "5c878360060ea4dd27ddfa9fd63f045e947449c6bc4a37fe8652c99c99b46bc5",
       "schema_version": null,
       "dependencies": [
         "4a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "Recursive directory ingestion and enrolled Windows stage in main. Private metadata edition published and read back.",
-      "remaining_blocker": "594 document versions lack content storage receipts. Directory metadata is on Azure. GitHub WIF is scoped to the two root metadata reads; unattended recursive ingestion currently uses the Windows scheduler.",
+      "merge_status": "main via PR 44 (4f8738ed4c4900f7d59be7a124c66ab838978c85)",
+      "remaining_blocker": "Windows performs recursive incremental ingestion and cloud publication. The current GitHub identity operates on root metadata only. An unattended content writer independent of the Windows operator has not been deployed or verified.",
       "metadata_admission": {
         "state": "PRODUCTION_VERIFIED",
         "scope": "manual root metadata only",
@@ -430,7 +452,14 @@
         "cached_binaries": 6,
         "scan_requests": 61
       },
-      "deployed_windows_runtime": "8c154db4c79098416c9c5a155d15331ff3ccd172"
+      "deployed_windows_runtime": "4f8738ed4c4900f7d59be7a124c66ab838978c85",
+      "content_migration": {
+        "status": "MERGED",
+        "files": 594,
+        "content_objects": 593,
+        "sha256_full_readbacks": 593,
+        "rerun_new_uploads": 0
+      }
     },
     {
       "task_id": "5",
