@@ -11,6 +11,11 @@ if (-not $pythonBin) {
 }
 Push-Location -LiteralPath $projectRoot
 try {
+    if ($Action -in @("firewall-check","firewall-update")) {
+        $operation = if ($Action -eq "firewall-update") { "update" } else { "check" }
+        & $pythonBin (Join-Path $PSScriptRoot "operator_ip.py") $operation
+        exit $LASTEXITCODE
+    }
     if ($Action -eq "start") {
         $pythonArgs = @()
         if (!(Get-Command $pythonBin -ErrorAction SilentlyContinue) -and !$env:BIZMATH_PYTHON -and (Get-Command py.exe -ErrorAction SilentlyContinue)) {
@@ -43,6 +48,13 @@ try {
         $localReader = Join-Path $env:USERPROFILE ".bizmath/cloud/bizmath-postgres-reader.clixml"
         if (Test-Path -LiteralPath $localReader) {
             . (Join-Path $PSScriptRoot "db_session.ps1") -Roles reader
+        }
+    }
+    if ($Action -eq "start" -and $Options -contains "research" -and !$env:BIZMATH_POSTGRES_TEAM_METADATA_DSN) {
+        $privateReader = Join-Path $env:USERPROFILE ".bizmath/cloud/bizmath-postgres-teammetadata.clixml"
+        if (Test-Path -LiteralPath $privateReader) {
+            try { . (Join-Path $PSScriptRoot "db_session.ps1") -Roles teammetadata }
+            catch { Write-Warning "Azure catalog unavailable. Local research remains accessible." }
         }
     }
     if ($Action -in @("backup","artifacts") -and !$env:BIZMATH_POSTGRES_ADMIN_DSN) {

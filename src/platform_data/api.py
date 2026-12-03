@@ -115,6 +115,8 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
     app = FastAPI(title="BIZMATH data API",version="7.0",lifespan=lifespan)
     if private:
         team.install(app)
+        from .team_cloud_metadata import install_routes
+        install_routes(app, team)
     base="/api/v1"
 
     @app.exception_handler(sqlite3.OperationalError)

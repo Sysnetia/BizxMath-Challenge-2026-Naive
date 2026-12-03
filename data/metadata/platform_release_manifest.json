@@ -129,13 +129,18 @@
       "mode": "text-lf"
     },
     "scripts/db_session.ps1": {
-      "sha256": "08bb157a29a42f591e5811a6639caf8d372be727f5c3706c57193d7270b28099",
-      "bytes": 2052,
+      "sha256": "068f87f21514ee04e150a6a116c32dce61a1da288bce7720a97b27057c37c8c2",
+      "bytes": 2635,
+      "mode": "text-lf"
+    },
+    "scripts/operator_ip.py": {
+      "sha256": "a39ec4c1b637c2e3d664c1b3bd147efe36682f54d6ee4fac3da9cd18bc3a18f8",
+      "bytes": 3933,
       "mode": "text-lf"
     },
     "scripts/platform.ps1": {
-      "sha256": "9c261260bf3a3dc5494a33a46be5fe86d2455bf29e2dffbff9da3877f8f03d91",
-      "bytes": 3143,
+      "sha256": "66314874c2f6266a1089cced3270ebaf4b9129bb7cdc11b2afa08d4beb3e43a0",
+      "bytes": 3870,
       "mode": "text-lf"
     },
     "src/__init__.py": {
@@ -174,8 +179,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
-      "sha256": "6e2d65d5163f3762b8203e302390d425a1f18c48b975ea2ef2c1a9045fafeab4",
-      "bytes": 23933,
+      "sha256": "6ca4f2a2d433549e31e96f54f2c7aabe25f03bf52b19820ae8dfd1dfbb10fcd0",
+      "bytes": 24023,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {
@@ -199,8 +204,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/manifest.py": {
-      "sha256": "78a5de5bebb95bccd2a1bd8b8b56b82df798cc86404e00f4420f3bb899e81bd1",
-      "bytes": 3910,
+      "sha256": "fabd02cd9628f39c7a107b5722d233876ba9766e6f6df13adec2ba9b55e83172",
+      "bytes": 4027,
       "mode": "text-lf"
     },
     "src/platform_data/migrations/001.sql": {
@@ -246,6 +251,16 @@
     "src/platform_data/research_schema.sql": {
       "sha256": "0391b756a8c69a2a44e0862055bb8ff7f5f79e44456324123a16aff8089e7a13",
       "bytes": 3082,
+      "mode": "text-lf"
+    },
+    "src/platform_data/team_cloud_metadata.py": {
+      "sha256": "e155b417586f833cf8522a25754195bf4e69cc4e32c6000c2d31b4589cbc6b6a",
+      "bytes": 4035,
+      "mode": "text-lf"
+    },
+    "src/platform_data/team_finance_cloud.py": {
+      "sha256": "498380c4a9952eb60c68f49230d76b5dbb1f0d72cf0b551721bc8c449b355298",
+      "bytes": 1245,
       "mode": "text-lf"
     },
     "src/preprocessing/__init__.py": {

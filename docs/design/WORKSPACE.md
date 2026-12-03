@@ -29,3 +29,8 @@ Trước khi dùng, đối chiếu SHA-256 của `SHA256SUMS` với mã do ngư�
 ## Từ điển dùng trong giao diện
 
 Năm trang cùng tra `/api/v1/indicator-dictionary`. Tại địa chỉ platform đang mở, truy cập `/docs` để thử tìm theo mã, tên tiếng Việt (có hoặc không dấu), phiên bản và phương pháp. Định nghĩa, công thức, đơn vị và giải thích các biến có sẵn trong [danh mục của gói](../../data/metadata/indicator_dictionary.json).
+
+
+## Workspace nghiên cứu dành cho thành viên
+
+Trên máy đã đăng ký tài khoản và biên nhận, mở PowerShell tại checkout của nhóm và chạy `./BIZMATH.bat --design --mode research`. Launcher mở giao diện trên loopback. Đăng nhập bằng tài khoản thành viên để xem dữ liệu đã được bàn giao. Năm màn hình dùng chung từ điển tiếng Việt và các định nghĩa theo phiên bản. Hai đường dẫn API nội bộ `/api/v1/team/drive-catalog` và `/api/v1/team/finance-coverage` hỗ trợ `limit` và `offset`. API đầu trả đường dẫn, phiên bản và checksum trong danh mục Drive. API sau trả số ô có và thiếu dữ liệu theo ngân hàng, kỳ và phạm vi báo cáo. Kết nối đọc metadata sử dụng cấu hình riêng của operator. Dừng phiên bằng `./scripts/platform.ps1 stop --design --mode research`.
