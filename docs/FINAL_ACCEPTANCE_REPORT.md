@@ -1,5 +1,29 @@
 # BIZMATH V7 · Nghiệm thu phiên bản bàn giao
 
+## Bản nghiệm thu hiện hành · 04/12/2026
+
+**Platform phục vụ 5.230 quan sát kinh tế, từ điển 125 định nghĩa và hai danh mục riêng dành cho thành viên.** Reader và writer đã xác thực qua TLS vào database `bizmath`. API public đọc 125 định nghĩa từ PostgreSQL. Bản Designer chạy độc lập với cùng từ điển tiếng Việt. [CI giao diện và từ điển](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47197406983) · [Bàn giao Designer](design/WORKSPACE.md)
+
+| Dữ liệu | Đã kiểm trên đích |
+|---|---|
+| Kinh tế và ngành ngân hàng | 36 chuỗi, 5.230 quan sát: 5.054 MVP và 176 supporting. Trong đó có 66 quan sát thống kê ngành. 7/17 P0 đạt tần suất mục tiêu ở production, 3 có fallback năm, 7 chỉ có dữ liệu nghiên cứu. |
+| Từ điển và catalog | 125 định nghĩa có tên và định nghĩa tiếng Việt. 12 catalog từ Blob được nhập theo phiên bản vào PostgreSQL, gồm 876 bản ghi. Inventory và historical coverage đều có 165 dòng. Đã đối chiếu bản ghi với 12 bản gốc theo SHA-256; lần chạy kế tiếp thêm 0 dòng, đọc lại 0 Blob dữ liệu. |
+| Tài chính | 8 tập giá trị nguồn của 27 ngân hàng có 404.273 ô có dữ liệu và 443.364 ô thiếu. 170 dòng benchmark ở kho nghiên cứu. Bảng đếm do nhóm tạo đã lên PostgreSQL private với 3.614 dòng theo mã, kỳ và phạm vi. Blob gồm 8 CSV và 1 manifest, tổng 133.948 byte. |
+| RAW/OCR | Hai thư mục đã được kiểm kê đệ quy qua 61 request. Danh mục có 649 mục, gồm 594 tệp và 55 thư mục con. PostgreSQL và Blob khớp checksum của bản danh mục 305.559 byte. Có 6 binary trong cache local, còn 588 tệp có metadata trên Drive. Cả 594 phiên bản đang chờ biên nhận cho phép lưu **nội dung** trên Azure. |
+| Phân quyền | API nghiên cứu trả 200 với đúng 649 và 3.614 mục khi đăng nhập, 401 trước đăng nhập. Hai endpoint riêng trả 404 ở bản public. Tài khoản DB public bị từ chối đọc số liệu riêng; phản hồi API nội bộ có `Cache-Control: no-store`. |
+| Designer | 5/5 màn hình của gói public chạy từ thư mục xuất riêng. Chromium xác minh định dạng Việt Nam, tìm kiếm không dấu, bố cục 390 px và khôi phục sau lỗi mạng. Có 0 lỗi JavaScript. Checkout nghiên cứu của operator khởi động thành công. Thiết bị riêng của Designer chưa được thử. |
+| Kết nối | Công cụ vận hành so IPv4 hiện tại với quy tắc `operator-single-ip`. Lượt chạy thật trả `MATCH`. Chức năng cập nhật yêu cầu operator chọn rõ thao tác; bài kiểm thử thay đổi địa chỉ dùng mô phỏng. [Hướng dẫn IP động](DATABASE_HANDOVER.md) |
+
+**Kiểm kê tại 03:59:56 ICT.** Cây dữ liệu local có 2.300 tệp, dung lượng logic 1.057.569.704 byte. Trong 45 nhóm đã kiểm kê có 24 nhóm hiện diện trên Azure, cùng hai bộ metadata nội bộ được đo riêng. Bốn container có 223 Blob hiện hành với 112.071.483 byte. Đợt đồng bộ tính từ 02:46 ICT thêm 53 Blob với **1.269.924 byte**, gồm cả bản gốc replay kinh tế, manifest và metadata. PostgreSQL có 10.735 dòng trong 22 bảng của bốn schema bàn giao, tính cả biên nhận và metadata. Các bản biểu diễn cùng một quan sát có thể xuất hiện ở nhiều lớp; số liệu nghiệp vụ được ghi riêng trong bảng trên. [Số đếm, checksum và dung lượng theo nhóm](database/centralization.json)
+
+**Phạm vi đang chờ.** Gói nguồn tài chính phiên bản đã bàn giao chỉ có quyền xử lý giá trị ở môi trường nghiên cứu local. NHNN có 42.694 quan sát nghiên cứu, với 188 JSON và 18 PDF trong kho local, gồm cả bản lưu lịch sử. Việc xuất các giá trị này cần căn cứ riêng của nguồn. Công việc đồng bộ danh mục Drive từ Windows dùng tài khoản chỉ đọc, giữ cấu trúc thư mục và phiên bản. Danh tính GitHub WIF hiện chỉ được cấp phạm vi kiểm tra hai thư mục gốc. Dữ liệu đã lưu trên Azure vẫn tồn tại khi máy operator tắt; lịch thu thập toàn cây và giao diện nghiên cứu loopback hiện phụ thuộc máy vận hành. [Phạm vi từng nguồn](DATA_INTEGRATION_MATRIX.md) · [Completion Ledger](COMPLETION_LEDGER.json)
+
+**Kiểm thử bản tích hợp.** CI của PR #42 chạy 182 test trên Linux: 168 đạt, 14 bỏ qua, 0 lỗi. Năm màn hình đã được kiểm tra bằng Chromium; Docker build thành công. Bản Windows dùng đúng release để xác minh kết nối reader/writer và hai API nội bộ. [CI và Docker](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47201907878) · [Commit tích hợp](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/commit/8c154db4c79098416c9c5a155d15331ff3ccd172)
+
+**Lịch vận hành.** Tác vụ Windows `BIZMATH-Macro-Update` trên checkout `8c154db` được kích hoạt thủ công lúc 04:04:17 ICT. Run `e079bc67d7b446feb485dfe90b554b38` kết thúc lúc 04:04:58 với mã tác vụ 0. PostgreSQL kinh tế, ba stage danh mục và database nghiên cứu đều trả `NO_CHANGE`. Pipeline ghi 0 request nguồn; hai danh mục nhóm ghi thêm 0 object Azure. Kết quả toàn pipeline là `PARTIAL`: đầu vào tài chính cần rà soát, bảng BCTC chưa có ô đủ điều kiện kèm chứng cứ gốc. Writer Windows giữ lịch 22:15 ICT. Lần tự kích hoạt theo giờ của bản mới và lần chuyển writer sang cloud chưa được nghiệm thu.
+
+## Các mốc nghiệm thu trước đó
+
 **READY WITH DOCUMENTED EXTERNAL LIMITATIONS.** Bản phân phối phục vụ dữ liệu kinh tế qua PostgreSQL và FastAPI. Bộ tài chính của nhóm chạy trên máy vận hành qua API xác thực. Các số đếm dữ liệu thuộc release ngày 03/12/2026. Nghiệm thu bổ sung ngày 04/12/2026 dùng cùng release.
 
 | Hạng mục | Bằng chứng nghiệm thu |
@@ -13,7 +37,7 @@
 | Drive | OAuth chỉ đọc đã refresh và kiểm cả hai thư mục. Thử tiếp tục một PDF sau mốc 8 MiB, đối chiếu checksum và chạy lại với 0 byte nội dung cần tải. Credential và receipt nội bộ nằm trên máy vận hành. |
 | Cloud | Azure reader trên GitHub-hosted Linux đã kiểm manifest và hai object public. Danh tính staging riêng đã tải 10 kỳ Norges, ghi original cùng checkpoint và tái chạy cùng ngày với ALREADY_STAGED. [Kiểm snapshot](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452) · [Ghi staging](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780) · [Chạy lại](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684) |
 
-## Mốc bàn giao trên máy riêng
+## Mốc bàn giao trên máy riêng trước khi tập trung metadata
 
 | Hạng mục | Kết quả ngày 04/12/2026 và điều kiện còn lại |
 |---|---|
