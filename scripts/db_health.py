@@ -47,6 +47,9 @@ def monitor(resource, managed, start, end, groups):
                     if values:
                         summary[key] = round(op(values), 6)
                         summary["last_" + key] = values[-1]
+                        if key == "average":
+                            summary["last_average_at"] = next(p["timeStamp"] for p in reversed(points)
+                                                             if p.get("average") is not None)
             metrics[name] = summary
     return metrics
 
