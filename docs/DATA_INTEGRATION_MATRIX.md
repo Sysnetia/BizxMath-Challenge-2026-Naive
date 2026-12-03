@@ -21,3 +21,5 @@ Trên máy vận hành, nhóm đã kiểm thử BCTC, tỷ lệ tài chính, gi�
 Benchmark lưu số thành viên đủ dữ liệu, kỳ, phạm vi BCTC, định nghĩa và mẫu số cho từng kết quả. NIM và CAR còn thiếu thành phần tương thích. Dữ liệu cuối ngày ghi rõ phiên giao dịch. Trường thiếu bằng chứng về phạm vi hợp nhất mang trạng thái chờ xác minh.
 
 Xem [hợp đồng benchmark](bank_benchmarks.md), [quyền truy cập](SECURITY_HANDOVER.md) và [hướng dẫn bàn giao](HANDOVER.md).
+
+Trên máy nghiên cứu, tài khoản đã đăng ký chạy `python -m scripts.private_coverage --data-dir <kho-van-hanh>`. Công cụ ghi bảng độ phủ theo mã, chỉ tiêu, kỳ, định nghĩa và lý do thiếu vào thư mục bảo vệ cạnh database. Số liệu ngày được nhóm theo quý quan sát. BCTC năm giữ nguyên năm tài chính. Chạy lại cùng phiên bản và checksum trả `NO_CHANGE`.
