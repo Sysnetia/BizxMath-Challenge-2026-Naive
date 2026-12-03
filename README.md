@@ -1,5 +1,7 @@
 # BIZMATH
 
+Thành viên đã được phân quyền mở [BIZMATH-Research.bat](BIZMATH-Research.bat) trên máy vận hành để truy vấn PostgreSQL và mở PDF/OCR từ Azure Blob private. [Hướng dẫn Designer](docs/design/WORKSPACE.md) · [Số liệu đối chiếu trên Azure](docs/database/private_migration.json)
+
 ## Mở BIZMATH V7
 
 Trên Windows có Python 3.12, mở **BIZMATH.bat**. Trên máy mới, ứng dụng dựng SQLite từ dữ liệu công khai đã phát hành và mở trình duyệt. Nếu Python thiếu thư viện, lần đầu cần mạng hoặc kho gói Python đã cấu hình để cài `requirements-platform.txt` vào `.venv` trong checkout. Các lần mở sau dùng môi trường đã cài. Trên máy vận hành có reader đã cấu hình, cùng lệnh mở bản công khai từ Azure PostgreSQL.

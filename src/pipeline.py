@@ -34,6 +34,9 @@ DEPENDENCIES = {
     "financial_catalog": ["google_drive"], "drive_oauth": ["google_drive"],
     "team_finance_coverage": ["research_database", "rights"],
     "postgres_catalog": ["platform_postgres", "published_catalog_edition"],
+    "private_sbv": ["sbv_research", "rights"], "private_finance": ["research_database", "rights"],
+    "private_data_archive": ["quality_release", "rights"],
+    "private_supplements": ["private_data_archive", "rights"],
     "drive_cloud_catalog": ["financial_catalog", "rights"],
     "financial_archive_plan": ["google_drive", "rights"],
     "sync-azure": ["quality_release", "rights", "cost_approval"],
@@ -575,12 +578,25 @@ def execute(args):
             private_db = data / "raw/platform" / DB_NAME
             if grant.is_file() or private_db.is_file():
                 from .platform_data.research import sync as sync_research
-                stage("research_database", lambda: sync_research(data, private_db))
+                local_research = stage("research_database", lambda: sync_research(data, private_db))
                 if record.get("scheduler_invocation") and mode not in ("rebuild", "reconcile"):
+                    if (local_research.get("status") in {"UPDATED","NO_CHANGE"} and local_research.get("release_id")
+                            and (private_db.parent / "private_finance_cloud_receipt.json").is_file()):
+                        from scripts import postgres_finance_facts
+                        stage("private_finance", lambda: postgres_finance_facts.sync(data,local_research["release_id"]))
                     from scripts import team_finance_coverage
                     if (data / team_finance_coverage.RECEIPT).is_file():
                         stage("team_finance_coverage", lambda: team_finance_coverage.transfer(data, scheduled=True))
             if mode not in ("rebuild", "reconcile"):
+                if record.get("scheduler_invocation"):
+                    from scripts import private_data_archive, private_sbv, private_supplements
+                    if (data / private_sbv.STATE).is_file():
+                        stage("private_sbv", lambda: private_sbv.synchronize(data, scheduled=True))
+                    if (data / private_data_archive.STATE).is_file():
+                        archived = stage("private_data_archive", lambda: private_data_archive.synchronize(
+                            data, apply=True, scheduled=True))
+                        if archived["status"] in {"UPDATED", "NO_CHANGE"} and (data / private_supplements.STATE).is_file():
+                            stage("private_supplements", lambda: private_supplements.synchronize(data, scheduled=True))
                 def scheduled_sync():
                     plan_id = config.get("azure_approved_snapshot")
                     if not plan_id:

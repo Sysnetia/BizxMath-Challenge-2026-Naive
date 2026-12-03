@@ -347,7 +347,7 @@ def metadata_sync(service, kind, expected, *, apply=False, data=None):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     cmd=parser.add_subparsers(dest="action",required=True)
-    inventory=cmd.add_parser("inventory",help="Read remote and local receipts, emit aggregate counts")
+    inventory=cmd.add_parser("inventory",help="Replay the public-release baseline. Use scripts.private_migration_readback for current private editions.")
     inventory.add_argument("--data-dir",type=Path,required=True)
     inventory.add_argument("--backup-dir",type=Path,required=True)
     inventory.add_argument("--output",type=Path,required=True)

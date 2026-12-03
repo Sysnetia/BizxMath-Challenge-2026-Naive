@@ -27,17 +27,29 @@ try {
         }
         & $pythonBin @pythonArgs -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
         if ($LASTEXITCODE -ne 0) { throw "Install Python 3.12 or set BIZMATH_PYTHON to its executable." }
-        & $pythonBin @pythonArgs -c "import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(m) for m in ('fastapi','uvicorn','httpx','pypdf')) else 1)"
+        $requirements = @("requirements-platform.txt")
+        $modules = @("fastapi","uvicorn","httpx","pypdf")
+        if (($Options -contains "research" -and $Options -notcontains "offline") -or $Options -contains "postgres") {
+            $requirements = @("requirements-postgres.txt")
+            $modules += @("psycopg","psycopg_pool")
+        }
+        if ($Options -contains "research" -and $Options -notcontains "offline") {
+            $requirements += "requirements-azure.txt"
+            $modules += @("azure.identity","azure.storage.blob")
+        }
+        & $pythonBin @pythonArgs -c "import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(m) for m in sys.argv[1:]) else 1)" @modules
         if ($LASTEXITCODE -ne 0) {
             if ($env:BIZMATH_PYTHON) {
-                throw "Install requirements-platform.txt in the Python environment selected by BIZMATH_PYTHON."
+                throw "Install $($requirements -join ', ') in the Python environment selected by BIZMATH_PYTHON."
             }
             if (!(Test-Path -LiteralPath $localPython)) {
                 & $pythonBin @pythonArgs -m venv (Join-Path $projectRoot ".venv")
                 if ($LASTEXITCODE -ne 0) { throw "Could not create .venv in this checkout." }
             }
-            & $localPython -m pip install --disable-pip-version-check -r (Join-Path $projectRoot "requirements-platform.txt")
-            if ($LASTEXITCODE -ne 0) { throw "Could not install requirements-platform.txt. Check package access, then run BIZMATH.bat again." }
+            $pipArgs = @()
+            foreach ($spec in $requirements) { $pipArgs += @("-r", (Join-Path $projectRoot $spec)) }
+            & $localPython -m pip install --disable-pip-version-check @pipArgs
+            if ($LASTEXITCODE -ne 0) { throw "Could not install $($requirements -join ', '). Check package access, then run BIZMATH.bat again." }
             $pythonBin = $localPython
             $pythonArgs = @()
         }
@@ -50,12 +62,11 @@ try {
             . (Join-Path $PSScriptRoot "db_session.ps1") -Roles reader
         }
     }
-    if ($Action -eq "start" -and $Options -contains "research" -and !$env:BIZMATH_POSTGRES_TEAM_METADATA_DSN) {
-        $privateReader = Join-Path $env:USERPROFILE ".bizmath/cloud/bizmath-postgres-teammetadata.clixml"
-        if (Test-Path -LiteralPath $privateReader) {
-            try { . (Join-Path $PSScriptRoot "db_session.ps1") -Roles teammetadata }
-            catch { Write-Warning "Azure catalog unavailable. Local research remains accessible." }
-        }
+    if ($Action -eq "start" -and $Options -contains "research" -and $Options -notcontains "offline") {
+        $roles = @()
+        if (!$env:BIZMATH_POSTGRES_READ_DSN) { $roles += "reader" }
+        if (!$env:BIZMATH_POSTGRES_TEAM_METADATA_DSN) { $roles += "teammetadata" }
+        if ($roles.Count) { . (Join-Path $PSScriptRoot "db_session.ps1") -Roles $roles -PythonBin $pythonBin }
     }
     if ($Action -in @("backup","artifacts") -and !$env:BIZMATH_POSTGRES_ADMIN_DSN) {
         . (Join-Path $PSScriptRoot "db_session.ps1") -Roles admin

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "policy_id": "owner-private-azure-20261204",
+  "recorded_on": "2026-12-04",
+  "evidence_type": "direct_project_owner_attestation",
+  "evidence": "Project Owner explicitly confirmed the team's rights to use, store, process and back up the internal BIZMATH collection on the project's private Azure resources. This supersedes previous owner-imposed local storage limits.",
+  "audience": "authenticated_authorized_bizmath_team",
+  "purposes": [
+    "private_cloud_storage",
+    "private_cloud_processing",
+    "backup",
+    "internal_research_platform"
+  ],
+  "assets": [
+    "financial_handoff",
+    "financial_facts",
+    "banking_benchmarks",
+    "sbv_research",
+    "drive_raw_ocr",
+    "economic_raw",
+    "processed",
+    "supporting",
+    "source_evidence"
+  ],
+  "account": "bizmathstorage2026",
+  "database_server": "bizmath-postgres",
+  "scope_limits": [
+    "No public GitHub data, public API delivery, onward distribution or commercial licence is granted by this record.",
+    "Retain source terms, citations, review states and original receipts. An independently verified conflicting source restriction takes precedence for the affected asset.",
+    "Exclude credentials, access/session tokens, private keys and operational secret stores.",
+    "Publish version and checksum receipts privately. Changes in source restrictions or project authorization invalidate subsequent transfers."
+  ],
+  "publisher_licence_granted_by_this_record": false
+}

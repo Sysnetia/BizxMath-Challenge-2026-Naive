@@ -8,6 +8,7 @@ import {stock,reports} from "./stock-reports.js";
 const byId=id=>document.getElementById(id);
 const pages={macro:overview,industry:overview,screener,stock,reports};
 const remembered=new Map();
+let cloudResearch=false;
 let active,revision=0,controller,subscription,releaseId="",notice="";
 function current() {
   const [path,query=""]=location.hash.replace(/^#\/?/,"").split("?");
@@ -38,7 +39,7 @@ async function render(live=false) {
   byId("results").setAttribute("aria-busy","true");
   try {
     const dictionary=await loadDictionary(signal);
-    const rows=await pages[page]({page,filters,signal,dictionary,update,controls(node){
+    const rows=await pages[page]({page,filters,signal,dictionary,cloudResearch,update,controls(node){
       if(tag===revision && (!live||!byId("filters").firstChild))byId("filters").replaceChildren(node);
     }});
     if(tag===revision)byId("results").replaceChildren(...rows,glossary(dictionary));
@@ -81,6 +82,7 @@ async function boot() {
   try {
     const health=await get("health"),mode=byId("audience");
     const privateMode=health.audience==="authenticated_team";
+    cloudResearch=privateMode && health.storage==="postgresql";
     const storage=health.storage==="sqlite_snapshot"?"SQLite":"PostgreSQL";
     const edition=privateMode?"Nội bộ nhóm · Tài chính theo quyền":"Công khai · Dữ liệu đã phát hành";
     mode.textContent=edition+" · "+storage+(storage==="SQLite"&&health.snapshot_created_at?" · "+periodLabel(health.snapshot_created_at):"");
@@ -101,4 +103,4 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden){subscription?.close();subscription=null;}
   else if(!subscription)startEvents();
 });
-render();boot();
+boot().finally(()=>render());

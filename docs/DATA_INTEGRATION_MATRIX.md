@@ -12,9 +12,11 @@
 | Thư viện báo cáo | Catalog 94 tài liệu, 118 bản theo phiên bản | 118 tham chiếu qua `reports` | Trang thư viện lọc kỳ, loại và nhà phát hành. Bản gốc và nội dung trích xuất phụ thuộc quyền của từng ấn bản. |
 | Báo cáo tài chính, tỷ lệ, giá, cổ phiếu, định giá và benchmark | Bộ phát hành công khai cần biên nhận riêng theo phiên bản, nguồn và loại dữ liệu dẫn xuất | 0 financial facts và 0 benchmark trong bản phân phối | API công khai trả danh sách trống. Cần biên nhận cho từng nguồn trước khi phát hành. |
 
-Lịch nguồn, lần kiểm tra gần nhất và độ trễ có thể tra ở `/api/v1/source-health`, `/api/v1/freshness` và registry. Dữ liệu NHNN nghiên cứu gồm bảy bộ JSON và một bộ PDF lãi suất. Quyền tải lịch sử local không cấp quyền hiển thị nhóm, tải định kỳ hoặc đưa lên cloud. Số liệu theo từng định nghĩa, kỳ và tần suất có trong [bảng độ phủ](../data/metadata/historical_coverage.csv), [bảng độ mới](../data/metadata/series_freshness.csv) và [nghiệm thu 17 P0](../BIZMATH_FULL_REVIEW.md).
+Lịch nguồn, lần kiểm tra gần nhất và độ trễ có thể tra ở `/api/v1/source-health`, `/api/v1/freshness` và registry. Dữ liệu NHNN nghiên cứu gồm bảy bộ JSON và một bộ PDF lãi suất. Xác nhận của chủ dự án ngày 04/12/2026 cho phép lưu trữ, xử lý, sao lưu trên Azure private và hiển thị cho thành viên được phân quyền. Việc thu thập định kỳ từ nguồn tiếp tục tuân thủ điều kiện của từng nguồn. [Biên nhận phạm vi nội bộ](../data/metadata/private_cloud_authorization.json) Số liệu theo từng định nghĩa, kỳ và tần suất có trong [bảng độ phủ](../data/metadata/historical_coverage.csv), [bảng độ mới](../data/metadata/series_freshness.csv) và [nghiệm thu 17 P0](../BIZMATH_FULL_REVIEW.md).
 
 ## Phần nội bộ có xác thực
+
+Bản hiện hành dùng PostgreSQL cho dữ liệu tài chính và NHNN, Azure Blob cho nội dung PDF/OCR. Các bảng mô tả quyền local ở checkpoint cũ được lưu làm lịch sử. [Nghiệm thu dữ liệu nội bộ](FINAL_ACCEPTANCE_REPORT.md)
 
 Trên máy vận hành, nhóm đã kiểm thử BCTC, tỷ lệ tài chính, giá cuối ngày, cơ sở cổ phiếu, sự kiện quyền, định giá, benchmark và screener bằng gói bàn giao có kiểm tra phiên bản. API kiểm thành viên và quyền của gói trước và sau truy vấn. Số liệu tài chính chi tiết, danh sách trường thiếu theo ngân hàng và bằng chứng gốc thuộc kho riêng của nhóm.
 

@@ -48,6 +48,50 @@ function pageNav(ctx,offset,length,total,step) {
   back.disabled=offset===0;next.disabled=offset+length>=total;
   return el("div",{class:"pager"},back,el("span",{},total?fmt(offset+1)+"–"+fmt(offset+length)+" / "+fmt(total):"0 quan sát"),next);
 }
+function sbvResearch(ctx) {
+  const output=el("div"), chooser=el("div");
+  const details=el("details",{class:"panel"},el("summary",{},"Quan sát nghiên cứu của Ngân hàng Nhà nước"),chooser,output);
+  const families={"1":"Tỷ giá trung tâm","404":"Giao dịch liên ngân hàng","403":"Lãi suất điều hành",
+    "382":"Tín dụng","354":"Tiền gửi khách hàng","353":"Tổng phương tiện thanh toán",
+    "363":"Nợ xấu","22":"Liên ngân hàng tuần","23":"Lãi suất huy động và cho vay"};
+  let code="", revision=0, initialized=false;
+  async function show(offset) {
+    const current=++revision;
+    output.replaceChildren(state("Đang nạp quan sát nghiên cứu…"));
+    try {
+      const data=await get("team/sbv-observations",{code,limit:25,offset},ctx.signal);
+      if(current!==revision || ctx.signal.aborted)return;
+      const prev=el("button",{type:"button",onclick:()=>show(offset-25)},"Trang trước");
+      const next=el("button",{type:"button",onclick:()=>show(offset+25)},"Trang sau");
+      prev.disabled=!offset;
+      next.disabled=offset+data.items.length>=data.total;
+      output.replaceChildren(table(data.items,[["Kỳ",r=>periodLabel(r.period)],["Giá trị",r=>fmt(r.value)],
+        ["Đơn vị",r=>term("unit",r.unit)],["Phân tổ",r=>r.dimension||"—"],
+        ["Kiểm định",r=>term("status",r.validation_status)],["Nguồn",r=>sourceLink(r.source_url,"NHNN")]],
+        "Chưa có quan sát nghiên cứu cho chuỗi này."),
+        el("div",{class:"pager"},prev,el("span",{},fmt(data.total)+" quan sát"),next));
+    } catch(error) {
+      if(!ctx.signal.aborted && current===revision)output.replaceChildren(state("Chưa thể đọc quan sát NHNN.","error"),
+        el("button",{type:"button",onclick:()=>show(offset)},"Thử lại"));
+    }
+  }
+  details.addEventListener("toggle",async()=>{
+    if(!details.open || initialized)return;
+    initialized=true;
+    try {
+      const rows=(await listing("team/sbv-series",{},ctx.signal,1000,100)).items;
+      if(!rows.length){output.replaceChildren(state("Chưa có chuỗi nghiên cứu NHNN."));return;}
+      code=rows[0].code;
+      const options=rows.map(r=>[r.code,(families[r.dataset_id]||"Chỉ tiêu NHNN")+" · "+r.code]);
+      chooser.replaceChildren(select("Chuỗi nghiên cứu NHNN","sbv_code",options,code,e=>{code=e.target.value;show(0);}));
+      await show(0);
+    } catch(error) {
+      initialized=false;
+      if(!ctx.signal.aborted)output.replaceChildren(state("Chưa thể nạp danh mục chuỗi NHNN. Đóng và mở lại để thử lại.","error"));
+    }
+  });
+  return details;
+}
 export async function overview(ctx) {
   const industry=ctx.page==="industry", f=ctx.filters, signal=ctx.signal;
   let catalog=(await listing("indicators",{},signal,400)).items;
@@ -92,6 +136,7 @@ export async function overview(ctx) {
       [state("Chưa có chỉ tiêu đại diện mẫu được duyệt phát hành.")];
     out.push(panel("Chỉ tiêu đại diện mẫu 27 ngân hàng",...content));
   }
+  if(ctx.cloudResearch && !industry)out.push(sbvResearch(ctx));
   return out;
 }
 const metricResources={roe:"ratios",roa:"ratios",npl:"ratios",casa:"ratios",cir:"ratios",credit_growth:"ratios",deposit_growth:"ratios",pe:"valuations",pb:"valuations",market_cap:"prices"};

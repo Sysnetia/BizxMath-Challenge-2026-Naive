@@ -69,8 +69,8 @@
       "mode": "text-lf"
     },
     "frontend/app.js": {
-      "sha256": "acb23348f31fc0768999912f2a54e73224692b8e75f7711738b4c6681d4e3302",
-      "bytes": 5692,
+      "sha256": "4f9f1230f32759036471eda03420f4606af350159d5fc25a9c8cf4753d9ddbad",
+      "bytes": 5808,
       "mode": "text-lf"
     },
     "frontend/components.js": {
@@ -94,13 +94,13 @@
       "mode": "text-lf"
     },
     "frontend/pages.js": {
-      "sha256": "5f6d5f9785c8660f0756749d99433288ebea64e3aa210cc5de803f184464bd35",
-      "bytes": 13594,
+      "sha256": "d52369295a6baf9a1134793394789c95618f25394e57aec2ca881f23df1737b6",
+      "bytes": 16309,
       "mode": "text-lf"
     },
     "frontend/stock-reports.js": {
-      "sha256": "c370b437e2afb758804bd6b8a78bf16e5e6d5417f1f43ecdfb53714e6c072e79",
-      "bytes": 9848,
+      "sha256": "359b99f3f847bf91d5456c02585356ed9fbf796ca69f824281a95b33f8aa5807",
+      "bytes": 12045,
       "mode": "text-lf"
     },
     "frontend/theme.css": {
@@ -139,8 +139,8 @@
       "mode": "text-lf"
     },
     "scripts/platform.ps1": {
-      "sha256": "66314874c2f6266a1089cced3270ebaf4b9129bb7cdc11b2afa08d4beb3e43a0",
-      "bytes": 3870,
+      "sha256": "d695ff78d29d077ca5324442a0fc8a4ef00aa14246e2fd585919c2f5e615aeed",
+      "bytes": 4422,
       "mode": "text-lf"
     },
     "src/__init__.py": {
@@ -179,8 +179,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
-      "sha256": "6ca4f2a2d433549e31e96f54f2c7aabe25f03bf52b19820ae8dfd1dfbb10fcd0",
-      "bytes": 24023,
+      "sha256": "1e37202b0f997fd73ef0ff181e592a1321e1cbe8ef17310b16f71ac22a9b77d6",
+      "bytes": 25636,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {
@@ -204,8 +204,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/manifest.py": {
-      "sha256": "fabd02cd9628f39c7a107b5722d233876ba9766e6f6df13adec2ba9b55e83172",
-      "bytes": 4027,
+      "sha256": "c6a0549efc2ec8536097268e45424dff1c966c1bc6dd2a56dea9c8b8a3f14385",
+      "bytes": 4070,
       "mode": "text-lf"
     },
     "src/platform_data/migrations/001.sql": {
@@ -224,13 +224,13 @@
       "mode": "text-lf"
     },
     "src/platform_data/ops.py": {
-      "sha256": "6aaedc7f33810aa69041f49544f4b0e633f46838d5eeb6d2e5b2e17b09a06a6f",
-      "bytes": 14486,
+      "sha256": "4aa610bc8633c4ba2b592fb0e6fab0581e8760a4d64587d76f8082a1a9e2239c",
+      "bytes": 14563,
       "mode": "text-lf"
     },
     "src/platform_data/postgres.py": {
-      "sha256": "e3a9742ed83955d4e4c20afb9662b04d469498d7259900ea17b3ccc35b6ece17",
-      "bytes": 4541,
+      "sha256": "fa32faca1abf9beaba6c5af100b42a600e96860f01b95baf1363b6bffe4b8055",
+      "bytes": 4877,
       "mode": "text-lf"
     },
     "src/platform_data/presentation_metadata.py": {
@@ -254,8 +254,13 @@
       "mode": "text-lf"
     },
     "src/platform_data/team_cloud_metadata.py": {
-      "sha256": "e155b417586f833cf8522a25754195bf4e69cc4e32c6000c2d31b4589cbc6b6a",
-      "bytes": 4035,
+      "sha256": "44d6beb544c4431f1417790e61f0f8cafe747c7c3f6edb223bd860edb4f4a9f7",
+      "bytes": 6610,
+      "mode": "text-lf"
+    },
+    "src/platform_data/team_drive_content.py": {
+      "sha256": "14d53e8bbcffac2b9e8c8004bf86e4c7c3ed22e4c8f87889a48c0ce8ff7ca803",
+      "bytes": 7314,
       "mode": "text-lf"
     },
     "src/platform_data/team_finance_cloud.py": {

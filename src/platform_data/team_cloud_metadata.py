@@ -1,4 +1,4 @@
-"""Read team-owned cloud metadata through authenticated research routes."""
+"""Read approved private Azure datasets through authenticated research routes."""
 import os
 from contextlib import contextmanager
 
@@ -15,7 +15,7 @@ def connection():
         raise HTTPException(503, "Chưa cấu hình kết nối danh mục nội bộ.")
     try:
         with psycopg.connect(checked_dsn(dsn)) as db:
-            db.execute("SET TRANSACTION READ ONLY")
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             db.execute("SET LOCAL ROLE bizmath_team_metadata_reader")
             db.execute("SET LOCAL statement_timeout='4s'")
             yield db
@@ -49,6 +49,45 @@ def install_routes(app, team):
     @app.get("/api/v1/team/drive-catalog")
     def drive(request: Request, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0, le=10000000)):
         return read(request, drive_page, limit, offset)
+
+    @app.get("/api/v1/team/sbv-series")
+    def sbv_series(request: Request, limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0)):
+        def series(db, limit, offset):
+            sql = " FROM bizmath_team_research.sbv_observations"
+            total = db.execute("SELECT count(DISTINCT code)" + sql).fetchone()[0]
+            # Read a single JSON document for each selected series. The JSON includes provenance
+            # and is much larger than the indexed code and period.
+            rows = db.execute("""WITH groups AS MATERIALIZED (
+                    SELECT code,min(period) AS sample,count(*) AS n FROM bizmath_team_research.sbv_observations
+                    GROUP BY code ORDER BY code LIMIT %s OFFSET %s)
+                SELECT g.code, (SELECT s.payload->>'dataset_id' FROM bizmath_team_research.sbv_observations s
+                    WHERE s.code=g.code AND s.period=g.sample LIMIT 1), g.n
+                FROM groups g ORDER BY g.code""", (limit, offset))
+            return {"items":[{"code":r[0], "dataset_id":r[1], "observations":r[2]} for r in rows],
+                    "total":total, "limit":limit, "offset":offset}
+        return read(request, series, limit, offset)
+
+    @app.get("/api/v1/team/sbv-observations")
+    def sbv(request: Request, code: str | None = Query(None, max_length=140),
+            start: str | None = Query(None, max_length=10), end: str | None = Query(None, max_length=10),
+            limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0, le=10000000)):
+        if start and end and start > end:
+            raise HTTPException(422, "Kỳ đầu phải trước hoặc bằng kỳ cuối.")
+
+        def observations(db, limit, offset):
+            conditions, params = [], []
+            for clause, value in (("code=%s", code), ("period>=%s", start), ("period<=%s", end)):
+                if value:
+                    conditions.append(clause)
+                    params.append(value)
+            base = " FROM bizmath_team_research.sbv_observations"
+            if conditions:
+                base += " WHERE " + " AND ".join(conditions)
+            total = db.execute("SELECT count(*)" + base, params).fetchone()[0]
+            records = db.execute("SELECT payload" + base + " ORDER BY period DESC,code,ordinal LIMIT %s OFFSET %s",
+                                 [*params, limit, offset])
+            return {"items":[r[0] for r in records], "total":total, "limit":limit, "offset":offset}
+        return read(request, observations, limit, offset)
 
     @app.get("/api/v1/team/finance-coverage")
     def finance(request: Request, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0, le=10000000)):

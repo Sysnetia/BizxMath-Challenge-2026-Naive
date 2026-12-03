@@ -1,0 +1,108 @@
+{
+  "observed_at": "2026-12-03T21:54:16.147526+00:00",
+  "policy_id": "owner-private-azure-20261204",
+  "local_data_tree": {
+    "files": 2987,
+    "logical_bytes": 3627462533
+  },
+  "postgres": {
+    "logical_database_bytes": 378592279,
+    "economic_observations": 5230,
+    "finance_edition": "4c72999f24fa2a24c87bf68448217a13026fe280bbb3b8d8ed5c97c108d15c9c",
+    "financial_groups": {
+      "actions": {
+        "values": 7,
+        "missing": 0
+      },
+      "financials": {
+        "values": 4011,
+        "missing": 147
+      },
+      "market_cap": {
+        "values": 14632,
+        "missing": 105216
+      },
+      "prices": {
+        "values": 251967,
+        "missing": 47653
+      },
+      "quotes": {
+        "values": 27,
+        "missing": 0
+      },
+      "ratios": {
+        "values": 2916,
+        "missing": 945
+      },
+      "shares": {
+        "values": 62116,
+        "missing": 57732
+      },
+      "valuations": {
+        "values": 8555,
+        "missing": 231141
+      },
+      "valuation-windows": {
+        "values": 180,
+        "missing": 468
+      },
+      "volume": {
+        "values": 59862,
+        "missing": 62
+      }
+    },
+    "benchmarks": 170,
+    "sbv_edition": "7b9129cac9b5df0885f76401c33f27e9c0dda7b44ffec6495e2c8b87718c24ec",
+    "sbv_observations": 42694,
+    "sbv_series": 59,
+    "public_role_private_schema_access": {
+      "research": false,
+      "finance": false,
+      "drive": false
+    }
+  },
+  "drive": {
+    "manifest_sha256": "5c878360060ea4dd27ddfa9fd63f045e947449c6bc4a37fe8652c99c99b46bc5",
+    "references": 594,
+    "content_objects": 593,
+    "files_by_mime": {
+      "text/markdown": 296,
+      "application/pdf": 298
+    },
+    "unique_bytes": 2575999969,
+    "logical_bytes": 2595308568,
+    "manifest_bytes": 366918
+  },
+  "source_archive": {
+    "distinct_bytes": 303398116,
+    "excluded": {
+      "non_payload_or_sensitive_path": 706
+    },
+    "files": 1457,
+    "inputs": "1c8720173c674b1717fc5e0db83a76c2b9b43df08193962929ca9f567c77377b",
+    "manifest": "360c7b974b378e3407486952e163299490d5fd5464febafb9aaba08147198494",
+    "manifest_bytes": 547325,
+    "policy_id": "owner-private-azure-20261204",
+    "unique_objects": 1209
+  },
+  "azure_blob_current": {
+    "raw-data": {
+      "blobs": 1071,
+      "bytes": 256897991
+    },
+    "documents": {
+      "blobs": 335,
+      "bytes": 2617755416
+    },
+    "processed": {
+      "blobs": 385,
+      "bytes": 46690357
+    },
+    "metadata": {
+      "blobs": 74,
+      "bytes": 5012461
+    }
+  },
+  "current_blob_count": 1865,
+  "current_blob_bytes": 2926356225
+}

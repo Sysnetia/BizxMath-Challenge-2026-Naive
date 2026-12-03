@@ -1,5 +1,12 @@
 # BIZMATH · Workspace public cho Designer
 
+## Mở bản nghiên cứu nội bộ
+
+Trên máy đã cấp quyền, mở [BIZMATH-Research.bat](../../BIZMATH-Research.bat). Phiên đăng nhập của thành viên quyết định quyền đọc. Ở chế độ PostgreSQL, năm màn hình dùng bộ dữ liệu kinh tế và tài chính đã phát hành trên Azure. Trong Thư viện báo cáo, chọn bản gốc PDF hoặc kết quả OCR để mở nội dung từ Blob private. Tệp và dữ liệu tài chính chỉ được trả qua API nội bộ có xác thực.
+
+Máy ngoài nhóm có thể sử dụng bản public theo hướng dẫn dưới đây. Nếu máy nội bộ báo lỗi kết nối, operator kiểm tra IP, reader PostgreSQL và danh tính đọc Blob trên máy phục vụ. Designer chỉ cần quyền thành viên. [Hướng dẫn vận hành](../DATABASE_HANDOVER.md)
+
+
 Trên Windows có Python 3.12, mở PowerShell tại thư mục chứa `BIZMATH.bat` và chạy:
 
 ```powershell

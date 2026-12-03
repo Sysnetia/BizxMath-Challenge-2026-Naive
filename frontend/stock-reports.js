@@ -1,5 +1,5 @@
 import {get,listing} from "./api.js";
-import {el,panel,state,fact,select,input,paged,sourceLink,chart,fmt,periodStamp} from "./components.js";
+import {el,panel,state,fact,select,input,paged,table,sourceLink,chart,fmt,periodStamp} from "./components.js";
 import {form,bankingBenchmarks} from "./pages.js";
 import {amount,fold,periodLabel,quarters,term} from "./locale.js";
 import {definitionCell} from "./glossary.js";
@@ -90,6 +90,38 @@ function quarter(period) {
   const m=/^\d{4}-(0[1-9]|1[0-2])(?:$|-)/.exec(s);
   return m?String(Math.ceil(Number(m[1])/3)):"";
 }
+function driveOriginals(signal) {
+  const content=el("div"),search=el("input",{type:"search","aria-label":"Tìm tệp theo tên hoặc đường dẫn"});
+  const kind=el("select",{"aria-label":"Định dạng tệp"},el("option",{value:""},"Tất cả định dạng"),
+    el("option",{value:"pdf"},"PDF gốc"),el("option",{value:"ocr"},"Văn bản OCR"));
+  const filters=el("form",{class:"filter-grid",onsubmit:e=>{e.preventDefault();load(0);}},
+    kind,search,el("button",{type:"submit"},"Tìm tệp"));
+  const details=el("details",{class:"panel"},el("summary",{},"Kho PDF và OCR nội bộ trên Azure"),filters,content);
+  let version=0, loaded=false;
+  async function load(offset) {
+    const current=++version;
+    content.replaceChildren(state("Đang nạp danh mục bản gốc…"));
+    try {
+      const data=await get("team/drive-originals",{kind:kind.value,search:search.value,offset,limit:25},signal);
+      if(signal.aborted || current!==version)return;
+      const back=el("button",{type:"button",onclick:()=>load(offset-25)},"Trang trước");
+      const next=el("button",{type:"button",onclick:()=>load(offset+25)},"Trang sau");
+      back.disabled=offset===0;next.disabled=offset+data.items.length>=data.total;
+      content.replaceChildren(table(data.items,[["Đường dẫn","path"],["Phiên bản","version"],
+        ["Dung lượng",r=>fmt(r.size)+" byte"],["Bản gốc",r=>el("a",{
+          href:"/api/v1/team/drive-originals/"+encodeURIComponent(data.manifest_sha256)+"/"+encodeURIComponent(r.drive_file_id),
+          download:""},"Tải "+(r.mime_type==="application/pdf"?"PDF":"văn bản OCR"))]],
+        "Chưa có bản gốc phù hợp trong ấn bản đã phát hành."),
+        el("div",{class:"pager"},back,el("span",{},fmt(data.total)+" tệp"),next));
+    } catch {
+      if(!signal.aborted && current===version)content.replaceChildren(state("Chưa thể nạp kho bản gốc.","error"),
+        el("button",{type:"button",onclick:()=>load(offset)},"Thử lại"));
+    }
+  }
+  details.addEventListener("toggle",()=>{if(details.open && !loaded){loaded=true;load(0);}});
+  return details;
+}
+
 export async function reports(ctx) {
   const f=ctx.filters,s=ctx.signal;
   const [catalog,banks]=await Promise.all([listing("reports",{},s,2000,500),listing("banks",{},s,100)]);
@@ -106,5 +138,5 @@ export async function reports(ctx) {
     (!f.year||String(r.reference_period).startsWith(f.year))&& (!f.quarter||quarter(r.reference_period)===f.quarter)&&
     (!f.type||r.report_type===f.type)&&(!f.publisher||r.publisher===f.publisher)&&
     [r.title,r.publisher,r.report_type,term("report",r.report_type),term("publisher",r.publisher)].some(v=>fold(v).includes(needle)));
-  return [panel("Danh mục tài liệu",paged(rows,refCols,"Không có tài liệu đáp ứng bộ lọc.",fmt(rows.length)+" ấn bản phù hợp"+(catalog.total>catalog.items.length?" trong "+fmt(catalog.items.length)+" ấn bản đã nạp":"")))];
+  return [...(ctx.cloudResearch?[driveOriginals(s)]:[]),panel("Danh mục tài liệu",paged(rows,refCols,"Không có tài liệu đáp ứng bộ lọc.",fmt(rows.length)+" ấn bản phù hợp"+(catalog.total>catalog.items.length?" trong "+fmt(catalog.items.length)+" ấn bản đã nạp":"")))];
 }

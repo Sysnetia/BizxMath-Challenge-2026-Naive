@@ -92,7 +92,8 @@ class QuerySession:
 
 
 class PostgresReader:
-    def __init__(self, dsn):
+    def __init__(self, dsn, *, team=False):
+        self.team = team
         self.pool = ConnectionPool(checked_dsn(dsn), min_size=0, max_size=4, timeout=5,
                                    kwargs={"connect_timeout": 4, "row_factory": api_rows}, open=True)
 
@@ -101,8 +102,13 @@ class PostgresReader:
         try:
             with self.pool.connection() as db, db.transaction():
                 db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-                db.execute("SET LOCAL ROLE bizmath_api")
-                db.execute("SET LOCAL search_path = pg_catalog,bizmath")
+                if self.team:
+                    db.execute("SET LOCAL ROLE bizmath_team_metadata_reader")
+                    db.execute("SET LOCAL search_path = pg_catalog,bizmath_team_finance")
+                    db.execute("SET LOCAL statement_timeout='12s'")
+                else:
+                    db.execute("SET LOCAL ROLE bizmath_api")
+                    db.execute("SET LOCAL search_path = pg_catalog,bizmath")
                 db.execute("SET LOCAL TIME ZONE 'UTC'")
                 yield QuerySession(db)
         except (PoolTimeout, psycopg.OperationalError, psycopg.errors.InsufficientPrivilege,
