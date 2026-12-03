@@ -6,7 +6,7 @@ BIZMATH is a Vietnamese economic and financial data platform developed by Team E
 
 Read `README.md` for the project direction. Treat its architecture and technology choices as proposals unless they are already implemented.
 
-The 17 P0 economic targets are defined in `src/data_collection/indicator_inventory.py` (`TARGETS`). Total mobilized funding growth is archived. The nine financial benchmarks use the team's 27-bank data contract. Private calculations may run on traceable, validated inputs. Publication requires a separately approved immutable release with rights for each input and derived field.
+The 17 P0 economic targets are defined in `src/data_collection/indicator_inventory.py` (`TARGETS`). Total mobilized funding growth is archived. The seven MVP benchmarks are CASA, NPL, ROA, ROE, CIR, credit growth and deposit growth for the 27-bank data contract. Preserve NIM and CAR as deferred definitions. Private calculations may run on traceable, validated inputs. Publication requires a separately approved immutable release with rights for each input and derived field.
 
 ## Working in this repository
 
