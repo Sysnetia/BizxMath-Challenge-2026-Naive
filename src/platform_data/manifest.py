@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "data/metadata/platform_release_manifest.json"
 SOFTWARE = (
     "data/metadata/indicator_dictionary.json", "src/platform_data/indicator_dictionary.py",
-    "src/platform_data/presentation_metadata.py", "frontend/locale.js", "frontend/glossary.js",
-    "LICENSE", "BIZMATH.bat", "scripts/platform.ps1", "scripts/cloud_workflow.py", "scripts/db_session.ps1", "requirements-postgres.txt", "requirements.txt", "requirements-platform.txt", "src/__init__.py",
+    "src/platform_data/presentation_metadata.py", "src/platform_data/team_cloud_metadata.py",
+    "src/platform_data/team_finance_cloud.py", "frontend/locale.js", "frontend/glossary.js",
+    "LICENSE", "BIZMATH.bat", "scripts/platform.ps1", "scripts/cloud_workflow.py", "scripts/db_session.ps1", "scripts/operator_ip.py", "requirements-postgres.txt", "requirements.txt", "requirements-platform.txt", "src/__init__.py",
     "src/data_collection/__init__.py", "src/data_collection/pipeline_release.py",
     "src/data_collection/macro_http.py", "src/preprocessing/__init__.py",
     "src/preprocessing/bank_benchmarks.py",

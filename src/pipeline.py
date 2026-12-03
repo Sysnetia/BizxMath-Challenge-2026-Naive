@@ -32,6 +32,7 @@ DEPENDENCIES = {
     "statement_tables": ["financial_inbox"],
     "statement_pdf_replay": ["financial_catalog"],
     "financial_catalog": ["google_drive"], "drive_oauth": ["google_drive"],
+    "drive_cloud_catalog": ["financial_catalog", "rights"],
     "financial_archive_plan": ["google_drive", "rights"],
     "sync-azure": ["quality_release", "rights", "cost_approval"],
 }
@@ -511,6 +512,15 @@ def execute(args):
                 stage("drive", drive, skip_completed=True)
                 from .ingestion import financial_catalog
                 stage("financial_catalog", lambda: financial_catalog.sync(data))
+                # An operator's first successful publication enrolls this specific private data directory.
+                if (record.get("scheduler_invocation") and
+                        (data / "raw/pipeline/drive_cloud_catalog/verified.json").is_file()):
+                    from .ingestion import drive_cloud_catalog
+                    stage("drive_cloud_catalog", lambda: drive_cloud_catalog.publish_current(
+                        data, max_requests=max(0, budget - meter.summary()["request_count"]),
+                        max_download_bytes=max(0, int(config.get("drive_max_bytes", 0))
+                                               - record["stages"]["drive"].get("download_bytes", 0))))
+
                 from .preprocessing.drive_statement_replay import update_cached
                 stage("statement_pdf_replay", lambda: update_cached(data))
                 from .ingestion import financial_inbox
@@ -557,6 +567,10 @@ def execute(args):
             if grant.is_file() or private_db.is_file():
                 from .platform_data.research import sync as sync_research
                 stage("research_database", lambda: sync_research(data, private_db))
+                if record.get("scheduler_invocation") and mode not in ("rebuild", "reconcile"):
+                    from scripts import team_finance_coverage
+                    if (data / team_finance_coverage.RECEIPT).is_file():
+                        stage("team_finance_coverage", lambda: team_finance_coverage.transfer(data, scheduled=True))
             if mode not in ("rebuild", "reconcile"):
                 def scheduled_sync():
                     plan_id = config.get("azure_approved_snapshot")

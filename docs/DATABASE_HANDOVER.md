@@ -124,3 +124,9 @@ python -m scripts.postgres_fx_trial --previous-data $previousData --candidate-da
 ```
 
 Người vận hành đối chiếu thông số mới nhất, chụp trạng thái trước thử, áp dụng grant và lịch trong plan khi các điều kiện khớp. Sequence tiêu thụ quyền đọc trước lần truy cập Blob đầu tiên, kể cả khi giao dịch rollback hoặc mất kết nối. Replay dùng receipt đã commit và đọc lại 0 byte từ Blob. Sau khi job kết thúc hoặc hết hạn, chạy cleanup trong plan và xác minh grant, đăng ký tài khoản và job đã được thu hồi. Giữ lại biên nhận, số dòng, release API/SSE cùng CPU, RAM và CPU credits để quyết định chuyển lịch.
+
+### Kết nối PostgreSQL khi địa chỉ IPv4 của operator thay đổi
+
+Trên Windows, chạy `./scripts/platform.ps1 firewall-check` để so sánh IPv4 hiện tại với quy tắc `operator-single-ip` của server. Khi IP đổi, operator có quyền cập nhật quy tắc có thể chạy `./scripts/platform.ps1 firewall-update`. Công cụ dùng phiên Azure CLI hiện hành, xác nhận IPv4 từ hai dịch vụ HTTPS và đọc lại quy tắc sau khi thay đổi. Kết quả `MATCH` nghĩa là địa chỉ đã khớp. Việc chỉnh quy tắc có thể cần một khoảng thời gian ngắn để có hiệu lực.
+
+Các phiên PostgreSQL do `scripts/db_session.ps1` mở chạy kiểm tra chỉ đọc trước khi nạp thông tin đăng nhập. Khi thiếu quyền đọc cấu hình Azure, công cụ thử đường TCP hiện có và tiếp tục xác thực cơ sở dữ liệu bằng TLS verify-full nếu kết nối được. Designer có thể dùng bản offline hoặc giao diện nghiên cứu đã được cấp quyền. Quyền thay đổi firewall thuộc operator.
