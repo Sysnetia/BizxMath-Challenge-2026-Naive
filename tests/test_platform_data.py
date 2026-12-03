@@ -65,3 +65,46 @@ class PlatformTests(unittest.TestCase):
             sync(self.data,self.db)
         self.assertEqual(self.client.get("/api/v1/release").json()["release_id"],changed["release_id"])
         self.assertGreater(self.client.get("/api/v1/observations?limit=1").json()["total"],5000)
+
+    def test_report_edition_controls_preview_and_text_status(self):
+        # Synthetic document bytes in temporary storage only. Exercise two edition
+        # records sharing an original with different permission to serve it.
+        raw=b"%PDF-1.4\n% test fixture\n%%EOF\n"
+        sha=hashlib.sha256(raw).hexdigest()
+        path=self.data/"metadata/document_catalog.csv"
+        with path.open(encoding="utf-8-sig",newline="") as stream:
+            records=list(csv.DictReader(stream))
+        sample=next(r for r in records if r["rights_status"]=="commercial_cc_by")
+        fields=sample.keys()
+        allowed={**sample,"document_id":"fixture-approved","version":"1","sha256":sha,
+                 "file_size":str(len(raw)),"storage_reference":f"data/raw/reports/objects/{sha}.pdf",
+                 "conversion_status":"native_page_json"}
+        held={**allowed,"document_id":"fixture-held","rights_status":"metadata_only"}
+        with path.open("w",encoding="utf8",newline="") as stream:
+            writer=csv.DictWriter(stream,fieldnames=fields)
+            writer.writeheader()
+            writer.writerows([*records,allowed,held])
+        sync(self.data,self.db)
+        policy="metadata/report_sources.json"
+        (self.data/policy).write_bytes((BASE/policy).read_bytes())
+        binary=self.data/"raw/reports/objects"/(sha+".pdf")
+        binary.parent.mkdir(parents=True); binary.write_bytes(raw)
+        with patch("src.platform_data.api.ROOT",self.data.parent), TestClient(create_app(self.db,data_dir=self.data)) as client:
+            items=client.get("/api/v1/reports",params={"limit":500}).json()["items"]
+            approved=next(r for r in items if r["document_id"]=="fixture-approved")
+            restricted=next(r for r in items if r["document_id"]=="fixture-held")
+            self.assertEqual(approved["ocr_status"],"native_text")
+            self.assertEqual(restricted["ocr_status"],"unverified")
+            self.assertNotIn("pdf_path",restricted)
+            url=approved["pdf_path"]
+            for preview,disposition in ((False,"attachment"),(True,"inline")):
+                response=client.get(url,params={"preview":preview})
+                self.assertEqual(response.content,raw)
+                self.assertTrue(response.headers["content-disposition"].startswith(disposition+";"))
+                self.assertEqual(response.headers["cache-control"],"no-store")
+                self.assertEqual(client.get(url.replace("fixture-approved","fixture-held"),
+                                            params={"preview":preview}).status_code,404)
+            binary.write_bytes(raw.replace(b"1.4",b"1.5"))
+            self.assertEqual(client.get(url,params={"preview":True}).status_code,503)
+            binary.unlink()
+            self.assertEqual(client.get(url).status_code,404)

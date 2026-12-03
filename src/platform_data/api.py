@@ -186,41 +186,49 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
             return render(r)
     def document_index(db):
         directory=(Path(data_dir or ROOT/"data")/"raw/reports/objects").resolve()
-        if not directory.is_dir():
-            return {}
-        from collections import Counter
         from .etl import rows
-        from src.data_collection.azure_sync import cleared_documents
         catalog=ROOT/"data/metadata/document_catalog.csv"
         digest=json.loads(db.execute("SELECT inputs_json FROM releases ORDER BY seq DESC LIMIT 1").fetchone()[0]).get("metadata/document_catalog.csv")
         content=catalog.read_bytes()
         if hashlib.sha256(content).hexdigest()!=digest:
             return {}
-        approved=cleared_documents(catalog,Counter())
+        catalog_rows=list(rows(content))
+        approved={}
+        if directory.is_dir() and (ROOT/"data/metadata/report_sources.json").is_file():
+            from collections import Counter
+            try:
+                from src.data_collection.azure_sync import cleared_document_editions
+                approved=cleared_document_editions(catalog_rows,Counter())
+            except ModuleNotFoundError:
+                # The portable public runtime can show the catalog without archive tooling.
+                pass
         result={}
-        for row in rows(content):
-            sha=row["sha256"]
-            if sha not in approved:
-                continue
-            candidate=directory/(sha+".pdf")
-            if candidate.resolve()!=candidate or not candidate.is_file():
-                continue
-            result[(row["document_id"],row["version"])]=(candidate,row)
+        for row in catalog_rows:
+            edition=(row["document_id"],row["version"])
+            sha=approved.get(edition)
+            path=None
+            if sha:
+                candidate=directory/(sha+".pdf")
+                if candidate.resolve()==candidate and candidate.is_file():
+                    path=candidate
+            result[edition]=(path,row)
         return result
 
     @app.get(base+"/documents/{document_id}/{version}/pdf")
-    def pdf(document_id:str,version:str):
+    def pdf(document_id:str,version:str,preview:bool=False):
         with read() as db:
             entry=document_index(db).get((document_id,version))
-            if entry is None:
+            if entry is None or entry[0] is None:
                 raise HTTPException(404,"This edition has no approved local copy")
             path,row=entry
             raw=path.read_bytes()
             if (len(raw)!=int(row["file_size"]) or not raw.startswith(b"%PDF-")
                     or hashlib.sha256(raw).hexdigest()!=row["sha256"]):
                 raise HTTPException(503,"Document checksum failed")
+            disposition="inline" if preview else "attachment"
             return Response(raw,media_type="application/pdf",headers={"Cache-Control":"no-store",
-                            "Content-Disposition":"attachment; filename="+row["sha256"]+".pdf",
+                            "Content-Disposition":disposition+"; filename="+row["sha256"]+".pdf",
+                            "Content-Security-Policy":"frame-ancestors 'none'",
                             "X-Content-Type-Options":"nosniff"})
 
     @app.get(base+"/financial-series")
@@ -349,8 +357,8 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 where = (" WHERE "+" AND ".join(filters)) if filters else ""
                 tag='"'+hashlib.sha256((rel["release_id"]+str(request.url.path)+"?"+str(request.url.query)).encode()).hexdigest()+'"'
                 headers={"ETag":tag,"Cache-Control":"no-store" if financial else "no-cache"}
-                if table=="report_library": headers["Cache-Control"]="no-store"
-                if not private and table!="report_library" and request.headers.get("if-none-match")==tag: return Response(status_code=304,headers=headers)
+                if resource=="reports": headers["Cache-Control"]="no-store"
+                if not private and resource!="reports" and request.headers.get("if-none-match")==tag: return Response(status_code=304,headers=headers)
                 total=db.execute("SELECT count(*) FROM "+table+where,parameters).fetchone()[0]
                 rr=db.execute("SELECT * FROM "+table+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",[*parameters,limit,offset])
                 items=[render(r) for r in rr]
@@ -358,11 +366,21 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                     from urllib.parse import quote
                     available=document_index(db)
                     for item in items:
-                        entry=available.get((item["document_id"],item["version"]))
-                        if entry:
+                        item["ocr_status"]="unverified"
+                        entry=available.get((item["document_id"],item["version"])) if not item.get("symbol") else None
+                        if entry is None:
+                            continue
+                        path,record=entry
+                        if record["download_status"]!="archived" or record["rights_status"]=="metadata_only":
+                            continue
+                        if record["conversion_status"]=="native_page_json":
+                            item["ocr_status"]="native_text"
+                        elif record["extraction_status"]=="ocr_review_required":
+                            item["ocr_status"]="review_required"
+                        if path:
                             item["pdf_path"]=base+"/documents/"+quote(item["document_id"],safe="")+"/"+quote(item["version"],safe="")+"/pdf"
-                            item["attribution"]=entry[1]["attribution"]
-                            item["license_url"]=entry[1]["rights_url"]
+                            item["attribution"]=record["attribution"]
+                            item["license_url"]=record["rights_url"]
                 return JSONResponse({"items":items,"total":total,"limit":limit,"offset":offset},headers=headers)
         return page
     for resource in RESOURCES:

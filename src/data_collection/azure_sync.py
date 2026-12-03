@@ -119,6 +119,11 @@ def cleared_documents(catalog_path, excluded):
         return set()
     with catalog_path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
+    return set(cleared_document_editions(rows, excluded).values())
+
+
+def cleared_document_editions(rows, excluded):
+    """Return permission for each specific catalog edition and original."""
     latest = {}
     for row in rows:
         doc = row["document_id"]
@@ -136,7 +141,7 @@ def cleared_documents(catalog_path, excluded):
                 and row.get("rights_evidence", "").startswith(wb_policy["api"] + "/core/items/")
                 and bool(row.get("attribution")))
 
-    cleared = set()
+    cleared = {}
     for row in rows:
         if not permitted(latest[row["document_id"]]) or row["download_status"] != "archived" or not permitted(row):
             excluded["metadata_only_or_unapproved_document"] += 1
@@ -145,7 +150,7 @@ def cleared_documents(catalog_path, excluded):
         relative = f"data/raw/reports/objects/{digest}.pdf"
         if row["storage_reference"] != relative or route(relative) != "documents":
             raise ValueError("Unexpected document archive reference")
-        cleared.add(digest)
+        cleared[(row["document_id"], row["version"])] = digest
     return cleared
 
 

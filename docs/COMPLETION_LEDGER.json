@@ -201,7 +201,19 @@
         "api_observations_verified": 5181,
         "new_keys": 0,
         "downstream_recomputed": [],
-        "new_cloud_release": false
+        "new_cloud_release": false,
+        "historical_predecessor_replay": {
+          "observation_period_added": "2026-12-03",
+          "real_new_keys": 1,
+          "prior": "restored December 2 observations plus replay state reconstructed from archived source evidence",
+          "mvp_rows": 5054,
+          "supporting_rows": 176,
+          "validated_pdf": 49,
+          "network": "disabled"
+        },
+        "verified_commit": "b40e7b79ae67802717d9fae365bdc247c7060675",
+        "merged_pr": 32,
+        "ci_run_id": 47166033652
       }
     },
     {
@@ -583,7 +595,16 @@
       "dependencies": [],
       "verification_date": "2026-12-04",
       "merge_status": "main via PRs 29 and 30",
-      "remaining_blocker": null
+      "remaining_blocker": null,
+      "edition_access_20261204": {
+        "public_editions": 118,
+        "native_text": 19,
+        "ocr_unverified": 99,
+        "preview_download_sha_matches": 38,
+        "standalone_pdf_links_without_originals": 0,
+        "platform_tests_passed": 3,
+        "storage_tests_passed": 12
+      }
     },
     {
       "task_id": "postgres-fx-worker-v1",
