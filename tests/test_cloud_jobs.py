@@ -41,6 +41,14 @@ class FxCheckpointTests(unittest.TestCase):
         self.assertEqual(self.fetch.call_count, 1)
         self.assertFalse(self.cloud.store)
 
+    def test_interruption_cannot_spend_the_daily_source_budget_twice(self):
+        self.fetch.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            jobs.stage_fx(self.cloud, self.now, limit=135168, fetch=self.fetch, daily_budget=True)
+        result = jobs.stage_fx(self.cloud, self.now, limit=135168, fetch=self.fetch, daily_budget=True)
+        self.assertEqual(result["status"], "REQUEST_BUDGET_USED")
+        self.assertEqual(self.fetch.call_count, 1)
+
     def test_wrong_period_and_weekend(self):
         self.fetch.return_value = ("fixture", self.fixture.replace(b"2026-12-02", b"2026-12-10"))
         with self.assertRaisesRegex(ValueError, "requested period"):

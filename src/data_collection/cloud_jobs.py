@@ -84,7 +84,7 @@ def check_checkpoint(service, client, day):
     return {"status": "ALREADY_STAGED", "requested_end": day, "raw_sha256": raw}
 
 
-def stage_fx(service, now, *, limit, fetch=fetch_window):
+def stage_fx(service, now, *, limit, fetch=fetch_window, daily_budget=False):
     spec = norges_fx.SPEC
     policy = json.loads(norges_fx.REGISTRY.read_bytes())["operational_sources"]["sources"]["norges_fx"]
     if (policy["mode"] != "scheduled" or not blob.cloud_allowed(spec)
@@ -101,6 +101,16 @@ def stage_fx(service, now, *, limit, fetch=fetch_window):
         checkpoint = service.get_blob_client("metadata", FX_CHECKPOINTS + str(day) + ".json")
         if checkpoint.exists():
             return check_checkpoint(service, checkpoint, str(day))
+        if daily_budget:
+            # Reserve before contacting the provider. A failed run consumes this day's
+            # request; the next eligible window still overlaps the missing date.
+            marker = str(day).encode("ascii")
+            if limit < len(marker) + MAX_RECEIPT:
+                raise ValueError("Insufficient budget for the FX checkpoint")
+            attempt = service.get_blob_client("metadata", FX_CHECKPOINTS + "attempts/" + str(day))
+            if attempt.exists() or not blob.put(attempt, marker, blob.sha(marker)):
+                return {"status": "REQUEST_BUDGET_USED", "requested_end": str(day)}
+            limit -= len(marker)
     url, payload = fetch(start, day)
     pairs = norges_fx.quotes(payload)
     if any(not str(start) <= period <= str(day) for period in pairs):
@@ -118,7 +128,8 @@ def stage_fx(service, now, *, limit, fetch=fetch_window):
     if service is None:
         return {"status": "PREVIEW", **receipt}
     raw = service.get_blob_client("raw-data", FX_OBJECTS + digest)
-    blob.put(raw, payload, digest)
+    if not raw.exists():
+        blob.put(raw, payload, digest)
     blob.verified_read(raw, digest, len(payload))
     blob.put(checkpoint, content, blob.sha(content))
     saved = check_checkpoint(service, checkpoint, str(day))
@@ -145,7 +156,7 @@ def run(args):
         if not args.apply:
             return stage_fx(None, now, limit=args.max_bytes)
         with blob.connect(("metadata", "raw-data")) as service:
-            return stage_fx(service, now, limit=args.max_bytes)
+            return stage_fx(service, now, limit=min(args.max_bytes, MAX_FX_BYTES + MAX_RECEIPT), daily_budget=True)
     except AzureError as exc:
         # SDK detail can contain signed request URLs or authentication information.
         raise RuntimeError(f"Azure request failed ({type(exc).__name__})") from None
