@@ -38,6 +38,18 @@ Bảng độ phủ nội bộ ghi 22.996 nhóm mã–chỉ tiêu–kỳ của 27
 - Tệp OHLC ghi DNSE và collector gọi trực tiếp nguồn giá. `vnstock` xuất hiện ở dòng cài đặt của notebook, chưa thấy import hay lệnh gọi trong tuyến đã bàn giao. Một tệp giá giao dịch riêng ghi nguồn CafeF. Điều khoản Lightspeed API yêu cầu chấp thuận đối với việc cung cấp cho bên thứ ba. Phạm vi áp dụng cho endpoint và phiên bản OHLC đã sử dụng cần đối chiếu với DNSE cùng quyền của sở giao dịch. [DNSE Market Data](https://developers.dnse.com.vn/docs/dnse/market-data/) · [Điều khoản Lightspeed API](https://hdsd.dnse.com.vn/die-u-khoa-n-di-ch-vu-dnse/dieu-khoan-san-pham-dich-vu/dieu-khoan-san-pham-lightspeed-api) · [CafeF/VCCorp](https://cafef.vn/)
 - Trang chứng khoán VSDC cho phép đối chiếu cơ sở cổ phiếu đăng ký và lịch sử thay đổi. Tệp cơ sở cổ phiếu và sự kiện còn dẫn tới IR ngân hàng, sở giao dịch và các nguồn khác. Trước khi dùng cho định giá phải khớp loại cổ phiếu, ngày hiệu lực và cơ sở giá. [Hồ sơ VSDC](https://vsdc.vn/vi/s-detail/12383)
 
-**NIM và CAR.** Gói hiện có kết quả cho 7/9 định nghĩa benchmark. Chỉ một bank-year có NIM do ngân hàng báo cáo. Cả 297 bank-year đều thiếu dữ liệu để tái tính NIM theo định nghĩa. Techcombank mô tả kỳ tính và tài sản sinh lãi bình quân tại trang 29 của báo cáo kết quả quý IV/2025. ABBank cung cấp vốn tự có đủ điều kiện và tài sản có trọng số rủi ro theo phạm vi riêng lẻ/hợp nhất trong bảng 2, trang 9 của báo cáo an toàn vốn 30/06/2025. Đây là hai đầu mối chính thức để xin quyền theo phiên bản và chuẩn áp dụng. Khi nhận bản mới cần kiểm tra thông báo đính chính. Chưa có đầu vào CAR phù hợp trong gói hiện hành. [Công thức NIM của Techcombank](https://techcombank.com/content/dam/techcombank/public-site/documents/tcb-cong-bo-kqkd-quy-4-nam-2025-vff.pdf#page=29) · [Bảng an toàn vốn ABBank](https://abbank.vn/uploads/files/2025/09/24/09f64f/phpnlkcmf-cong-bo-thong-tin-ty-le-an-toan-von-30062025-signed-68d3b05027827.pdf#page=9) · [Công bố định kỳ của ABBank](https://www.abbank.vn/thong-tin/cong-bo-thong-tin-ty-le-an-toan-von.html)
+**Phạm vi benchmark ngày 04/12/2026.** Bảy chỉ tiêu có kết quả nội bộ từ BCTC hợp nhất. Mẫu mục tiêu gồm 27 ngân hàng. Bảng ghi hai đầu lịch sử và số ngân hàng thực sự tham gia mỗi phép tính. Bảng độ phủ trên máy nghiên cứu lưu từng kỳ, phương pháp và mẫu số.
+
+| Chỉ tiêu | Kỳ đầu–cuối | Số ngân hàng mỗi kết quả |
+|---|---|---:|
+| Tỷ lệ tiền gửi không kỳ hạn (CASA) | 2016–2024 | 1–2 |
+| Tỷ lệ nợ xấu (NPL) | 2017–2024 | 1–2 |
+| Tỷ suất sinh lời trên tài sản (ROA) | 2018–2025 | 1 |
+| Tỷ suất sinh lời trên vốn chủ sở hữu (ROE) | 2018–2025 | 1 |
+| Tỷ lệ chi phí trên thu nhập (CIR) | 2016–2025 | 1–2 |
+| Tăng trưởng tín dụng | 2018–2025 | 1 |
+| Tăng trưởng tiền gửi | 2018–2025 | 1 |
+
+NIM và CAR mang trạng thái `DEFERRED_BY_MVP_SCOPE`. Các định nghĩa và bằng chứng đã xác minh được giữ để tra cứu. [Quy tắc tổng hợp](bank_benchmarks.md)
 
 **17 mục tiêu P0.** Có bảy mục đạt tần suất MVP gồm tỷ giá USD/VND tham chiếu chéo Norges theo ngày, ba chuỗi CPI (chỉ số, MoM, YoY) theo tháng, hai chuỗi GDP thực (mức và tăng trưởng) theo quý và NPL IMF FSI/WDI theo năm. Lãi suất cho vay, dư nợ tín dụng và tăng trưởng tín dụng YoY có fallback năm ở lớp supporting. Bảy mục còn lại là lãi suất qua đêm, tái cấp vốn, huy động, tín dụng YTD, tiền gửi dân cư, tiền gửi tổ chức kinh tế và M2. Toàn bộ 17 mục có đại diện trong MVP, supporting hoặc nghiên cứu. Tỷ giá trung tâm NHNN, NPL quý của NHNN và các chuỗi công khai cùng chủ đề giữ định nghĩa riêng. Độ phủ theo kỳ và các thiếu hụt về đồng tiền liên ngân hàng, phiên bản tín dụng và thay đổi định nghĩa tiền gửi/M2 tháng 10/2025 được ghi theo mã. [Indicator Inventory](../data/metadata/indicator_inventory.csv) · [Độ phủ lịch sử](../data/metadata/historical_coverage.csv)

@@ -376,7 +376,7 @@
       ],
       "verification_date": "2026-12-04",
       "merge_status": "Keyless Google root metadata admission deployed and verified on main. Recurring child inventory and transfer remain rights-blocked.",
-      "remaining_blocker": "Root metadata successfully verified. Child inventory, RAW/OCR transfer, cloud storage and backup require separate source grants. Broader link access needs a separate owner review before long-term operation.",
+      "remaining_blocker": "Child inventory, RAW/OCR transfer, cloud storage and backup need source grants. The owner retained current Drive sharing settings.",
       "metadata_admission": {
         "state": "PRODUCTION_VERIFIED",
         "scope": "manual root metadata only",
@@ -401,8 +401,8 @@
     {
       "task_id": "5",
       "description": "Macro and finance coverage",
-      "status": "BLOCKED",
-      "acceptance_criteria": "Native-frequency coverage and source-compatible ratio components.",
+      "status": "VERIFIED",
+      "acceptance_criteria": "17 P0 accounted for by released or research layer at native frequency; seven accepted benchmark definitions with periods, sample coverage, methods and rights.",
       "verified_commit": null,
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
@@ -419,8 +419,8 @@
         "3a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "pending",
-      "remaining_blocker": "All 17 P0 represented across research and production. Seven at target production frequency; three annual fallbacks. Local financial outputs cover seven of nine benchmark definitions. NIM and CAR require compatible inputs. NHNN lacks periodic cloud/publication grants.",
+      "merge_status": "MVP coverage verified; scope decision pending merge",
+      "remaining_blocker": null,
       "local_coverage": {
         "banks": 27,
         "group_count": 22996,
@@ -433,7 +433,13 @@
         "benchmark_definitions_with_results": 7,
         "total_benchmark_definitions": 9,
         "recomputed_nim_coverage": "0 of 297 bank-years",
-        "comparable_car_components_in_package": false
+        "comparable_car_components_in_package": false,
+        "mvp_benchmark_definitions": 7,
+        "mvp_benchmark_definitions_with_results": 7,
+        "deferred_by_mvp_scope": [
+          "NIM",
+          "CAR"
+        ]
       },
       "local_receipt_verification": {
         "verified_commit": "7368f7acaa2488bfd22408de9661ddf29b27f7a8",

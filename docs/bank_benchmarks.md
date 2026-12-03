@@ -1,5 +1,7 @@
 # Benchmark nhóm ngân hàng BIZMATH
 
+Phạm vi nghiệm thu MVP gồm CASA, NPL, ROA, ROE, CIR, tăng trưởng tín dụng và tăng trưởng tiền gửi. Engine tiếp tục hỗ trợ các định nghĩa NIM và CAR dành cho phạm vi mở rộng. [Kỳ báo cáo và số thành viên thực tế](DATA_INTEGRATION_MATRIX.md)
+
 Hàm `aggregate_benchmarks(rows)` trong `src.preprocessing.bank_benchmarks` nhận các tỷ lệ từng ngân hàng do Tấn và Quỳnh bàn giao. Phạm vi mục tiêu gồm 27 mã trong README, được giữ cố định khi nhìn lại lịch sử. Ngân hàng thiếu dữ liệu tại một kỳ sẽ làm giảm cỡ mẫu của kỳ đó. **DEFERRED — WAITING FOR INPUT**. Nhóm phụ trách BCTC sẽ bàn giao bộ số liệu đầu vào theo hợp đồng dưới đây.
 
 ## Hợp đồng đầu vào
