@@ -129,8 +129,8 @@
       "mode": "text-lf"
     },
     "scripts/db_session.ps1": {
-      "sha256": "068f87f21514ee04e150a6a116c32dce61a1da288bce7720a97b27057c37c8c2",
-      "bytes": 2635,
+      "sha256": "a9f0fec42efded6e73469011efe56b5a7e2d10f660c9ddf0163625934ba7be48",
+      "bytes": 4070,
       "mode": "text-lf"
     },
     "scripts/operator_ip.py": {
@@ -159,8 +159,8 @@
       "mode": "text-lf"
     },
     "src/data_collection/pipeline_release.py": {
-      "sha256": "e62f954b233d8d7c19b7080d225f7b394a893b308e29be3255bf09890a62184a",
-      "bytes": 9169,
+      "sha256": "6331bcad83a19e00229cb864590f2a02c47a2ca7c479311c518a2ae5ad6cad95",
+      "bytes": 9325,
       "mode": "text-lf"
     },
     "src/platform_data/__init__.py": {

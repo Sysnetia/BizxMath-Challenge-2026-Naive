@@ -174,7 +174,9 @@ def inventory_excel(data, home, config):
     source = data / "metadata/indicator_inventory.csv"
     dest = source.with_suffix(".xlsx")
     script = Path(__file__).with_name("inventory_workbook.py")
-    inputs = {"csv": digest(source), "exporter": digest(script)}
+    # Git can check out the same Python source with LF or CRLF on Windows.
+    exporter = hashlib.sha256(script.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    inputs = {"csv": digest(source), "exporter": exporter}
     receipt = home / "inventory_excel.json"
     previous = read_json(receipt, {})
     if inputs == previous.get("inputs") and dest.is_file() and digest(dest) == previous.get("output"):
