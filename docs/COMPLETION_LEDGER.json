@@ -161,7 +161,15 @@
           8.82
         ]
       },
-      "estimate_scope": "30 runs, retail assumptions documented in COST_PERFORMANCE. Transaction, billing, data-plane and cancellation checks remain before cutover."
+      "estimate_scope": "30 runs, retail assumptions documented in COST_PERFORMANCE. Transaction, billing, data-plane and cancellation checks remain before cutover.",
+      "local_package_comparison": {
+        "matching": 5,
+        "absent": 2,
+        "different_version": 1,
+        "canonical_delta_bytes": 63382,
+        "local_manifest_sha256": "62f6bdc6a28b27f7314225548d93f85fc26d1690899b008f179c75e04ccaa2cd",
+        "uploaded": false
+      }
     },
     {
       "task_id": "2",
@@ -443,9 +451,9 @@
     {
       "task_id": "1b-canary",
       "description": "Verify pinned public economic views from PostgreSQL using managed identity and one pg_cron job",
-      "status": "VERIFIED",
-      "verified_commit": null,
-      "merge_status": "awaiting main integration",
+      "status": "MERGED",
+      "verified_commit": "ef01cea998aa53d6173193a890897f7e2456b5f1",
+      "merge_status": "main via PR 27 (6ec5af703123ad01012354d497108fd814ba416a)",
       "acceptance_criteria": "Read exact bytes with the three-object grant, verify the active public release and provenance, roll back one trial, complete one scheduled transaction and idempotent repeat, then retire trial access.",
       "input_version": {
         "release": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
@@ -459,9 +467,13 @@
         "scripts/postgres_blob_trial.sql",
         "scripts/postgres_blob_trial.py",
         "tests/test_postgres_blob_trial.py",
-        "docs/DATABASE_HANDOVER.md"
+        "docs/DATABASE_HANDOVER.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/27",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47157896181"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47157896181
+      ],
       "verification_date": "2026-12-04",
       "remaining_blocker": null,
       "canary": {
@@ -489,7 +501,11 @@
           "cpu_percent_avg": 8.678,
           "memory_percent_avg": 56.038,
           "iops_avg": 1.5,
-          "last_before_job_credits": 48
+          "last_before_job_credits": 48,
+          "post_window_credits": {
+            "timestamp": "2026-12-03T17:01:00Z",
+            "value": 49
+          }
         }
       }
     }
