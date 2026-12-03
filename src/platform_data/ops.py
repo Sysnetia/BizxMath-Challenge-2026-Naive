@@ -1,5 +1,6 @@
 """Manage one loopback BIZMATH instance per audience with the current OS user's profile."""
 import argparse
+import hashlib
 import json
 import os
 import secrets
@@ -11,6 +12,7 @@ import time
 import urllib.request
 import webbrowser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .access import TeamAccess, access_path, enroll
 from src.data_collection.macro_http import atomic_write, writer_lock
@@ -30,8 +32,14 @@ def configure(key,value):
     atomic_write(CONFIG,(json.dumps(settings,indent=2)+"\n").encode())
 
 
-def address(mode,port):
+def designer_id():
+    return hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT.resolve())))).hexdigest()[:16]
+
+
+def address(mode,port,design=False):
     host="bizmath-research.localhost" if mode=="research" else "localhost"
+    if design and mode=="research":
+        host=f"bizmath-design-{designer_id()}.localhost"
     return f"http://{host}:{port}/"
 
 
@@ -53,12 +61,16 @@ def serve(args,port,control):
     cfg,data,db=configured()
     pg=os.getenv("BIZMATH_POSTGRES_READ_DSN")
     backend=args.database or cfg.get("database","postgres" if pg else "offline")
-    team=TeamAccess(access_path()) if args.mode=="research" else None
+    if args.design:
+        backend=args.database or "offline"
+        db=control.parent / "public-snapshot.sqlite3"
+    host=urlsplit(address(args.mode,port,args.design)).hostname
+    team=TeamAccess(access_path(),local_host=host) if args.mode=="research" else None
     if team:
         backend="offline"
     if backend=="postgres" and not pg:
         raise ValueError("Configure the read-only PostgreSQL connection or choose offline explicitly")
-    if backend=="offline" and not db.is_file():
+    if backend=="offline" and (args.design or not db.is_file()):
         from .etl import sync
         sync(ROOT/"data",db)
     app=create_app(db,mode=args.mode,data_dir=data,team=team,postgres_dsn=pg if backend=="postgres" else None)
@@ -73,7 +85,7 @@ def serve(args,port,control):
             opening=control.with_suffix(".open")
             if server.started and opening.exists():
                 opening.unlink(missing_ok=True)
-                url=address(args.mode,port)
+                url=address(args.mode,port,args.design)
                 if team:
                     try:
                         url+="login#ticket="+team.ticket()
@@ -89,6 +101,7 @@ def main(argv=None):
     parser.add_argument("action",choices=["backup","publish-backup","download-backup","restore","artifacts","sync-azure","source-health","cloud-check","cloud-status","cloud-trigger","refresh-offline","configure","pin-grant","remove-member","enroll-local","enroll-member","start","stop","status","serve","update","research-sync"])
     parser.add_argument("--mode",choices=["public","research"],default="public")
     parser.add_argument("--database",choices=["postgres","offline"])
+    parser.add_argument("--design",action="store_true",help="Open the editable frontend and its public snapshot from this checkout")
     parser.add_argument("--data-dir",type=Path)
     parser.add_argument("--db",type=Path)
     parser.add_argument("--pg-bin",type=Path)
@@ -104,6 +117,10 @@ def main(argv=None):
     parser.add_argument("--apply",action="store_true")
     parser.add_argument("--cost-reviewed",action="store_true")
     args=parser.parse_args(argv)
+    if args.design and args.action not in {"start","stop","status","serve"}:
+        parser.error("--design applies to start, stop, and status")
+    if args.mode=="research" and args.database=="postgres":
+        parser.error("Research mode uses the authorized local data directory. Select public mode for PostgreSQL.")
     HOME.mkdir(mode=0o700,parents=True,exist_ok=True)
     cfg,data,db=configured()
     if args.action=="configure":
@@ -188,8 +205,8 @@ def main(argv=None):
         from .research import sync, DB_NAME
         print(json.dumps(sync(data,data/"raw/platform"/DB_NAME)))
         return 0
-    room=HOME/args.mode
-    room.mkdir(mode=0o700,exist_ok=True)
+    room=(HOME/"design"/designer_id() if args.design else HOME)/args.mode
+    room.mkdir(mode=0o700,parents=True,exist_ok=True)
     receipt=room/"current.json"
     if args.action=="serve":
         if not args.instance or len(args.instance)!=32 or not all(c in "0123456789abcdef" for c in args.instance):
@@ -198,7 +215,17 @@ def main(argv=None):
         return 0
     with writer_lock(room/"operation.lock"):
         prior=read_file(receipt)
-        port=args.port or prior.get("port") or (8776 if args.mode=="research" else 8775)
+        port=args.port or prior.get("port")
+        if not port:
+            if args.design:
+                if args.action!="start":
+                    print(json.dumps({"mode":args.mode,"running":False}))
+                    return 0 if args.action=="stop" else 1
+                with socket.socket() as available:
+                    available.bind(("127.0.0.1",0))
+                    port=available.getsockname()[1]
+            else:
+                port=8776 if args.mode=="research" else 8775
         try:
             live=probe(port,"/instance")
         except OSError:
@@ -206,7 +233,7 @@ def main(argv=None):
         if live and (not prior or live.get("id")!=prior.get("instance")):
             raise ValueError("Port belongs to a different application")
         if args.action=="status":
-            print(json.dumps({"mode":args.mode,"url":address(args.mode,port),"running":bool(live),
+            print(json.dumps({"mode":args.mode,"url":address(args.mode,port,args.design),"running":bool(live),
                               "health":probe(port,"/ready") if live else None}))
             return 0 if live else 1
         if args.action=="stop":
@@ -228,6 +255,8 @@ def main(argv=None):
                 test.bind(("127.0.0.1",port))
             instance=secrets.token_hex(16)
             cmd=[sys.executable,"-m","src.platform_data.ops","serve","--mode",args.mode,"--port",str(port),"--instance",instance]
+            if args.design:
+                cmd.append("--design")
             if args.database:
                 cmd+=["--database",args.database]
             kwargs={"creationflags":subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
@@ -252,13 +281,17 @@ def main(argv=None):
         except OSError:
             if not live:
                 (room/(prior["instance"]+".stop")).touch()
+            if args.mode=="research":
+                raise RuntimeError("Research access unavailable. Check the authorized data directory, local research database and pinned team grant. On a new device start public mode with BIZMATH.bat --design.")
             raise RuntimeError("Release unavailable. An offline snapshot can be started with --database offline.")
-        chosen=args.database or (None if args.mode=="research" else cfg.get("database"))
+        chosen=args.database or cfg.get("database")
+        if args.mode=="research" or (args.design and not args.database):
+            chosen="offline"
         if live and chosen and ready.get("database")!={"postgres":"postgresql","offline":"sqlite_snapshot"}[chosen]:
             raise RuntimeError("Another storage mode is already serving. Stop this instance before switching.")
         if not args.no_browser:
             (room/(prior["instance"]+".open")).touch()
-        print(json.dumps({"mode":args.mode,"url":address(args.mode,port),**ready}))
+        print(json.dumps({"mode":args.mode,"url":address(args.mode,port,args.design),**ready}))
         return 0
 
 

@@ -4,7 +4,29 @@
 
 BIZMATH giúp thành viên nghiên cứu kinh tế, nhóm phân tích ngân hàng và nhà đầu tư tra cứu chỉ tiêu Việt Nam, đối chiếu các ngân hàng và quay lại bằng chứng nguồn. Phạm vi MVP là 27 mã ngân hàng. Người xem công khai dùng được năm trang. Thành viên đã đăng ký có thể mở thêm các bảng tài chính được phép hiển thị trên máy nghiên cứu của nhóm.
 
-Mở bản công khai bằng `BIZMATH.bat` trên máy vận hành. Một checkout có Python 3.12 và `requirements-platform.txt` có thể chạy `.\scripts\platform.ps1 start --database offline`, rồi mở [BIZMATH tại máy local](http://127.0.0.1:8775/#/macro). Frontend và FastAPI dùng chung origin. ES modules và CSS được phục vụ trực tiếp. PostgreSQL lưu bản phát hành công khai trên Azure. Địa chỉ local cần tiến trình FastAPI đang chạy. [Hướng dẫn khởi động và chế độ nội bộ](HANDOVER.md)
+### Bàn giao cho thiết bị Designer
+
+Repository nội bộ có chứa workbook tài chính của nhóm trong lịch sử. Trên máy vận hành, chọn commit đã duyệt ở main và xuất **thư mục public riêng** vào một thư mục đích mới, ngoài mọi checkout. Chỉ giao thư mục đã xuất qua kênh và người nhận đã được chấp thuận. Gửi digest `sha256sums_sha256` theo kênh bàn giao để đối chiếu. Người nhận chạy `.\BIZMATH.bat --design` từ thư mục đó. Các bước thiết kế, kiểm tra và liên kết ảnh nằm trong [hướng dẫn đi cùng workspace](design/WORKSPACE.md).
+
+```powershell
+python -m scripts.export_designer_workspace --revision origin/main --destination $freshPublicDirectory
+```
+
+Công cụ chỉ xuất 46 tệp runtime được duyệt, manifest, hướng dẫn, năm ảnh public và SHA256SUMS từ đúng một commit. Trước khi đổi tên thư mục tạm thành bản giao, công cụ kiểm từng SHA, data contract public và danh sách đường dẫn. Profile thực thi, lịch sử Git, tài liệu gốc, credential và workbook nghiên cứu đều nằm ngoài gói.
+
+### Mở workspace đang sửa
+
+| Nơi làm việc | Lệnh từ thư mục gốc trên Windows | Dữ liệu và quyền |
+|---|---|---|
+| Máy riêng của Designer | `.\BIZMATH.bat --design` | Hệ thống dựng SQLite từ release công khai của checkout. Có dữ liệu kinh tế, danh mục 27 mã và 118 tham chiếu báo cáo. Lần đầu cần Python 3.12, quyền ghi và kết nối kho package. |
+| Máy được cấp reader PostgreSQL | `.\BIZMATH.bat --design --database postgres` | Cùng API public, dùng PostgreSQL qua kết nối reader được cấp riêng và mạng đã cho phép. Cần `requirements-postgres.txt` cho môi trường Python. Chế độ này chỉ phục vụ dữ liệu đã phát hành. |
+| Máy nghiên cứu đã pin đúng gói và có thành viên đăng ký | `.\BIZMATH.bat --design --mode research` | SQLite public của checkout cùng database nghiên cứu tại thư mục vận hành đã cấu hình. Phiên đăng nhập xác thực thành viên được xem các bảng cho phép. Hệ thống kiểm quyền theo từng request. |
+
+Chế độ `--design` mở FastAPI ở địa chỉ loopback mà launcher in ra, chọn cổng còn trống và dùng lại instance của đúng **checkout và chế độ**. Thay đổi `frontend/` trong checkout này rồi nạp lại trang để thấy kết quả. Giữ trang tài liệu OpenAPI ở `/docs`. Thanh đầu trang ghi chế độ, database và định danh release. Bản công khai và bản nghiên cứu có định danh release riêng. Kiểm tra `.\scripts\platform.ps1 status --design` hoặc thêm `--mode research`. Dừng đúng workspace bằng `.\scripts\platform.ps1 stop --design` hoặc `.\scripts\platform.ps1 stop --design --mode research`.
+
+Trên máy mới, dùng bản public và các trạng thái trống đã ghi ở mục D. Để đối chiếu số liệu tài chính thật, chủ nhóm có thể đăng ký **tài khoản riêng cho Designer** trên máy nghiên cứu đã được phép, theo biên nhận của gói. Quản trị viên trên máy đó dùng `enroll-member --member <tên>` trong launcher PowerShell và kiểm tra phạm vi quyền trước khi cho truy cập. Chuyển dataset sang thiết bị khác, kết nối từ xa và trình chiếu cho giám khảo còn cần bằng chứng quyền theo gói và đối tượng. FastAPI chỉ lắng nghe trên loopback. Desktop riêng phục vụ dữ liệu public ngay cả khi chưa có kết nối riêng vào kho nội bộ. [Bàn giao truy cập và thu hồi](SECURITY_HANDOVER.md) · [Trạng thái quyền theo nhóm dữ liệu](DATA_INTEGRATION_MATRIX.md)
+
+**Khắc phục sự cố.** Nếu đầu trang ghi “Công khai” và bảng tài chính rỗng, xem lại chế độ trong lệnh khởi động. Nếu bản nghiên cứu báo thiếu release hoặc trả 403/503, người vận hành đối chiếu `data_dir`, database nội bộ và biên nhận hiện hành của profile. Khi session hết hạn, đăng nhập lại trên đúng hostname của workspace. Khi checkout mới chưa có cấu hình, giữ đường dẫn kho nghiên cứu trên máy đang giữ dữ liệu. Với lỗi thực thi PowerShell, mở qua `BIZMATH.bat`. [Hướng dẫn vận hành](HANDOVER.md)
 
 Bản tham chiếu công khai có 5.230 quan sát, 36 chuỗi, 27 mã và 118 ấn bản báo cáo. Hai API `financials` và `benchmarks` trả danh sách rỗng. NIM, CAR, quyền công bố số liệu từng ngân hàng, quyền tải từng PDF và tần suất nguồn quyết định những gì người dùng thấy. [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md) · [Quyền truy cập](SECURITY_HANDOVER.md)
 
@@ -18,7 +40,7 @@ Bản tham chiếu công khai có 5.230 quan sát, 36 chuỗi, 27 mã và 118 �
 | Phân tích cổ phiếu | `/#/stock?symbol=ABB` | Báo giá, lịch sử giá, tỷ lệ, BCTC, định giá, sự kiện, benchmark, thiếu dữ liệu và tài liệu theo mã |
 | Thư viện báo cáo | `/#/reports` | Tìm ấn bản, lọc kỳ và nhà phát hành, trang nguồn, ghi nguồn, điều khoản và tệp đủ quyền |
 
-Thanh đầu trang hiển thị chế độ, loại database và release rút gọn. Nhãn bản local dùng ngày tạo snapshot. Hash mang các bộ lọc đã áp dụng và có thể sao chép. Khi chuyển trang rồi quay lại trong cùng tab, router nhớ bộ lọc gần nhất cho trang đó.
+Thanh đầu trang hiển thị phạm vi dữ liệu, loại database và release rút gọn. Nhãn bản local dùng ngày tạo snapshot. Hash mang các bộ lọc đã áp dụng và có thể sao chép. Khi chuyển trang rồi quay lại trong cùng tab, router nhớ bộ lọc gần nhất cho trang đó.
 
 ## C. Luồng sử dụng
 
@@ -56,7 +78,7 @@ Các endpoint dưới đây là GET với tiền tố `/api/v1/`. Cả năm tran
 
 ## F. Hợp đồng API
 
-Bản tham chiếu dùng **API v1**, FastAPI **7.0**, schema SQLite công khai **3**, release **a3e765a3**. Hợp đồng API và JavaScript được chốt tại commit `47fd1092a1e1d6c4333d15be45a7e164201b5917`. Các ảnh ở mục I dùng bản sửa CSS cho nhãn bộ lọc, với track lưới `minmax(0,1fr)` để tên chỉ tiêu dài nằm vừa viewport. Khi server local chạy, mở [Swagger UI](http://127.0.0.1:8775/docs) hoặc tải [OpenAPI JSON đang phục vụ](http://127.0.0.1:8775/openapi.json).
+Bản tham chiếu dùng **API v1**, FastAPI **7.0**, schema SQLite công khai **3**, release **a3e765a3**. Mốc bàn giao đã merge trước thay đổi launcher là `f88dc9be65921caafc57f925c7e5bc6d7ba9fe27`. Các ảnh ở mục I dùng bản sửa CSS cho nhãn bộ lọc, với track lưới `minmax(0,1fr)` để tên chỉ tiêu dài nằm vừa viewport. Khi server local chạy, mở [Swagger UI](http://127.0.0.1:8775/docs) hoặc tải [OpenAPI JSON đang phục vụ](http://127.0.0.1:8775/openapi.json).
 
 | Nhóm | Endpoint và hình dạng phản hồi |
 |---|---|
@@ -87,7 +109,7 @@ Mỗi quan sát có mã và kỳ dạng chuỗi, giá trị số, đơn vị, t�
 
 ## I. Ảnh giao diện công khai và kiểm chứng
 
-Ảnh chụp toàn chiều dài từ Chromium, viewport 1280 × 900, ngày 04/12/2026 ICT. API cục bộ phục vụ SQLite tạm dựng từ các đầu vào **public** của checkout. Ảnh thể hiện chức năng đang chạy. Hai mã ở trang so sánh đều nằm trong danh mục công khai. Ảnh Thư viện lọc Niên giám thống kê. Máy kiểm thử chỉ nạp các PDF công khai đã qua kiểm quyền và khớp SHA-256.
+Ảnh chụp toàn chiều dài từ Chromium, viewport 1280 × 900, ngày 04/12/2026 ICT. API cục bộ phục vụ SQLite tạm dựng từ các đầu vào **public** của checkout. Ảnh thể hiện chức năng đang chạy. Hai mã ở trang so sánh đều nằm trong danh mục công khai. Ảnh Thư viện lọc Niên giám thống kê. Các ảnh chỉ hiển thị dữ liệu công khai. Bản kiểm thử chạy cạnh phiên nghiên cứu và có hostname riêng.
 
 | Vĩ mô | Ngành ngân hàng | Sàng lọc và so sánh | Phân tích cổ phiếu | Thư viện |
 |---|---|---|---|---|
@@ -114,6 +136,10 @@ Designer chủ động về layout, thứ bậc thị giác, chữ, màu, brandi
 | Xây design system và thư viện component | Đủ filter, controller, bảng, chart, badge và trạng thái loading/rỗng/lỗi/hết phiên. Có ánh xạ từ thiết kế đến component trong mục H. |
 | Kiểm tra khả năng tiếp cận | Duyệt năm trang bằng Tab/Shift+Tab, liên kết bỏ qua và focus rõ. Kiểm nhãn control, fieldset/legend, active nav, alert và live region bằng trình đọc màn hình. Đo tương phản theo WCAG AA và thử zoom 200%. Kiểm focus sau lọc, điều khiển phân trang, cuộn bảng trên thiết bị hẹp và bảng thay thế biểu đồ. Đã kiểm tra reflow ở 1280 và 390 px trên cả năm trang. Nhóm Design còn nghiệm thu độ tương phản và trải nghiệm bằng trình đọc màn hình. |
 | Triển khai và bàn giao cho developer | So sánh các màn hình mới với ảnh công khai, chạy lại smoke/SSE, ghi lại thay đổi tương tác hoặc trường dữ liệu và kế hoạch tương thích. Database, ETL và hạ tầng có đầu mối kỹ thuật riêng. |
+
+### Nghiệm thu workspace riêng ngày 04/12/2026 ICT
+
+Trong profile Windows độc lập với 46 tệp runtime công khai và Python đã có phụ thuộc, `BIZMATH.bat --design` dựng snapshot 5.230 quan sát. Lượt mở tiếp theo dùng lại đúng instance. Chế độ public PostgreSQL trên máy có reader đã hiển thị đúng nhãn PostgreSQL và bảng quan sát của release `a3e765a3` qua kết nối thực. Trên máy vận hành, hai workspace Design công khai và nghiên cứu mở đồng thời ở hai cổng loopback. Chromium mở được năm trang mỗi chế độ và không gặp lỗi JavaScript. Bản nghiên cứu hiển thị BCTC, tỷ lệ, giá cuối ngày, định giá, benchmark cùng tham chiếu nguồn. Truy cập ẩn danh, dùng lại vé và yêu cầu sau đăng xuất đều trả 401. Khi gửi hostname Research của checkout khác tới cùng cổng Design, server trả 400. Bằng chứng session, giá trị tài chính và màn hình nghiên cứu thuộc phạm vi làm việc nội bộ của nhóm. Bộ ảnh trên GitHub gồm năm ảnh public. Bài thử sử dụng máy kiểm chứng của dự án. Máy riêng và danh tính cụ thể của Designer còn chờ tiếp nhận.
 
 ### Nhật ký cho nhóm Design
 
