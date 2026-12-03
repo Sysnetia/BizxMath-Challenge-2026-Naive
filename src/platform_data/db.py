@@ -1,8 +1,15 @@
 import sqlite3
+import unicodedata
 from contextlib import contextmanager
 from pathlib import Path
 
 MIGRATIONS = Path(__file__).with_name("migrations")
+
+def search_key(value):
+    """Compare Vietnamese text without case, tone marks or the stroke in đ."""
+    value = (value or "").lower().replace("đ", "d")
+    return "".join(c for c in unicodedata.normalize("NFD", value) if not unicodedata.combining(c))
+
 
 @contextmanager
 def connection(path, *, readonly=False):
@@ -11,6 +18,7 @@ def connection(path, *, readonly=False):
         path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path.as_uri() + ("?mode=ro" if readonly else "?mode=rwc"), uri=True, timeout=20)
     db.row_factory = sqlite3.Row
+    db.create_function("vi_fold", 1, search_key, deterministic=True)
     try:
         db.execute("PRAGMA foreign_keys=ON")
         if not readonly:

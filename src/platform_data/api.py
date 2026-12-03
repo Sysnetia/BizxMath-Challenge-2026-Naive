@@ -14,7 +14,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .db import connection
+from .db import connection, search_key
+from .presentation_metadata import evidence_for_release, publication_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 FINANCE = {"prices", "quotes", "financials", "ratios", "valuations", "actions", "shares", "valuation-windows"}
@@ -135,6 +136,30 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 raise HTTPException(503,"Release not loaded")
             return {"status":"ready","database":"postgresql" if reader else "sqlite_snapshot","schema":schema,
                     **({} if private else {"release_id":current["release_id"],"snapshot_created_at":current["created_at"]})}
+
+    postgres_dictionary = None
+
+    @app.get(base + "/indicator-dictionary", response_model=Page)
+    def indicator_dictionary(response: Response, indicator_id: str | None = Query(None, max_length=250),
+                             indicator_code: str | None = Query(None, max_length=120),
+                             resource: str | None = Query(None, max_length=50),
+                             definition_id: str | None = Query(None, max_length=150),
+                             method: str | None = Query(None, max_length=80),
+                             search: str | None = Query(None, max_length=150),
+                             limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+        """Tra cứu chỉ tiêu, định nghĩa và công thức theo phiên bản phương pháp."""
+        from .indicator_dictionary import edition_sha256, lookup, read_postgres_edition
+        nonlocal postgres_dictionary
+        if reader is not None and postgres_dictionary is None:
+            with read() as db:
+                try:
+                    postgres_dictionary = read_postgres_edition(db)
+                except ValueError as exc:
+                    raise HTTPException(503, "Không thể xác minh từ điển trên PostgreSQL") from exc
+        response.headers["X-Bizmath-Dictionary-SHA256"] = edition_sha256()
+        response.headers["X-Bizmath-Dictionary-Storage"] = "postgresql" if postgres_dictionary is not None else "release-file"
+        return lookup(records=postgres_dictionary, indicator_id=indicator_id, indicator_code=indicator_code, resource=resource,
+                      definition_id=definition_id, method=method, search=search, limit=limit, offset=offset)
 
     @app.get(base+"/health")
     def health():
@@ -326,10 +351,10 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 bounds("period")
             if resource in FINANCE or resource in {"compare","screener"}:
                 eq("definition_version",definition_version)
-            if search:
+            if search and search.strip():
                 cols={"banks":["symbol","name"],"indicators":["code","name"],"reports":["title","publisher","report_type"],"source_health":["source_id","provider"]}.get(table,["code"])
-                filters.append("("+ " OR ".join("instr(lower("+c+"),lower(?))>0" for c in cols)+")")
-                parameters.extend([search]*len(cols))
+                filters.append("("+ " OR ".join("instr(vi_fold("+c+"),?)>0" for c in cols)+")")
+                parameters.extend([search_key(search.strip())]*len(cols))
             with read() as db:
                 db.execute("BEGIN")
                 rel=head(db)
@@ -358,10 +383,22 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 tag='"'+hashlib.sha256((rel["release_id"]+str(request.url.path)+"?"+str(request.url.query)).encode()).hexdigest()+'"'
                 headers={"ETag":tag,"Cache-Control":"no-store" if financial else "no-cache"}
                 if resource=="reports": headers["Cache-Control"]="no-store"
-                if not private and resource!="reports" and request.headers.get("if-none-match")==tag: return Response(status_code=304,headers=headers)
+                if not private and resource not in {"reports","freshness"} and request.headers.get("if-none-match")==tag: return Response(status_code=304,headers=headers)
                 total=db.execute("SELECT count(*) FROM "+table+where,parameters).fetchone()[0]
                 rr=db.execute("SELECT * FROM "+table+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",[*parameters,limit,offset])
                 items=[render(r) for r in rr]
+                if resource == "freshness":
+                    inventory, monitor = evidence_for_release(db, data_dir or ROOT / "data")
+                    for item in items:
+                        item.update(publication_metadata(item, inventory, monitor))
+                if resource == "indicators" and items:
+                    keys = [i["code"] for i in items]
+                    placeholders = ",".join("?" for _ in keys)
+                    scopes = db.execute(f"SELECT code,MIN(scope) AS scope FROM observations WHERE code IN ({placeholders}) "
+                                        "GROUP BY code HAVING COUNT(DISTINCT scope)=1", keys)
+                    by_code = {r["code"]:r["scope"] for r in scopes}
+                    for item in items:
+                        item["scope"] = by_code.get(item["code"])
                 if resource=="reports":
                     from urllib.parse import quote
                     available=document_index(db)

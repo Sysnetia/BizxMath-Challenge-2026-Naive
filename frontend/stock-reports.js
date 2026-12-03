@@ -1,7 +1,11 @@
 import {get,listing} from "./api.js";
 import {el,panel,state,fact,select,input,paged,sourceLink,chart,fmt,periodStamp} from "./components.js";
-import {form} from "./pages.js";
-const infoColumns=[["Chỉ tiêu","code"],["Kỳ","period"],["Giá trị",r=>fmt(r.value)],["Đơn vị","unit"],["Phạm vi","scope"],["Ngày công bố","published_at"],["Nguồn",r=>sourceLink(r.source_url)]];
+import {form,bankingBenchmarks} from "./pages.js";
+import {amount,fold,periodLabel,quarters,term} from "./locale.js";
+import {definitionCell} from "./glossary.js";
+function infoColumns(dictionary,resource) {
+  return [["Chỉ tiêu",r=>definitionCell(dictionary.find(resource,r))],["Kỳ",r=>periodLabel(r.period)],["Giá trị",r=>fmt(r.value)],["Đơn vị",r=>term("unit",r.unit)],["Phạm vi",r=>term("scope",r.scope)],["Ngày công bố",r=>periodLabel(r.published_at)],["Nguồn",r=>sourceLink(r.source_url)]];
+}
 function originalLinks(row) {
   const path="/api/v1/documents/"+encodeURIComponent(row.document_id)+"/"+encodeURIComponent(row.version)+"/pdf";
   if(row.pdf_path!==path)return null;
@@ -10,19 +14,25 @@ function originalLinks(row) {
 }
 const ocrLabels={native_text:"Có văn bản gốc",review_required:"Cần kiểm tra OCR"};
 const refCols=[
-  ["Tên tài liệu","title"],["Kỳ","reference_period"],["Ngày công bố","publication_date"],
-  ["Loại","report_type"],["Đơn vị","publisher"],["Quyền","rights_status"],
+  ["Tên tài liệu","title"],["Kỳ",r=>periodLabel(r.reference_period)],["Ngày công bố",r=>periodLabel(r.publication_date)],
+  ["Loại",r=>term("report",r.report_type)],["Nhà phát hành",r=>term("publisher",r.publisher)],["Quyền sử dụng",r=>term("rights",r.rights_status)],
   ["OCR / văn bản",r=>ocrLabels[r.ocr_status]||"Chưa có OCR xác minh"],
   ["Tra cứu",r=>sourceLink(r.source_url,"Trang nhà phát hành")],["Tệp gốc",originalLinks],
   ["Ghi nguồn","attribution"],["Giấy phép",r=>sourceLink(r.license_url,"Điều khoản")]
 ];
 const bySeries=r=>[r.code,r.unit,r.scope,r.definition_version||""].join(" · ");
-const groups=rows=>[...new Set(rows.map(bySeries))].sort();
-function seriesPanel(title,rows,ctx,key,explanation,definitions=groups(rows)) {
-  const keys=definitions,selected=keys.includes(ctx.filters[key])?ctx.filters[key]:keys[0];
-  const filtered=rows.filter(r=>bySeries(r)===selected);
-  const choose=select("Chuỗi biểu đồ",key,keys.map(k=>[k,k]),selected,e=>ctx.update({[key]:e.target.value}));
-  return panel(title,...(keys.length?[choose,chart(filtered,{label:title,unit:filtered[0]?.unit,frequency:filtered[0]?.frequency}),paged(rows,infoColumns)]:[state(explanation)]));
+function seriesPanel(title,resource,data,ctx,key,explanation) {
+  const keys=data.definitions.map(bySeries), selected=keys.includes(ctx.filters[key])?ctx.filters[key]:keys[0];
+  if (!keys.length) return panel(title,state(explanation));
+  function label(row) {
+    const entry=ctx.dictionary.find(resource,row);
+    return [entry?.name_vi||row.code,term("scope",row.scope),term("unit",row.unit)].join(" · ");
+  }
+  const options=data.definitions.map(row=>[bySeries(row),label(row)]);
+  const choose=select("Chuỗi biểu đồ",key,options,selected,e=>ctx.update({[key]:e.target.value}));
+  const sample=data.definitions.find(r=>bySeries(r)===selected);
+  const entry=ctx.dictionary.find(resource,sample);
+  return panel(title,choose,definitionCell(entry),chart(data.items,{label:entry?.name_vi||title,unit:sample.unit}),paged(data.items,infoColumns(ctx.dictionary,resource)));
 }
 const viewWindow=(latest,years)=>{
   if(!latest||!years||!Number.isFinite(periodStamp(latest)))return "";
@@ -31,7 +41,7 @@ const viewWindow=(latest,years)=>{
 async function loadWindow(resource,symbol,start,picked,seed,signal) {
   if(!seed.items.length)return {items:[],truncated:false,definitions:[]};
   const catalog=await get("financial-series",{symbol,resource},signal);
-  const definitions=catalog.items.map(bySeries);
+  const definitions=catalog.items;
   const sample=catalog.items.find(row=>bySeries(row)===picked)||catalog.items[0];
   if(!sample)return {items:[],truncated:false,definitions};
   const selected=await listing(resource,{symbol,start,code:sample.code,scope:sample.scope,definition_version:sample.definition_version},signal,3000);
@@ -53,17 +63,22 @@ export async function stock(ctx) {
   const [price,val,statements,ratioHistory]=await Promise.all([priceTask,loadWindow("valuations",symbol,valStart,f.valuationCode,valuation,s),
     loadWindow("financials",symbol,"",f.statementCode,financial,s),loadWindow("ratios",symbol,"",f.ratioCode,ratios,s)]);
   const q=quotePage.items.find(r=>/^(close|price|last_price)$/i.test(r.code||""))||quotePage.items[0];
-  const stockStatus=q?.market_status==="historical_eod"?"END_OF_DAY · "+q.period:q?.market_status||q?.freshness_status||(q?"Chưa xác định độ trễ":"SOURCE_UNAVAILABLE");
-  const out=[el("div",{class:"facts"},fact("Ngân hàng",selected.name||symbol),fact("Báo giá mới nhất",q?q.code+" · "+fmt(q.value)+" "+q.unit:"Chưa có"),fact("Trạng thái báo giá",stockStatus)),
-    seriesPanel("Giá, khối lượng và vốn hóa",price.items,ctx,"priceCode","Chưa có lịch sử thị trường đủ quyền phát hành.",price.definitions),
-    seriesPanel("Chỉ số tài chính",ratioHistory.items,ctx,"ratioCode","Chưa có chỉ số tài chính đã duyệt.",ratioHistory.definitions),
-    seriesPanel("Báo cáo tài chính theo kỳ",statements.items,ctx,"statementCode","Chưa có số liệu BCTC đã xác nhận nguồn và phạm vi.",statements.definitions),
-    seriesPanel("Định giá theo kỳ",val.items,ctx,"valuationCode","Chưa có EPS, BVPS, P/E hoặc P/B đã duyệt.",val.definitions),
-    panel("Sự kiện doanh nghiệp",paged(events.items,infoColumns,"Chưa có sự kiện đã được xác minh."))];
+  const stockStatus=q?.market_status==="historical_eod"?"Giá cuối phiên · "+periodLabel(q.period):term("status",q?.market_status||q?.freshness_status||(q?"UNVERIFIED":"SOURCE_UNAVAILABLE"));
+  const quoteEntry=ctx.dictionary.find("quotes",q);
+  const out=[el("div",{class:"facts"},fact("Ngân hàng",selected.name||symbol),fact("Báo giá mới nhất",q?el("span",{},amount(q.value,q.unit),definitionCell(quoteEntry)):"Chưa có"),fact("Trạng thái báo giá",stockStatus)),
+    seriesPanel("Giá, khối lượng và vốn hóa","prices",price,ctx,"priceCode","Chưa có lịch sử thị trường đủ quyền phát hành."),
+    seriesPanel("Chỉ số tài chính","ratios",ratioHistory,ctx,"ratioCode","Chưa có chỉ số tài chính đã duyệt."),
+    seriesPanel("Báo cáo tài chính theo kỳ","financials",statements,ctx,"statementCode","Chưa có số liệu BCTC đã xác nhận nguồn và phạm vi."),
+    seriesPanel("Định giá theo kỳ","valuations",val,ctx,"valuationCode","Chưa có EPS, BVPS, P/E hoặc P/B đã duyệt."),
+    panel("Sự kiện doanh nghiệp",paged(events.items,infoColumns(ctx.dictionary,"actions"),"Chưa có sự kiện đã được xác minh."))];
   for(const data of [price,val])if(data.truncated)out.push(state("Dữ liệu vượt giới hạn 3.000 quan sát cho một chuỗi. Chọn cửa sổ ngắn hơn để xem trọn kỳ."));
-  out.push(panel("Benchmark nhóm ngân hàng",paged(benchmarks.items,[["Chỉ tiêu","code"],["Kỳ","period"],["Phương pháp","method"],["Giá trị",r=>fmt(r.value)],["Đơn vị","unit"],["Cỡ mẫu","sample_size"]],"Chưa có benchmark nhóm đủ điều kiện công bố.")));
+  const benchmarkCols=[["Chỉ tiêu",r=>definitionCell(ctx.dictionary.find("benchmarks",r))],["Kỳ",r=>periodLabel(r.period)],["Phương pháp",r=>term("method",r.method)],["Giá trị",r=>fmt(r.value)],["Đơn vị",r=>term("unit",r.unit)],["Cỡ mẫu","sample_size"]];
+  const banking=benchmarks.items.filter(r=>bankingBenchmarks.has(r.code.toUpperCase()));
+  out.push(panel("Chỉ tiêu đại diện mẫu ngân hàng",paged(banking,benchmarkCols,"Chưa có chỉ tiêu đại diện mẫu đủ điều kiện công bố.")));
+  const valuations=benchmarks.items.filter(r=>["PE","PB"].includes(r.code.toUpperCase()));
+  if (valuations.length) out.push(panel("Trung vị định giá của mẫu",paged(valuations,benchmarkCols)));
   const quality=await get("financial-quality",{symbol,limit:16},s);
-  if(quality.total)out.push(panel("Giá trị còn thiếu hoặc chờ xác minh",paged(quality.items,[["Chỉ tiêu","code"],["Kỳ","period"],["Phạm vi","scope"],["Lý do","missing_reason"]],undefined,"Các bản ghi mới nhất trong "+quality.total+" trường hợp.")));
+  if(quality.total)out.push(panel("Giá trị còn thiếu hoặc chờ xác minh",paged(quality.items,[["Chỉ tiêu",r=>definitionCell(ctx.dictionary.find(r.resource,r))],["Kỳ",r=>periodLabel(r.period)],["Phạm vi",r=>term("scope",r.scope)],["Lý do",r=>term("reason",r.missing_reason)]],undefined,"Các bản ghi mới nhất trong "+fmt(quality.total)+" trường hợp.")));
   const bankReports=(await listing("reports",{symbol},s,100)).items.filter(r=>(r.symbol||r.bank_code)===symbol);
   out.push(panel("Tài liệu của ngân hàng",paged(bankReports,refCols,"Chưa có báo cáo công khai đã gắn với mã "+symbol+".")));
   return out;
@@ -77,19 +92,19 @@ function quarter(period) {
 }
 export async function reports(ctx) {
   const f=ctx.filters,s=ctx.signal;
-  const [catalog,banks]=await Promise.all([listing("reports",{},s,500),listing("banks",{},s,100)]);
+  const [catalog,banks]=await Promise.all([listing("reports",{},s,2000,500),listing("banks",{},s,100)]);
   const all=[["","Tất cả"]];
-  function options(values){return [...all,...Array.from(new Set(values.filter(Boolean))).sort().map(v=>[v,v])];}
+  function options(values,group){return [...all,...Array.from(new Set(values.filter(Boolean))).sort().map(v=>[v,group?term(group,v):v])];}
   const controls=[input("Tìm tiêu đề, đơn vị","search",f.search||""),select("Ngân hàng","symbol",[...all,...banks.items.map(r=>[r.symbol,r.symbol])],f.symbol||""),
     select("Năm tham chiếu","year",options(catalog.items.map(r=>r.reference_period?.match(/^\d{4}/)?.[0])),f.year||""),
-    select("Quý tham chiếu","quarter",[...all,...["1","2","3","4"].map(v=>[v,"Quý "+v])],f.quarter||""),
-    select("Loại báo cáo","type",options(catalog.items.map(r=>r.report_type)),f.type||""),
-    select("Nhà phát hành","publisher",options(catalog.items.map(r=>r.publisher)),f.publisher||"")];
+    select("Quý tham chiếu","quarter",[...all,...["1","2","3","4"].map(v=>[v,"Quý "+quarters[Number(v)-1]])],f.quarter||""),
+    select("Loại báo cáo","type",options(catalog.items.map(r=>r.report_type),"report"),f.type||""),
+    select("Nhà phát hành","publisher",options(catalog.items.map(r=>r.publisher),"publisher"),f.publisher||"")];
   ctx.controls(form(ctx,controls));
-  const term=(f.search||"").toLocaleLowerCase("vi");
+  const needle=fold(f.search);
   const rows=catalog.items.filter(r=>(!f.symbol||r.symbol===f.symbol||r.bank_code===f.symbol)&&
     (!f.year||String(r.reference_period).startsWith(f.year))&& (!f.quarter||quarter(r.reference_period)===f.quarter)&&
     (!f.type||r.report_type===f.type)&&(!f.publisher||r.publisher===f.publisher)&&
-    [r.title,r.publisher,r.report_type].some(v=>String(v||"").toLocaleLowerCase("vi").includes(term)));
-  return [panel("Danh mục tài liệu",paged(rows,refCols,"Không có tài liệu đáp ứng bộ lọc.",rows.length+" ấn bản phù hợp"+(catalog.total>catalog.items.length?" trong "+catalog.items.length+" ấn bản đã nạp":"")))];
+    [r.title,r.publisher,r.report_type,term("report",r.report_type),term("publisher",r.publisher)].some(v=>fold(v).includes(needle)));
+  return [panel("Danh mục tài liệu",paged(rows,refCols,"Không có tài liệu đáp ứng bộ lọc.",fmt(rows.length)+" ấn bản phù hợp"+(catalog.total>catalog.items.length?" trong "+fmt(catalog.items.length)+" ấn bản đã nạp":"")))];
 }

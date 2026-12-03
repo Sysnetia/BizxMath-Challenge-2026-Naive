@@ -25,11 +25,11 @@ Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath
 
 ## Features
 
-- **Macroeconomic Overview.** Pipeline xuất GDP, CPI, tỷ giá và thương mại ở tần suất nguồn. Các chuỗi GEM trong MVP mang nhãn DELAYED. Hai lãi suất năm, broad money và tỷ giá bình quân năm của WDI đã quá ngưỡng vận hành và được lưu trong bảng lịch sử.
-- **Industry Overview.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Bảy benchmark MVP gồm CASA, NPL, ROA, ROE, CIR, tăng trưởng tín dụng và tăng trưởng tiền gửi. Kết quả có trên máy nghiên cứu cho thành viên đã xác thực, kèm kỳ, phạm vi và số ngân hàng thực tế. NIM và CAR được hoãn theo phạm vi MVP.
-- **Stock Analysis & Valuation.** Một lượt cập nhật đối chiếu phiên giá, ngày công bố BCTC và cơ sở cổ phiếu theo mã. Kết quả định giá nghiên cứu chờ xác minh nguồn và quyền phát hành.
-- **Stock Screener & Comparison.** Pipeline tạo bảng nghiên cứu cho 27 mã và ghi độ phủ của từng trung vị định giá. Trang sàng lọc hỗ trợ chọn mã, lọc sàn và so sánh. Giá trị chưa đủ quyền phát hành có trạng thái thiếu.
-- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Thư viện hỗ trợ tra cứu theo tiêu đề và nhà xuất bản, kèm đường dẫn về nguồn.
+- **Tổng quan kinh tế vĩ mô.** Pipeline xuất GDP, CPI, tỷ giá và thương mại ở tần suất nguồn. Các chuỗi GEM trong MVP mang nhãn DELAYED. Hai lãi suất năm, broad money và tỷ giá bình quân năm của WDI đã quá ngưỡng vận hành và được lưu trong bảng lịch sử.
+- **Tổng quan ngành ngân hàng.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Bảy benchmark MVP gồm CASA, NPL, ROA, ROE, CIR, tăng trưởng tín dụng và tăng trưởng tiền gửi. Kết quả có trên máy nghiên cứu cho thành viên đã xác thực, kèm kỳ, phạm vi và số ngân hàng thực tế. NIM và CAR được hoãn theo phạm vi MVP.
+- **Phân tích và định giá cổ phiếu.** Một lượt cập nhật đối chiếu phiên giá, ngày công bố BCTC và cơ sở cổ phiếu theo mã. Kết quả định giá nghiên cứu chờ xác minh nguồn và quyền phát hành.
+- **Bộ lọc và so sánh cổ phiếu.** Pipeline tạo bảng nghiên cứu cho 27 mã và ghi độ phủ của từng trung vị định giá. Trang sàng lọc hỗ trợ chọn mã, lọc sàn và so sánh. Giá trị chưa đủ quyền phát hành có trạng thái thiếu.
+- **Thư viện báo cáo.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Thư viện hỗ trợ tra cứu theo tiêu đề và nhà xuất bản, kèm đường dẫn về nguồn.
 - **Macro-to-Micro Analysis — mở rộng dự kiến:** Đối chiếu biến động vĩ mô với hoạt động ngành và từng ngân hàng chưa được triển khai.
 
 <details>

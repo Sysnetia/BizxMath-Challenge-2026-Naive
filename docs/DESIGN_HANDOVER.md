@@ -28,7 +28,7 @@ Trên máy mới, dùng bản public và các trạng thái trống đã ghi ở
 
 **Khắc phục sự cố.** Nếu đầu trang ghi “Công khai” và bảng tài chính rỗng, xem lại chế độ trong lệnh khởi động. Nếu bản nghiên cứu báo thiếu release hoặc trả 403/503, người vận hành đối chiếu `data_dir`, database nội bộ và biên nhận hiện hành của profile. Khi session hết hạn, đăng nhập lại trên đúng hostname của workspace. Khi checkout mới chưa có cấu hình, giữ đường dẫn kho nghiên cứu trên máy đang giữ dữ liệu. Với lỗi thực thi PowerShell, mở qua `BIZMATH.bat`. [Hướng dẫn vận hành](HANDOVER.md)
 
-Bản tham chiếu công khai có 5.230 quan sát, 36 chuỗi, 27 mã và 118 ấn bản báo cáo. Hai API `financials` và `benchmarks` trả danh sách rỗng. NIM, CAR, quyền công bố số liệu từng ngân hàng, quyền tải từng PDF và tần suất nguồn quyết định những gì người dùng thấy. [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md) · [Quyền truy cập](SECURITY_HANDOVER.md)
+Bản tham chiếu công khai có 5.230 quan sát, 36 chuỗi, 27 mã và 118 ấn bản báo cáo. Hai API `financials` và `benchmarks` trả danh sách rỗng. Bảy benchmark MVP được trình bày khi có dữ liệu đủ quyền. NIM và CAR thuộc phạm vi mở rộng. Quyền tải PDF được xét riêng cho từng ấn bản. [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md) · [Quyền truy cập](SECURITY_HANDOVER.md)
 
 ## B. Sơ đồ điều hướng
 
@@ -63,6 +63,20 @@ Các endpoint dưới đây là GET với tiền tố `/api/v1/`. Cả năm tran
 | Sàng lọc · tìm ngân hàng đủ điều kiện và đối chiếu | `search, metric, min, max, order, definition, columns, symbols`. Đánh dấu mã, chọn cột, áp dụng. Nhấn mã mở Phân tích. | `banks, screener, compare`. Bảng xếp hạng, biểu đồ cột và bảng so sánh sau khi chọn mã. Kỳ, đơn vị, phạm vi, định nghĩa và ngày công bố là cột tùy chọn. | Trong bản công khai, danh mục 27 mã vẫn dùng được. Mã thiếu giá trị hiện gạch ngang. Phạm vi chưa xác minh ngăn xếp hạng và so sánh. Kiểm tra ABB/ACB qua bàn phím, bảng cuộn và trạng thái không khớp ngưỡng. |
 | Phân tích · đọc đúng chuỗi và kỳ của một mã | `symbol, years` (1/3/5/10), `priceCode, ratioCode, statementCode, valuationCode`. Cửa sổ năm tính từ kỳ mới nhất của lịch sử giá hoặc định giá. | `banks, quotes, prices, financials, ratios, valuations, actions, benchmarks, financial-series, financial-quality, reports`. Thẻ báo giá, bảng và biểu đồ theo chuỗi, sự kiện, lý do thiếu, tài liệu. BCTC và tỷ lệ dùng lịch sử của chuỗi đã chọn. | Từng panel có mô tả dữ liệu đang chờ duyệt. Báo giá thiếu hiện `SOURCE_UNAVAILABLE`. Giá EOD phải có phiên. Kiểm tra mã sau khi đi từ screener, thứ tự các panel trên mobile và thông báo khi lịch sử vượt giới hạn 3.000 bản ghi. |
 | Báo cáo · tìm đúng ấn bản, kỳ và điều khoản | `search, symbol, year, quarter, type, publisher`. Nhấn Áp dụng cho danh mục đang nạp. Năm và quý theo kỳ tham chiếu. Ấn bản năm không được tự gán quý. | `reports, banks` và đường dẫn `documents/{document_id}/{version}/pdf` do API trả nếu được phép. Bảng tiêu đề, kỳ, ngày công bố, loại, nhà phát hành, quyền, trạng thái OCR/văn bản, trang nguồn, xem/tải PDF, ghi nguồn và điều khoản. | Kết quả hiển thị số ấn bản. Thiếu bản gốc đủ quyền thì hàng vẫn có trạng thái văn bản, còn cột tệp hiện dấu gạch ngang. Nghiệm thu tìm một ấn bản thật, một bộ lọc cho 0 hàng và truy cập các cột bên phải trên mobile. |
+
+### Tra cứu chỉ tiêu, định nghĩa và công thức
+
+Mọi trang dùng cùng danh mục qua `GET /api/v1/indicator-dictionary`. Dữ liệu phương pháp đi cùng phiên bản phần mềm. Tệp JSON UTF-8 nằm trong gói bàn giao ở [data/metadata/indicator_dictionary.json](../data/metadata/indicator_dictionary.json). Danh mục không chứa giá trị của từng ngân hàng.
+
+| Nhu cầu | Tham số hoặc trường |
+|---|---|
+| Chọn đúng định nghĩa | Tra `indicator_id` hoặc lọc kết hợp `resource`, `indicator_code`, `definition_id` và `method`. Mỗi phương pháp trung bình, trung vị hoặc gia quyền của benchmark có một ID riêng. |
+| Hiển thị | Dùng `name_vi`, `definition_vi`, `formula_text` và `formula_inputs`. Hai trường `name_en` và `definition_en` phục vụ tra cứu. Đơn vị và tần suất lấy từ cùng bản ghi. |
+| Công thức | `indicator_type=published` có `formula_text=null`. Trường `calculation_method` mô tả cách đọc hoặc chuẩn hóa số công bố. Với chỉ tiêu tính toán, mỗi biến được giải thích trong `formula_inputs`. Nguồn phương pháp ở `source_url`. |
+| Tìm và phân trang | `search` nhận từ khóa tiếng Việt có dấu hoặc không dấu. `limit` từ 1 đến 500, mặc định 50. `offset` bắt đầu từ 0. Phản hồi có `items`, `total`, `limit` và `offset`. |
+| Đối chiếu dữ liệu | Bản ghi vĩ mô/ngành dùng `resource=indicators`. Bản ghi tài chính dùng `resource`, `code` và `definition_version` của quan sát. Với báo giá, dùng định nghĩa ở `prices`. Với benchmark, đối chiếu thêm `method`. Phạm vi kế toán thực tế nằm trên từng quan sát. |
+
+Ví dụ tra cứu mẫu số của CASA gia quyền bằng `/api/v1/indicator-dictionary?resource=benchmarks&indicator_code=CASA&method=denominator_weighted_mean`. Các định nghĩa NIM được bảo tồn với trạng thái `DEFERRED_BY_MVP_SCOPE`. Quyền đọc dữ liệu chi tiết do API dữ liệu kiểm tra cho từng phiên và gói bàn giao.
 
 ## E. Thư viện thành phần
 

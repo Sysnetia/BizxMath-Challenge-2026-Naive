@@ -54,3 +54,9 @@ figcaption {font-size:.86rem;color:var(--muted)}
 .bank-picks {display:flex;flex-wrap:wrap;gap:7px}
 .bank-picks label {display:flex;align-items:center;border:1px solid var(--rule);padding:3px 7px;border-radius:4px}
 @media(max-width:650px){.shell{width:calc(100% - 24px)}.mast{gap:8px;flex-wrap:wrap}.mast span{display:none}.filters,.panel,.state{padding:12px}nav a{padding:8px}.filters label{width:100%}.filters input,.filters select{width:100%}.facts{gap:6px}.fact{min-width:130px}td,th{padding:6px}main{padding-top:16px}}
+
+.indicator-info summary,.glossary>summary {cursor:pointer;color:var(--accent)}
+.definition-body {font-weight:400;min-width:min(15rem,100%)}
+.definition-body dt {font-weight:600}
+.definition-body dd {margin:0 0 .5em;overflow-wrap:anywhere}
+.glossary>label {margin-block:10px;max-width:26em}

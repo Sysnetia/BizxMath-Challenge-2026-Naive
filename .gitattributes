@@ -8,6 +8,7 @@ data/metadata/azure_publication.json -text whitespace=cr-at-eol
 data/metadata/data_dictionary.md -text whitespace=cr-at-eol
 data/metadata/document_catalog.csv -text whitespace=cr-at-eol
 data/metadata/historical_coverage.csv -text whitespace=cr-at-eol
+data/metadata/indicator_dictionary.json text eol=lf
 data/metadata/indicator_inventory.csv -text whitespace=cr-at-eol
 data/metadata/p0_source_audit.json -text whitespace=cr-at-eol
 data/metadata/report_sources.json -text whitespace=cr-at-eol
