@@ -129,8 +129,8 @@
       "mode": "text-lf"
     },
     "scripts/db_session.ps1": {
-      "sha256": "068f87f21514ee04e150a6a116c32dce61a1da288bce7720a97b27057c37c8c2",
-      "bytes": 2635,
+      "sha256": "a9f0fec42efded6e73469011efe56b5a7e2d10f660c9ddf0163625934ba7be48",
+      "bytes": 4070,
       "mode": "text-lf"
     },
     "scripts/operator_ip.py": {
