@@ -67,13 +67,15 @@ def serve(args,port,control):
     host=urlsplit(address(args.mode,port,args.design)).hostname
     team=TeamAccess(access_path(),local_host=host) if args.mode=="research" else None
     if team:
-        backend="offline"
+        backend=args.database or "postgres"
     if backend=="postgres" and not pg:
         raise ValueError("Configure the read-only PostgreSQL connection or choose offline explicitly")
     if backend=="offline" and (args.design or not db.is_file()):
         from .etl import sync
         sync(ROOT/"data",db)
-    app=create_app(db,mode=args.mode,data_dir=data,team=team,postgres_dsn=pg if backend=="postgres" else None)
+    team_pg=os.getenv("BIZMATH_POSTGRES_TEAM_METADATA_DSN") if team and backend=="postgres" else None
+    app=create_app(db,mode=args.mode,data_dir=data,team=team,postgres_dsn=pg if backend=="postgres" else None,
+                   team_postgres_dsn=team_pg)
     app.state.instance=args.instance
     server=uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",port=port,access_log=False,
                                          proxy_headers=False,timeout_graceful_shutdown=4))
@@ -119,8 +121,6 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if args.design and args.action not in {"start","stop","status","serve"}:
         parser.error("--design applies to start, stop, and status")
-    if args.mode=="research" and args.database=="postgres":
-        parser.error("Research mode uses the authorized local data directory. Select public mode for PostgreSQL.")
     HOME.mkdir(mode=0o700,parents=True,exist_ok=True)
     cfg,data,db=configured()
     if args.action=="configure":
@@ -282,10 +282,12 @@ def main(argv=None):
             if not live:
                 (room/(prior["instance"]+".stop")).touch()
             if args.mode=="research":
-                raise RuntimeError("Research access unavailable. Check the authorized data directory, local research database and pinned team grant. On a new device start public mode with BIZMATH.bat --design.")
+                raise RuntimeError("Research storage unavailable. Check the configured PostgreSQL readers, or explicitly select --database offline for a permitted local snapshot. On a new device start public mode with BIZMATH.bat --design.")
             raise RuntimeError("Release unavailable. An offline snapshot can be started with --database offline.")
         chosen=args.database or cfg.get("database")
-        if args.mode=="research" or (args.design and not args.database):
+        if args.mode=="research":
+            chosen=args.database or "postgres"
+        elif args.design and not args.database:
             chosen="offline"
         if live and chosen and ready.get("database")!={"postgres":"postgresql","offline":"sqlite_snapshot"}[chosen]:
             raise RuntimeError("Another storage mode is already serving. Stop this instance before switching.")

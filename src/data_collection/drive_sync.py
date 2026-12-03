@@ -278,6 +278,19 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result, selected
                     raise Deferred("PARTIAL", "Drive ancestor membership could not be verified; refresh scoped inventory.")
             with get("/" + file_id, fields=FIELDS, supportsAllDrives="true") as reply:
                 current = reply.json()
+            if "parents" not in current and len(item.get("parents", [])) == 1:
+                # Directly shared files can omit parents from files.get. Prove the current
+                # parent by a fresh official listing before reading media.
+                parent = item["parents"][0]
+                name = item["name"].replace("\\", "\\\\").replace("'", "\\'")
+                with get(q=f"'{parent}' in parents and name = '{name}' and trashed = false",
+                         fields="nextPageToken,incompleteSearch,files(id,mimeType)", pageSize=100,
+                         supportsAllDrives="true", includeItemsFromAllDrives="true") as reply:
+                    membership = reply.json()
+                if not membership.get("incompleteSearch") and any(
+                        f.get("id") == file_id and f.get("mimeType") == item["mimeType"]
+                        for f in membership.get("files", [])):
+                    current["parents"] = [parent]
             if current.get("trashed") or any(current.get(k) != item.get(k) for k in (
                     "id", "parents", "mimeType", "version", "size", "md5Checksum", "sha256Checksum", "capabilities")):
                 progress.unlink(missing_ok=True)

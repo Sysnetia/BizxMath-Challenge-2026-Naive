@@ -72,3 +72,33 @@ class DriveCloudCatalogTests(unittest.TestCase):
             result = catalog.fetch_cleared_originals(self.data, max_requests=5, max_bytes=1024)
             self.assertEqual((result["pending"], result["bytes"]), (0, 420))
             self.assertEqual(fetch.call_args.kwargs["selected_ids"], {"file"})
+
+
+    def test_owner_grant_keeps_explicit_restrictions_across_versions(self):
+        from src.ingestion import drive_original_archive as original, drive_media
+        receipt = original.prepare(self.data)
+        original.commit_grant(self.data, receipt)
+        self.assertEqual(original.allowed_versions(receipt), {("file","4","f"*64)})
+        receipt["excluded_ids"] = ["file"]
+        original.grant_file(self.data).write_text(json.dumps(receipt))
+        self.entries["file"]["version"] = "5"
+        self.publish()
+        original.commit_grant(self.data, original.prepare(self.data))
+        updated = json.loads(original.grant_file(self.data).read_bytes())
+        self.assertFalse(original.allowed_versions(updated))
+        with patch.object(catalog.drive_sync,"_headers",side_effect=AssertionError("Unexpected Drive request")):
+            status = drive_media.cache_originals(self.data,max_bytes=0,max_requests=0)
+            self.assertEqual(status["requests"],0)
+
+    def test_offline_cache_keeps_request_budget_when_nothing_is_due(self):
+        from src.ingestion import drive_original_archive as original, drive_media
+        content = b"PDF fixture"
+        sha = catalog.digest(content)
+        self.entries["file"].update(sha256Checksum=sha, size=str(len(content)))
+        self.publish()
+        (self.cache / "objects").mkdir()
+        (self.cache / "objects" / sha).write_bytes(content)
+        original.commit_grant(self.data, original.prepare(self.data))
+        with patch.object(catalog.drive_sync,"_headers",side_effect=AssertionError("Unexpected Drive request")):
+            status = drive_media.cache_originals(self.data,max_bytes=0,max_requests=0)
+        self.assertEqual((status["requests"],status["cached"],status["skipped"]),(0,0,1))

@@ -6,7 +6,7 @@ import json
 import os
 import sqlite3
 from pathlib import Path
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import ExitStack, asynccontextmanager, contextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
@@ -58,21 +58,38 @@ def render(row):
             r[key] = json.loads(r.pop(field))
     return r
 
-def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=None, postgres_dsn=None):
+def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=None, postgres_dsn=None, team_postgres_dsn=None):
     if mode not in {"public","research"}:
         raise ValueError("Choose public or research mode")
     private = mode == "research"
-    if private and (postgres_dsn or not data_dir or team is None):
-        raise ValueError("Research mode requires local storage and team authentication")
+    if private and (team is None or (not postgres_dsn and not data_dir)):
+        raise ValueError("Research mode requires team authentication and a configured backend")
+    if bool(team_postgres_dsn) != bool(private and postgres_dsn):
+        raise ValueError("Cloud research requires separate public and team reader connections")
+    private_reader = None
     reader = None
     if postgres_dsn:
         from .postgres import PostgresReader, PostgresUnavailable
         reader = PostgresReader(postgres_dsn)
+        if private:
+            private_reader = PostgresReader(team_postgres_dsn, team=True)
+
+    def research_db(db):
+        return db.team_session() if private_reader else db
+
+    def may_read(db, resource):
+        if private_reader:
+            # Only the authenticated Research app has the private reader. Its SQL views
+            # select the verified active edition and contain only authorized resources.
+            return resource in FINANCE | {"financial-quality","benchmarks","screener","compare","reports"}
+        from .research import can_read
+        return can_read(db, data_dir, resource)
+
     def head(db):
         public = latest(db)
         if not private:
             return public
-        internal = latest(db, "team.research_runs")
+        internal = latest(research_db(db), "research_runs" if private_reader else "team.research_runs")
         return {"seq":public["seq"]+internal["seq"],
                 "release_id":hashlib.sha256((public["release_id"]+internal["release_id"]).encode()).hexdigest(),
                 "created_at":max(public["created_at"],internal["created_at"]),
@@ -82,7 +99,17 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
     @contextmanager
     def read():
         if reader is not None:
-            with reader.connection() as db:
+            with reader.connection() as db, ExitStack() as stack:
+                if private_reader:
+                    team_session = None
+
+                    def current_team_session():
+                        nonlocal team_session
+                        if team_session is None:
+                            team_session = stack.enter_context(private_reader.connection())
+                        return team_session
+
+                    db.team_session = current_team_session
                 yield db
             return
         with connection(path,readonly=True) as db:
@@ -108,6 +135,8 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
         try:
             yield
         finally:
+            if private_reader is not None:
+                private_reader.close()
             if reader is not None:
                 reader.close()
     path = Path(db_path)
@@ -117,6 +146,9 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
         team.install(app)
         from .team_cloud_metadata import install_routes
         install_routes(app, team)
+        if private_reader:
+            from .team_drive_content import install_routes as install_originals
+            install_originals(app, team)
     base="/api/v1"
 
     @app.exception_handler(sqlite3.OperationalError)
@@ -264,9 +296,9 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
             raise HTTPException(422,"Unknown financial dataset")
         with read() as db:
             if private:
-                from .research import can_read
-                if not can_read(db,data_dir,resource):
+                if not may_read(db,resource):
                     raise HTTPException(403,"Dataset outside team grant")
+                db=research_db(db)
                 table="research_facts"
             else:
                 from .financial_release import can_read
@@ -361,12 +393,13 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 db.execute("BEGIN")
                 rel=head(db)
                 financial = table in {"financial_facts","financial_quality","screener","benchmarks"}
+                result_db=db
                 if private and (financial or table=="reports"):
-                    from .research import can_read as team_grant
-                    if team_grant(db,data_dir,resource):
+                    if may_read(db,resource):
+                        result_db=research_db(db)
                         table={"financial_facts":"research_facts","financial_quality":"research_quality",
                                "screener":"research_screener","benchmarks":"research_benchmarks",
-                               "reports":"(SELECT * FROM report_library WHERE symbol IS NULL UNION ALL SELECT * FROM research_reports) AS combined_reports"}[table]
+                               "reports":("research_report_library" if private_reader else "(SELECT * FROM report_library WHERE symbol IS NULL UNION ALL SELECT * FROM research_reports) AS combined_reports")}[table]
                     elif financial:
                         raise HTTPException(403,"This resource is outside the team display grant")
                     else:
@@ -386,8 +419,8 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
                 headers={"ETag":tag,"Cache-Control":"no-store" if financial else "no-cache"}
                 if resource=="reports": headers["Cache-Control"]="no-store"
                 if not private and resource not in {"reports","freshness"} and request.headers.get("if-none-match")==tag: return Response(status_code=304,headers=headers)
-                total=db.execute("SELECT count(*) FROM "+table+where,parameters).fetchone()[0]
-                rr=db.execute("SELECT * FROM "+table+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",[*parameters,limit,offset])
+                total=result_db.execute("SELECT count(*) FROM "+table+where,parameters).fetchone()[0]
+                rr=result_db.execute("SELECT * FROM "+table+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",[*parameters,limit,offset])
                 items=[render(r) for r in rr]
                 if resource == "freshness":
                     inventory, monitor = evidence_for_release(db, data_dir or ROOT / "data")

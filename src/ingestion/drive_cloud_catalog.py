@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS bizmath_team_drive.edition (
 );
 REVOKE ALL ON ALL TABLES IN SCHEMA bizmath_team_drive FROM PUBLIC,bizmath_api,bizmath_web;
 GRANT USAGE ON SCHEMA bizmath_team_drive TO bizmath_ingest,bizmath_team_metadata_reader;
-GRANT SELECT,INSERT ON ALL TABLES IN SCHEMA bizmath_team_drive TO bizmath_ingest;
-GRANT SELECT ON ALL TABLES IN SCHEMA bizmath_team_drive TO bizmath_team_metadata_reader;
+GRANT SELECT,INSERT ON bizmath_team_drive.item_version,bizmath_team_drive.edition TO bizmath_ingest;
+GRANT SELECT ON bizmath_team_drive.item_version,bizmath_team_drive.edition TO bizmath_team_metadata_reader;
 """
 
 
@@ -74,6 +74,7 @@ def initialize(db):
         if not db.execute("SELECT 1 FROM pg_roles WHERE rolname='bizmath_team_metadata_reader'").fetchone():
             db.execute("CREATE ROLE bizmath_team_metadata_reader NOLOGIN")
         db.execute(SCHEMA)
+        db.execute((azure_sync.ROOT / "scripts/research_drive_archive.sql").read_text(encoding="utf-8"))
         if db.execute("""SELECT has_schema_privilege('bizmath_api','bizmath_team_drive','USAGE')
                           OR has_schema_privilege('bizmath_web','bizmath_team_drive','USAGE')""").fetchone()[0]:
             raise ValueError("Public application roles can access the private Drive index")
@@ -186,6 +187,18 @@ def publish_current(data, *, max_requests=0, max_download_bytes=0):
     """Publish current private metadata and only document versions cleared for cloud archival."""
     # Check manifest integrity and containment before selecting any original for download.
     collect(data)
+    from . import drive_original_archive as originals
+    if originals.grant_file(data).exists():
+        from scripts.drive_originals import acquire
+        originals.commit_grant(data, originals.prepare(data))
+        media = acquire(data, max_requests=max_requests, max_bytes=max_download_bytes)
+        summary = sync(data)
+        content = originals.archive(data, max_storage_bytes=3_000_000_000,
+                                    max_verify_bytes=3_000_000_000, publish_catalog=True)
+        if content["status"] != "NO_CHANGE":
+            summary["status"] = content["status"]
+        return {**summary, "source_download":{k:v for k,v in media.items() if k!="outcomes"},
+                "originals":content}
     fetched = fetch_cleared_originals(data, max_requests=max_requests, max_bytes=max_download_bytes)
     summary = sync(data)
     summary["source_download"] = fetched
