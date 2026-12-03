@@ -5,9 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 from .macro_http import atomic_write, write_json
@@ -175,25 +173,20 @@ def inventory_excel(data, home, config):
     """Refresh the optional review workbook only when its verified inputs change."""
     source = data / "metadata/indicator_inventory.csv"
     dest = source.with_suffix(".xlsx")
-    script = Path(__file__).with_name("export_inventory.mjs")
+    script = Path(__file__).with_name("inventory_workbook.py")
     inputs = {"csv": digest(source), "exporter": digest(script)}
     receipt = home / "inventory_excel.json"
     previous = read_json(receipt, {})
     if inputs == previous.get("inputs") and dest.is_file() and digest(dest) == previous.get("output"):
         return {"status": "NO_CHANGE", **previous}
-    node = config.get("inventory_node") or shutil.which("node")
-    if not node:
-        return {"status": "BLOCKED", "reason": "Node runtime required for the optional review workbook"}
-    from openpyxl import load_workbook
-    env = {**os.environ, "PYTHON": sys.executable, "PYTHONUTF8": "1"}
-    if config.get("inventory_node_path"):
-        env["NODE_PATH"] = config["inventory_node_path"]
+    try:
+        from .inventory_workbook import export
+        from openpyxl import load_workbook
+    except ImportError:
+        return {"status": "BLOCKED", "reason": "Install openpyxl for the optional review workbook"}
     with TemporaryDirectory(dir=home) as temp:
         tmp = Path(temp)
-        shutil.copyfile(source, tmp / source.name)
-        result = subprocess.run([node, str(script), temp], env=env, capture_output=True, timeout=120)
-        if result.returncode:
-            return {"status": "BLOCKED", "reason": "Inventory exporter failed; check Node and @oai/artifact-tool"}
+        export(source, tmp / dest.name)
         wb = load_workbook(tmp / dest.name)
         try:
             sheet = wb["Indicator inventory"]

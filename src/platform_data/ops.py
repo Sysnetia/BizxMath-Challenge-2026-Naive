@@ -151,11 +151,7 @@ def main(argv=None):
         return 0
     if args.action in {"backup","restore","artifacts"}:
         if args.action=="artifacts":
-            if cfg.get("artifact_dir"):
-                os.environ.setdefault("BIZMATH_ARTIFACT_DIR",cfg["artifact_dir"])
             cmd=["src.platform_data.postgres_artifacts","--output",str(args.destination or ROOT/"docs")]
-            if cfg.get("node"):
-                cmd+=["--node",cfg["node"]]
         elif args.action=="backup":
             cmd=["src.platform_data.postgres_backup","backup","--directory",str(args.destination or HOME/"backups")]
         else:

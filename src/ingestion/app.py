@@ -1,8 +1,4 @@
-"""FastAPI web server for BIZMATH MVP — Dual Input Raw Data Ingestion Interface.
-
-Connects the two-column BIZMATH UI to real Hugging Face dataset downloads
-and local MinerU PDF OCR, stopping strictly at Raw Data Storage.
-"""
+"""Serve the authorized local PDF ingestion and archived OCR browser."""
 
 from __future__ import annotations
 
@@ -14,12 +10,13 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from .mineru_ingestor import ingest_pdf_with_mineru
-from .storage import RawFinancialsStorage, load_banks
+from .pdf_ingestor import ingest_pdf
+from .storage import LOCAL_PDF_OUTPUTS, RawFinancialsStorage, load_banks
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -163,11 +160,11 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if not rights_confirmed:
             raise HTTPException(
                 status_code=400,
-                detail="Vui lòng xác nhận quyền xử lý tài liệu PDF trước khi chạy MinerU.",
+                detail="Vui lòng xác nhận quyền xử lý tài liệu PDF trước khi trích xuất cục bộ.",
             )
         file_name = file.filename or "uploaded.pdf"
         pdf_bytes = await file.read()
-        job_id = jobs.create("pdf_mineru")
+        job_id = jobs.create("pdf_local")
         logs.set_status("RUNNING")
 
         def _worker() -> None:
@@ -176,7 +173,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 jobs.update(job_id, progress=progress, message=msg)
 
             try:
-                record = ingest_pdf_with_mineru(
+                record = ingest_pdf(
                     storage=storage,
                     file_name=file_name,
                     pdf_bytes=pdf_bytes,
@@ -188,9 +185,14 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                     license_label=license_label,
                     log_cb=_cb,
                 )
+                message = "Đã lưu kết quả trích xuất."
+                if record.get("review_pages"):
+                    message = "Đã lưu kết quả. Cần kiểm tra trang " + ", ".join(map(str, record["review_pages"]))
+                _cb("RAW", message, 1.0)
                 jobs.complete(job_id, record)
                 logs.set_status("IDLE")
             except Exception as exc:
+                logs.append("ERROR", str(exc))
                 jobs.fail(job_id, str(exc))
                 logs.set_status("ERROR")
 
@@ -233,21 +235,24 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if not record:
             raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu.")
 
-        if bundle and record.get("source") == "pdf_mineru" and record.get("ocr_dir"):
+        if bundle and record.get("source") in {"pdf_mineru", "pdf_local"} and record.get("ocr_dir"):
             ocr_dir = Path(record["ocr_dir"])
             if not ocr_dir.exists():
                 raise HTTPException(status_code=404, detail="Thư mục OCR không tồn tại.")
             buf = io.BytesIO()
+            files = ((ocr_dir / name for name in LOCAL_PDF_OUTPUTS)
+                     if record["source"] == "pdf_local" else ocr_dir.rglob("*"))
             with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-                for path in ocr_dir.rglob("*"):
+                for path in files:
                     if path.is_file():
                         zf.write(path, path.relative_to(ocr_dir).as_posix())
             buf.seek(0)
-            zip_name = f"{Path(record['file_name']).stem}_mineru_ocr.zip"
+            suffix = "_mineru_ocr.zip" if record["source"] == "pdf_mineru" else "_ocr.zip"
+            zip_name = Path(record["file_name"]).stem + suffix
             return StreamingResponse(
                 buf,
                 media_type="application/zip",
-                headers={"Content-Disposition": f'attachment; filename="{zip_name}"'},
+                headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(zip_name, safe='')}"},
             )
 
         preview_path_str = record.get("preview_path") or ""
@@ -256,7 +261,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         p = Path(preview_path_str)
         download_name = (
             f"{Path(record['file_name']).stem}_{p.name}"
-            if record.get("source") == "pdf_mineru"
+            if record.get("source") in {"pdf_mineru", "pdf_local"}
             else p.name
         )
         return FileResponse(p, filename=download_name)

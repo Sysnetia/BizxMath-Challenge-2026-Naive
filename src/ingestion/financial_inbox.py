@@ -7,7 +7,7 @@ import re
 import unicodedata
 
 from src.data_collection.macro_http import atomic_write, write_json, writer_lock
-from .storage import DEFAULT_DATA_DIR, compute_sha256_file, load_banks
+from .storage import DEFAULT_DATA_DIR, LOCAL_PDF_OUTPUTS, compute_sha256_file, load_banks
 
 
 VERSION = 1
@@ -190,9 +190,20 @@ def _inputs(data_dirs):
             if origin == "huggingface" or "tinixai" in version["origin"].lower():
                 issues.append({**ref, "rule": "RETIRED_SOURCE_QUARANTINE"})
                 continue
-            if origin == "pdf_mineru" and location.name == "ocr":
+            if origin == "pdf_local" and (not location.is_dir()
+                    or location != root / "pdf" / version["bank"] / version["year"] / document_id / "ocr"):
+                issues.append({**ref, "rule": "UNVERIFIED_DELIVERY_RECEIPT"})
+                continue
+            if origin in {"pdf_local", "pdf_mineru"} and location.name == "ocr":
                 permitted = bool(version["rights"])
-                assets = [p for p in paths if p.is_relative_to(location) and p.suffix.lower() in EXTENSIONS]
+                if origin == "pdf_local":
+                    output_hashes = rec.get("output_sha256") or {}
+                    if not isinstance(output_hashes, dict) or set(output_hashes) != set(LOCAL_PDF_OUTPUTS):
+                        issues.append({**ref, "rule": "UNVERIFIED_DELIVERY_RECEIPT"})
+                        continue
+                    assets = [location / name for name in sorted(output_hashes)]
+                else:
+                    assets = [p for p in paths if p.is_relative_to(location) and p.suffix.lower() in EXTENSIONS]
                 original = location.parent / "original.pdf"
                 if original.exists() or rec.get("original_pdf_saved"):
                     assets.append(original)
@@ -212,6 +223,9 @@ def _inputs(data_dirs):
                 seen.add(path)
                 if path == original and sha != expected:
                     issues.append({**ref, "rule": "SOURCE_CHECKSUM_MISMATCH"})
+                    permitted = False
+                elif origin == "pdf_local" and path != original and sha != output_hashes[path.name]:
+                    issues.append({**ref, "rule": "OCR_OUTPUT_CHECKSUM_MISMATCH"})
                     permitted = False
                 version["assets"].append({"path": path.relative_to(root).as_posix(), "sha256": sha})
             if not permitted:

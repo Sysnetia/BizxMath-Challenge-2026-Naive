@@ -1,0 +1,42 @@
+name: Verify independent public runtime
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/verify_independent_runtime.py'
+      - 'src/platform_data/**'
+      - 'src/data_collection/pipeline_release.py'
+      - 'src/data_collection/inventory_workbook.py'
+      - 'src/data_collection/export_inventory.mjs'
+      - 'scripts/db_dictionary.mjs'
+      - 'requirements*.txt'
+      - 'src/ingestion/**'
+      - 'frontend/*.js'
+      - 'frontend/index.html'
+      - '.github/workflows/runtime-independence.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install the release profiles
+        run: |
+          args=()
+          for file in requirements*.txt; do args+=(-r "$file"); done
+          python -m pip install packaging "${args[@]}"
+          python -m pip check
+      - name: Build and query the real release with kernel egress disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          python_bin="$(command -v python)"
+          sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups --no-new-privs -- \
+            "$python_bin" -I -B scripts/verify_independent_runtime.py --require-linux-netns --check-dependencies

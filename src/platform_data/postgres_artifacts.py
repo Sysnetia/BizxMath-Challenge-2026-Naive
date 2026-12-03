@@ -3,8 +3,6 @@ import argparse
 import json
 import os
 import re
-import subprocess
-import sys
 import tempfile
 import textwrap
 from collections import defaultdict
@@ -118,7 +116,44 @@ def diagram(group,edges):
     return "".join(svg)+"</g></svg>"
 
 
-def generate(dsn,out,node):
+def dictionary_workbook(data, workbook):
+    # A dictionary ships with the checkout. Reuse its spreadsheet layout on
+    # hosts with Python only, replacing all catalog fields from this DB.
+    from openpyxl import load_workbook
+    from copy import copy
+    template=ROOT/"docs/database/dictionary.xlsx"
+    book=load_workbook(template)
+    sheet=book["Fields"]
+    styles=[copy(sheet.cell(10,c)._style) for c in range(2,9)]
+    sheet.delete_rows(10,max(1,sheet.max_row-9))
+    fields=data["columns"]
+    foreign={(r["child"],r["child_field"]):r["parent"]+"."+r["parent_field"] for r in data["foreign_keys"]}
+    expected=[]
+    for i,col in enumerate(fields,10):
+        key=", ".join(k for k in ("PK" if col["primary_key"] else "",foreign.get((col["relation"],col["field"]))) if k)
+        values=[col["relation"],col["kind"],col["field"],col["data_type"],"Yes" if col["nullable"] else "No",key or None,col["description"]]
+        expected.append(values)
+        for column_index,val in enumerate(values,2):
+            cell=sheet.cell(i,column_index,val)
+            cell._style=copy(styles[column_index-2])
+    sheet["C5"]=data["metadata"]["schema_version"]
+    sheet["C6"]=data["metadata"]["release_id"]
+    sheet["C7"]="UTC "+data["metadata"]["timestamp"][:19].replace("T"," ")
+    sheet.auto_filter.ref=f"B9:H{9+len(fields)}"
+    for tab in sheet.tables.values():
+        tab.ref=sheet.auto_filter.ref
+    book.save(workbook)
+    book.close()
+    check=load_workbook(workbook,read_only=True)
+    try:
+        actual=[list(row) for row in check["Fields"].iter_rows(min_row=10,max_row=9+len(fields),min_col=2,max_col=8,values_only=True)]
+        if actual!=expected:
+            raise ValueError("Excel output differs from the catalog")
+    finally:
+        check.close()
+
+
+def generate(dsn,out,node=None):
     folder = out/"database"
     folder.mkdir(parents=True,exist_ok=True)
     with psycopg.connect(checked_dsn(dsn),row_factory=dict_row) as db:
@@ -185,50 +220,7 @@ def generate(dsn,out,node):
     write("DATA_DICTIONARY.md","\n".join(md))
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         workbook = Path(tmp)/"dictionary.xlsx"
-        if node:
-            subprocess.run([node,str(ROOT/"scripts/db_dictionary.mjs"),str(folder/"dictionary.json"),str(workbook)],check=True)
-        else:
-            # A dictionary ships with the checkout. Reuse its spreadsheet layout on
-            # hosts with Python only, replacing all catalog fields from this DB.
-            from openpyxl import load_workbook
-            from copy import copy
-            template=ROOT/"docs/database/dictionary.xlsx"
-            book=load_workbook(template)
-            sheet=book["Fields"]
-            styles=[copy(sheet.cell(10,c)._style) for c in range(2,9)]
-            sheet.delete_rows(10,max(1,sheet.max_row-9))
-            data=json.loads((folder/"dictionary.json").read_bytes())
-            fields=data["columns"]
-            foreign={(r["child"],r["child_field"]):r["parent"]+"."+r["parent_field"] for r in data["foreign_keys"]}
-            expected=[]
-            for i,col in enumerate(fields,10):
-                key=", ".join(k for k in ("PK" if col["primary_key"] else "",foreign.get((col["relation"],col["field"]))) if k)
-                values=[col["relation"],col["kind"],col["field"],col["data_type"],"Yes" if col["nullable"] else "No",key or None,col["description"]]
-                expected.append(values)
-                for column_index,val in enumerate(values,2):
-                    cell=sheet.cell(i,column_index,val)
-                    cell._style=copy(styles[column_index-2])
-            sheet["C5"]=data["metadata"]["schema_version"]
-            sheet["C6"]=data["metadata"]["release_id"]
-            sheet["C7"]="UTC "+data["metadata"]["timestamp"][:19].replace("T"," ")
-            sheet.auto_filter.ref=f"B9:H{9+len(fields)}"
-            for tab in sheet.tables.values():
-                tab.ref=sheet.auto_filter.ref
-            book.save(workbook)
-            check=load_workbook(workbook,read_only=True)
-            try:
-                actual=[list(row) for row in check["Fields"].iter_rows(min_row=10,max_row=9+len(fields),min_col=2,max_col=8,values_only=True)]
-                if actual!=expected:
-                    raise ValueError("Excel output differs from the catalog")
-            finally:
-                check.close()
-        guides = os.getenv("BIZMATH_SHEET_STYLE_TOOLS")
-        if guides:
-            # On Windows the formatter's POSIX fchmod has no equivalent action for the existing ACL.
-            runner = ("import os,sys,runpy;os.fchmod=getattr(os,'fchmod',lambda fd,mode:None);"
-                      "sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')")
-            subprocess.run([os.getenv("BIZMATH_SHEET_PYTHON",sys.executable),"-c",runner,
-                            str(Path(guides)/"set_default_font.py"),str(workbook),"--middle","--print-output","Fields"],check=True)
+        dictionary_workbook(json.loads((folder/"dictionary.json").read_bytes()),workbook)
         workbook.replace(folder/"dictionary.xlsx")
     paths = [out/s for s in ("DATABASE_SCHEMA.sql","DATABASE_ERD.md","DATA_DICTIONARY.md")]
     paths += [folder/s for s in ("dictionary.json","quality.json","lineage.json","source_registry.json","relationships.mmd",
@@ -241,6 +233,6 @@ def generate(dsn,out,node):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=ROOT/"docs")
-    parser.add_argument("--node",help="Use the optional Node artifact renderer instead of the shipped Excel layout")
+    parser.add_argument("--node",help=argparse.SUPPRESS)
     args = parser.parse_args()
     print(json.dumps(generate(os.environ["BIZMATH_POSTGRES_ADMIN_DSN"],args.output,args.node)))
