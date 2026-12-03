@@ -1,0 +1,59 @@
+name: Read the approved Azure snapshot
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.repository == 'Sysnetia/BizxMath-Challenge-2026-Naive' &&
+      github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'Sysnetia/BizxMath-Challenge-2026-Naive/.github/workflows/cloud-check.yml@refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/metadata/azure_publication.json
+      - uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac
+        with:
+          client-id: ${{ vars.BIZMATH_READ_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.BIZMATH_READ_AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.BIZMATH_READ_AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: false
+      - name: Verify immutable manifest and both remote object properties
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          receipt = json.loads(pathlib.Path("data/metadata/azure_publication.json").read_bytes())
+          digest = receipt["snapshot_sha256"]
+          assert re.fullmatch("[a-f0-9]{64}", digest)
+          opts = ["--account-name", "bizmathstorage2026", "--auth-mode", "login", "--only-show-errors"]
+          def props(container, name):
+              out = subprocess.check_output(["az", "storage", "blob", "show", *opts, "-c", container,
+                                             "-n", name, "--query", "{size:properties.contentLength,owner:metadata.owner,sha:metadata.sha256,etag:properties.etag}", "-o", "json"])
+              return json.loads(out)
+          name = f"macro-industry/snapshots/{digest}.json"
+          p = props("metadata", name)
+          assert (p["owner"], p["sha"]) == ("bizmath-macro-industry", digest) and 0 < p["size"] <= 2_000_000
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "macro-manifest.json"
+          subprocess.run(["az", "storage", "blob", "download", *opts, "-c", "metadata", "-n", name,
+                          "--if-match", p["etag"], "-f", str(target), "--no-progress", "-o", "none"], check=True)
+          data = target.read_bytes()
+          assert len(data) == p["size"] and hashlib.sha256(data).hexdigest() == digest
+          doc = json.loads(data)
+          assert doc["owner"] == "bizmath-macro-industry" and doc["version"] == 3
+          for layer in ("mvp", "supporting"):
+              exact = [x for x in doc["files"] if x["path"] == f"data/processed/{layer}_observations.csv"]
+              assert len(exact) == 1
+              entry = exact[0]
+              assert entry["container"] == "processed" and entry["sha256"] == receipt["views"][layer]["sha256"]
+              p = props("processed", "macro-industry/objects/" + entry["sha256"])
+              assert (p["owner"], p["sha"], p["size"]) == ("bizmath-macro-industry", entry["sha256"], entry["size"])
+          print(f"Verified published snapshot {digest} and properties for its two views.")
+          PY
