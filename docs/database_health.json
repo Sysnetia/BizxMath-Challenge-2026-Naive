@@ -1,0 +1,393 @@
+{
+  "checked_at_utc": "2026-12-03T15:08:00+00:00",
+  "window_start_utc": "2026-12-02T15:08:00+00:00",
+  "sample_interval": "PT1M",
+  "scope": "public release; read-only probes",
+  "postgres_metrics": {
+    "cpu_percent": {
+      "reported_unit": "Percent",
+      "samples": 80,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 5.216802,
+      "last_minimum": 10.27027027027027,
+      "maximum": 46.982759,
+      "last_maximum": 12.08165997322624,
+      "average": 8.51292,
+      "last_average": 11.175965121748254
+    },
+    "memory_percent": {
+      "reported_unit": "Percent",
+      "samples": 80,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 27.302827,
+      "last_minimum": 56.21635050051721,
+      "maximum": 57.702426,
+      "last_maximum": 56.55070740309351,
+      "average": 53.304856,
+      "last_average": 56.38352895180537
+    },
+    "cpu_credits_remaining": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 29,
+      "last_minimum": 37,
+      "maximum": 37,
+      "last_maximum": 37,
+      "average": 33.013514,
+      "last_average": 37
+    },
+    "storage_used": {
+      "reported_unit": "Bytes",
+      "samples": 80,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 1737203712,
+      "last_minimum": 4257562624,
+      "maximum": 4257562624,
+      "last_maximum": 4257562624,
+      "average": 4090255001.6,
+      "last_average": 4257562624
+    },
+    "storage_free": {
+      "reported_unit": "Bytes",
+      "samples": 80,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 29244194816,
+      "last_minimum": 29244194816,
+      "maximum": 31764553728,
+      "last_maximum": 29244194816,
+      "average": 29411502438.4,
+      "last_average": 29244194816
+    },
+    "active_connections": {
+      "reported_unit": "Count",
+      "samples": 79,
+      "first": "2026-12-03T13:48:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 5,
+      "last_minimum": 10,
+      "maximum": 14,
+      "last_maximum": 10,
+      "average": 10.626582,
+      "last_average": 10
+    },
+    "iops": {
+      "reported_unit": "Count",
+      "samples": 80,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "minimum": 0,
+      "last_minimum": 0,
+      "maximum": 55,
+      "last_maximum": 1,
+      "average": 1.60625,
+      "last_average": 0.5
+    },
+    "read_throughput": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 0,
+      "last_minimum": 0,
+      "maximum": 73312,
+      "last_maximum": 0,
+      "average": 1120.621622,
+      "last_average": 0
+    },
+    "write_throughput": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 2935,
+      "last_minimum": 564145,
+      "maximum": 7556014,
+      "last_maximum": 564145,
+      "average": 335416.554054,
+      "last_average": 564145
+    },
+    "backup_storage_used": {
+      "reported_unit": "Bytes",
+      "samples": 8,
+      "first": "2026-12-03T13:49:00Z",
+      "last": "2026-12-03T14:59:00Z",
+      "minimum": 4609465,
+      "last_minimum": 7131825,
+      "maximum": 7131825,
+      "last_maximum": 7131825,
+      "average": 6570933.125,
+      "last_average": 7131825
+    },
+    "disk_queue_depth": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 0,
+      "last_minimum": 0,
+      "maximum": 6,
+      "last_maximum": 0,
+      "average": 0.108108,
+      "last_average": 0
+    },
+    "disk_iops_consumed_percentage": {
+      "reported_unit": "Percent",
+      "samples": 60,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 0,
+      "last_minimum": 1,
+      "maximum": 25,
+      "last_maximum": 1,
+      "average": 0.908333,
+      "last_average": 1
+    },
+    "read_iops": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 0,
+      "last_minimum": 0,
+      "maximum": 11,
+      "last_maximum": 0,
+      "average": 0.148649,
+      "last_average": 0
+    },
+    "write_iops": {
+      "reported_unit": "Count",
+      "samples": 74,
+      "first": "2026-12-03T13:47:00Z",
+      "last": "2026-12-03T15:00:00Z",
+      "minimum": 0,
+      "last_minimum": 1,
+      "maximum": 35,
+      "last_maximum": 1,
+      "average": 1.5,
+      "last_average": 1
+    },
+    "connections_failed": {
+      "reported_unit": "Count",
+      "samples": 1440,
+      "first": "2026-12-02T15:08:00Z",
+      "last": "2026-12-03T15:07:00Z",
+      "total": 0,
+      "last_total": 0
+    },
+    "connections_succeeded": {
+      "reported_unit": "Count",
+      "samples": 79,
+      "first": "2026-12-03T13:48:00Z",
+      "last": "2026-12-03T15:06:00Z",
+      "total": 345,
+      "last_total": 4
+    },
+    "longest_query_time_sec": {
+      "reported_unit": "Seconds",
+      "samples": 0
+    }
+  },
+  "storage_account_metrics": {
+    "Transactions": {
+      "reported_unit": "Count",
+      "samples": 1440,
+      "first": "2026-12-02T15:08:00Z",
+      "last": "2026-12-03T15:07:00Z",
+      "total": 506,
+      "last_total": 0
+    },
+    "Ingress": {
+      "reported_unit": "Bytes",
+      "samples": 1440,
+      "first": "2026-12-02T15:08:00Z",
+      "last": "2026-12-03T15:07:00Z",
+      "total": 6796261,
+      "last_total": 0
+    },
+    "Egress": {
+      "reported_unit": "Bytes",
+      "samples": 1440,
+      "first": "2026-12-02T15:08:00Z",
+      "last": "2026-12-03T15:07:00Z",
+      "total": 8093632,
+      "last_total": 0
+    }
+  },
+  "database": {
+    "database_bytes": 12196887,
+    "read_only": "on",
+    "max_connections": 50,
+    "autovacuum": "on",
+    "sessions_in_database": 3,
+    "visible_active_sessions": 1,
+    "tls": true,
+    "pg_stat_statements": false,
+    "tables": [
+      {
+        "name": "banks",
+        "total_bytes": 49152,
+        "index_bytes": 32768,
+        "estimated_live": 27,
+        "estimated_dead": 0,
+        "seq_scan": 15,
+        "idx_scan": 31,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "benchmarks",
+        "total_bytes": 16384,
+        "index_bytes": 8192,
+        "estimated_live": 0,
+        "estimated_dead": 0,
+        "seq_scan": 9,
+        "idx_scan": 0,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "financial_facts",
+        "total_bytes": 24576,
+        "index_bytes": 16384,
+        "estimated_live": 0,
+        "estimated_dead": 0,
+        "seq_scan": 10,
+        "idx_scan": 24,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "financial_quality",
+        "total_bytes": 16384,
+        "index_bytes": 8192,
+        "estimated_live": 0,
+        "estimated_dead": 0,
+        "seq_scan": 9,
+        "idx_scan": 0,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "import_receipts",
+        "total_bytes": 32768,
+        "index_bytes": 16384,
+        "estimated_live": 8,
+        "estimated_dead": 0,
+        "seq_scan": 12,
+        "idx_scan": 12,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "indicators",
+        "total_bytes": 65536,
+        "index_bytes": 16384,
+        "estimated_live": 36,
+        "estimated_dead": 0,
+        "seq_scan": 15,
+        "idx_scan": 5271,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "observations",
+        "total_bytes": 3571712,
+        "index_bytes": 974848,
+        "estimated_live": 5229,
+        "estimated_dead": 0,
+        "seq_scan": 15,
+        "idx_scan": 5269,
+        "autovacuum_count": 1,
+        "autoanalyze_count": 1
+      },
+      {
+        "name": "releases",
+        "total_bytes": 49152,
+        "index_bytes": 32768,
+        "estimated_live": 1,
+        "estimated_dead": 0,
+        "seq_scan": 4,
+        "idx_scan": 166,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "reports",
+        "total_bytes": 81920,
+        "index_bytes": 16384,
+        "estimated_live": 118,
+        "estimated_dead": 0,
+        "seq_scan": 33,
+        "idx_scan": 118,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 1
+      },
+      {
+        "name": "revisions",
+        "total_bytes": 16384,
+        "index_bytes": 8192,
+        "estimated_live": 0,
+        "estimated_dead": 0,
+        "seq_scan": 3,
+        "idx_scan": 4,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "schema_migrations",
+        "total_bytes": 32768,
+        "index_bytes": 16384,
+        "estimated_live": 1,
+        "estimated_dead": 0,
+        "seq_scan": 4,
+        "idx_scan": 18,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      },
+      {
+        "name": "source_health",
+        "total_bytes": 32768,
+        "index_bytes": 16384,
+        "estimated_live": 23,
+        "estimated_dead": 0,
+        "seq_scan": 10,
+        "idx_scan": 26,
+        "autovacuum_count": 0,
+        "autoanalyze_count": 0
+      }
+    ],
+    "database_statistics": {
+      "stats_reset": null,
+      "xact_commit": 402,
+      "xact_rollback": 5,
+      "deadlocks": 0,
+      "temp_files": 0,
+      "temp_bytes": 0
+    },
+    "page_plan": {
+      "server_execution_ms": 0.042,
+      "planning_ms": 0.12,
+      "shared_hit_blocks": 3,
+      "shared_read_blocks": 0,
+      "plan_nodes": [
+        "Index Only Scan"
+      ]
+    },
+    "two_parallel_reader_samples": [
+      {
+        "rows": 25,
+        "client_round_trip_ms": 69.74
+      },
+      {
+        "rows": 25,
+        "client_round_trip_ms": 70.08
+      }
+    ]
+  }
+}
