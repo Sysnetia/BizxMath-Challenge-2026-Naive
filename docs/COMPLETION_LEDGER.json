@@ -305,25 +305,40 @@
     {
       "task_id": "4b",
       "description": "Cloud Drive automation",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
-      "verified_commit": null,
+      "verified_commit": "f88dc9be65921caafc57f925c7e5bc6d7ba9fe27",
       "evidence_location": [
         "docs/drive_scheduler.md",
         "docs/DATA_INTEGRATION_MATRIX.md",
-        ".github/workflows/drive-metadata-admission.yml"
+        ".github/workflows/drive-metadata-admission.yml",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47178879246"
       ],
       "test_run_id": [
-        47150483548
+        47150483548,
+        47178879246
       ],
       "input_version": null,
       "schema_version": null,
       "dependencies": [
         "4a"
       ],
-      "verification_date": "2026-12-03",
-      "merge_status": "Manual root metadata check merged via PR 25. Cloud activation pending.",
-      "remaining_blocker": "Project owner approved a metadata-only main workflow. Google administrator must configure a dedicated keyless service account, scoped WIF trust, Viewer on both roots and the source grant for cloud metadata. No live Google cloud identity run yet. Content or synchronization requires separate source rights."
+      "verification_date": "2026-12-04",
+      "merge_status": "Manual root metadata workflow deployed and verified on main. No cloud content job enabled.",
+      "remaining_blocker": "Confirm an attributable Viewer grant on both roots and purpose-specific permission for child metadata or content before enabling those workloads.",
+      "metadata_admission": {
+        "state": "PRODUCTION_VERIFIED",
+        "scope": "manual root metadata only",
+        "event": "workflow_dispatch",
+        "requests": 2,
+        "verified_roots": 2,
+        "access_token_lifetime_seconds": 300,
+        "service_account_keys": 0,
+        "project_roles": 0,
+        "wif_pool": "ACTIVE",
+        "wif_provider": "ACTIVE",
+        "admission_enabled_after_test": false
+      }
     },
     {
       "task_id": "5",
