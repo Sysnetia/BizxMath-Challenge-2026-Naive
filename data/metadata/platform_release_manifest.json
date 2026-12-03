@@ -139,8 +139,8 @@
       "mode": "text-lf"
     },
     "src/data_collection/pipeline_release.py": {
-      "sha256": "28b111be16a78fa132bc74acea17556666ee8e8b0e2e13467fffce27876be10f",
-      "bytes": 9622,
+      "sha256": "e62f954b233d8d7c19b7080d225f7b394a893b308e29be3255bf09890a62184a",
+      "bytes": 9169,
       "mode": "text-lf"
     },
     "src/platform_data/__init__.py": {
@@ -199,8 +199,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/ops.py": {
-      "sha256": "79ba74b4acbb02c76717b1d2e675941582410b17ab3b5ddd32f7cb18f8eb865b",
-      "bytes": 12583,
+      "sha256": "4b8e4c23b4a84ba7db25ec9547f31605e6e0445a87f48e70ad77a00ae53124ab",
+      "bytes": 12385,
       "mode": "text-lf"
     },
     "src/platform_data/postgres.py": {

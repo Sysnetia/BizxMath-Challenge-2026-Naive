@@ -782,7 +782,7 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" data-tab="pdf">PDF / MinerU</button>
+          <button class="tab-btn active" data-tab="pdf">PDF / OCR cục bộ</button>
         </div>
 
         <div class="panel-body">
@@ -821,7 +821,7 @@
 
             <label class="check-row">
               <input type="checkbox" id="pdfTableRec" checked />
-              <span>Nhận diện bảng biểu bằng MinerU</span>
+              <span>Đọc bảng từ trang PDF có văn bản</span>
             </label>
 
             <label class="check-row">
@@ -877,7 +877,8 @@
             </select>
             <select id="filterSource" aria-label="Lọc theo nguồn">
               <option value="ALL">Tất cả nguồn</option>
-              <option value="pdf_mineru">PDF / MinerU</option>
+              <option value="pdf_mineru">Kho MinerU cũ</option>
+              <option value="pdf_local">PDF cục bộ</option>
             </select>
           </div>
           <button class="btn btn-secondary btn-sm" id="refreshRawBtn">Làm mới</button>
@@ -1118,8 +1119,8 @@
         if (storeOk) {
           actions.push(`<button class="btn-link" onclick="openPreview('${escapeHtml(doc.document_id)}')">Xem</button>`);
           actions.push(`<a class="btn-link" href="/api/raw/documents/${encodeURIComponent(doc.document_id)}/download">Tải</a>`);
-          if (doc.source === "pdf_mineru") {
-            actions.push(`<a class="btn-link dev-only" href="/api/raw/documents/${encodeURIComponent(doc.document_id)}/download?bundle=zip">ZIP</a>`);
+          if (["pdf_mineru", "pdf_local"].includes(doc.source)) {
+            actions.push(`<a class="btn-link dev-only" href="/api/raw/documents/${encodeURIComponent(doc.document_id)}/download?bundle=true">ZIP</a>`);
           }
         }
         if (doc.error) {
@@ -1131,10 +1132,10 @@
           <td class="name-cell" title="${escapeHtml(doc.file_name)}">${escapeHtml(doc.file_name)}</td>
           <td class="mono">${escapeHtml(doc.bank)}</td>
           <td class="num">${escapeHtml(doc.year)}</td>
-          <td>${escapeHtml(doc.source === "huggingface" ? "Hugging Face" : "PDF / MinerU")}</td>
+          <td>${escapeHtml(doc.source_label || doc.source)}</td>
           <td class="mono">${escapeHtml(doc.file_format)}</td>
           <td class="num">${escapeHtml(doc.file_size_human)}</td>
-          <td><span class="status-inline"><span class="status-dot ${ocrOk ? "" : "error"}"></span>${ocrOk ? "Đã OCR" : "Thất bại"}</span></td>
+          <td><span class="status-inline"><span class="status-dot ${ocrOk ? "" : "error"}"></span>${ocrOk ? "Đã trích xuất" : doc.ocr_status === "review_required" ? "Cần kiểm tra" : "Thất bại"}</span></td>
           <td><span class="status-inline"><span class="status-dot ${storeOk ? "" : "error"}"></span>${storeOk ? "Đã lưu Raw" : "Lỗi lưu"}</span></td>
           <td class="mono path-cell" title="${escapeHtml(doc.raw_path)}">${escapeHtml(doc.raw_path || "—")}</td>
           <td><div class="actions-cell">${actions.join("")}</div></td>

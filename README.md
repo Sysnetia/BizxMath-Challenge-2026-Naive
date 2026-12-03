@@ -75,7 +75,7 @@ flowchart TD
 ```
 
 - **Data ingestion:** Python chạy backfill và update từ World Bank Indicators API và API SDMX của Norges Bank. Chuỗi tính từ CPI và GDP tham chiếu hai kỳ gốc và giữ nguyên trạng thái điều chỉnh mùa vụ.
-- **Tài liệu gốc.** Kho lưu PDF tại `data/raw/reports/objects/`. Pipeline dùng pypdf đọc từng trang, kiểm tra ngữ cảnh, đơn vị và kỳ tham chiếu. PDF gốc và bản chuyển đổi có SHA-256. Luồng BCTC riêng hỗ trợ OCR qua MinerU.
+- **Tài liệu gốc.** Kho lưu PDF tại `data/raw/reports/objects/`. Pipeline dùng pypdf đọc từng trang, kiểm tra ngữ cảnh, đơn vị và kỳ tham chiếu. PDF gốc và bản chuyển đổi có SHA-256. Luồng BCTC đọc bảng PDF cục bộ, dùng OCR cho trang scan và giữ đầu ra MinerU cũ để phát lại.
 - **Dữ liệu.** CSV nằm ở `data/processed/`, registry và catalog ở `data/metadata/`. Bản raw API ở `data/raw/macro/`. Mỗi container Azure dùng tiền tố `macro-industry/` và manifest ánh xạ các object về đúng đường dẫn local.
 - **Automation:** Có chế độ backfill, update và tiến trình local daily. Lịch chạy tự động chỉ hoạt động khi tiến trình và máy đang chạy.
 
@@ -99,7 +99,7 @@ Catalog có 94 tài liệu riêng biệt, gồm 19 PDF gốc đã lưu và 75 t�
 ### Document processing resources
 
 - OCR tài chính tiếp nhận PDF có quyền và các bản bàn giao kèm biên nhận theo phiên bản.
-- [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): đã tích hợp OCR PDF local (MinerU 4.2.3, hỗ trợ nhận diện bảng biểu) qua giao diện `src/ingestion/`, lưu kết quả nguyên bản (`markdown.md`, `middle_json.json`, `structured_content.json`, assets và `metadata.json`) vào `data/raw/financials/pdf/`. Pipeline dừng tại Raw Data Storage.
+- Giao diện nhập PDF dùng pdfplumber cho văn bản và bảng, Windows OCR hoặc Tesseract cục bộ trên Linux cho trang scan. Lưu checksum, số trang và kết quả cần rà soát. Thư viện đọc tiếp kho MinerU đã lưu. [Phạm vi và cách kiểm tra runtime](docs/ZERO_AI_RUNTIME.md)
 
 ## Development
 
@@ -131,7 +131,7 @@ Phiên bản đã phát hành trên Azure private có manifest và SHA-256 để
 
 ### Raw Data Ingestion UI (BCTC ngân hàng)
 
-Cài đặt dependencies cho luồng nhập liệu BCTC (MinerU + FastAPI):
+Cài đặt dependencies cho luồng nhập PDF cục bộ bằng FastAPI.
 
 ```bash
 python -m pip install -r requirements-ingestion.txt

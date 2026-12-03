@@ -1,6 +1,6 @@
 """Raw Data Storage management for BIZMATH financial documents.
 
-Stores original Hugging Face OCR artifacts and MinerU PDF OCR outputs under
+Reads archived OCR artifacts and stores authorized local PDF extraction outputs under
 ``data/raw/financials/`` without modifying ``data/raw/macro/`` or ``data/raw/reports/``.
 Stops strictly at Raw Data Storage.
 """
@@ -17,9 +17,12 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
+from src.data_collection.macro_http import atomic_write, writer_lock
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = ROOT_DIR / "data"
 BANKS_JSON_PATH = DEFAULT_DATA_DIR / "metadata" / "banks.json"
+LOCAL_PDF_OUTPUTS = ("markdown.md", "structured_content.json")
 
 FALLBACK_BANKS = (
     "VCB", "CTG", "BID", "TCB", "VPB", "MBB", "ACB", "HDB", "SHB",
@@ -110,18 +113,19 @@ class RawFinancialsStorage:
         )
 
     def upsert_record(self, record: dict[str, Any]) -> dict[str, Any]:
-        docs = self._load_manifest()
-        docs[record["document_id"]] = record
-        self._save_manifest(docs)
+        with writer_lock(self.financials_dir / ".manifest.lock"):
+            docs = self._load_manifest()
+            docs[record["document_id"]] = record
+            self._save_manifest(docs)
         return record
 
-    def prepare_pdf_document_dir(self, bank: str, year: str, file_name: str, pdf_bytes: bytes) -> tuple[str, Path, Path, str]:
-        """Create a collision-free document directory for a PDF MinerU ingestion."""
+    def prepare_pdf_document_dir(self, bank: str, year: str, file_name: str, pdf_bytes: bytes, profile: str) -> tuple[str, Path, Path, str]:
+        """Version local outputs separately from archived OCR."""
         bank_seg = sanitize_segment(bank.upper())
         year_seg = sanitize_segment(str(year))
         sha256 = compute_sha256_bytes(pdf_bytes)
         stem = sanitize_segment(Path(file_name).stem)[:40]
-        doc_id = f"pdf-{bank_seg}-{year_seg}-{stem}-{sha256[:10]}"
+        doc_id = f"pdf-{bank_seg}-{year_seg}-{stem}-{sha256[:16]}-{profile}"
         doc_dir = self.pdf_dir / bank_seg / year_seg / doc_id
         ocr_dir = doc_dir / "ocr"
         ocr_dir.mkdir(parents=True, exist_ok=True)
@@ -143,15 +147,13 @@ class RawFinancialsStorage:
         license_label: str,
         ocr_engine: str,
         table_recognition: bool,
+        review_pages: list[int],
     ) -> dict[str, Any]:
-        """Finalize metadata and manifest after MinerU writes native OCR outputs."""
+        """Record what was extracted and which pages need manual review."""
         if save_original_pdf and pdf_bytes is not None:
-            (doc_dir / "original.pdf").write_bytes(pdf_bytes)
+            atomic_write(doc_dir / "original.pdf", pdf_bytes)
 
-        output_files = sorted(
-            [p for p in ocr_dir.rglob("*") if p.is_file()],
-            key=lambda p: p.name,
-        )
+        output_files = [ocr_dir / name for name in LOCAL_PDF_OUTPUTS]
         total_ocr_size = sum(p.stat().st_size for p in output_files)
         formats = sorted({p.suffix.lstrip(".").upper() for p in output_files if p.suffix})
         md_file = ocr_dir / "markdown.md"
@@ -163,16 +165,18 @@ class RawFinancialsStorage:
             "file_name": original_file_name,
             "bank": sanitize_segment(bank.upper()),
             "year": sanitize_segment(str(year)),
-            "source": "pdf_mineru",
-            "source_label": "Upload PDF (MinerU)",
+            "source": "pdf_local",
+            "source_label": "PDF cục bộ",
             "source_path": original_file_name,
             "ingested_at": datetime.now(timezone.utc).isoformat(),
             "ocr_engine": ocr_engine,
             "table_recognition": table_recognition,
-            "ocr_status": "completed",
+            "ocr_status": "review_required" if review_pages else "completed",
+            "review_pages": review_pages,
+            "output_sha256": {p.relative_to(ocr_dir).as_posix(): compute_sha256_file(p) for p in output_files},
             "storage_status": "stored",
             "license": license_label,
-            "original_pdf_saved": bool(save_original_pdf and pdf_bytes is not None),
+            "original_pdf_saved": bool(save_original_pdf and (doc_dir / "original.pdf").is_file()),
             "sha256": pdf_sha256,
             "file_size": total_ocr_size or pdf_size,
             "file_size_human": format_bytes(total_ocr_size or pdf_size),
@@ -211,7 +215,7 @@ class RawFinancialsStorage:
             "bank": sanitize_segment(bank.upper()),
             "year": sanitize_segment(str(year)),
             "source": source,
-            "source_label": "Hugging Face" if source == "huggingface" else "Upload PDF (MinerU)",
+            "source_label": {"huggingface": "Hugging Face", "pdf_mineru": "Upload PDF (MinerU)"}.get(source, "PDF cục bộ"),
             "source_path": source_path,
             "ingested_at": datetime.now(timezone.utc).isoformat(),
             "ocr_engine": ocr_engine,
@@ -274,7 +278,7 @@ class RawFinancialsStorage:
                     p.unlink(missing_ok=True)
                     sidecar = p.parent / f"{p.name}.metadata.json"
                     sidecar.unlink(missing_ok=True)
-        elif record.get("source") == "pdf_mineru":
+        elif record.get("source") in {"pdf_mineru", "pdf_local"}:
             ocr_str = record.get("ocr_dir") or ""
             if ocr_str:
                 doc_dir = Path(ocr_str).resolve().parent

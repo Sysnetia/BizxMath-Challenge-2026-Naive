@@ -22,7 +22,7 @@ Chạy từ gốc repository với Python 3.12. `--data-dir` trỏ tới thư m�
 | `request_budget` | Trần request theo lần thử. `--request-budget` ghi đè cho một lệnh. Số lần thử lại, cache hit/miss và byte phản hồi được ghi theo host. SDK Azure dùng giới hạn file/byte và biên nhận riêng. |
 | `watch_team_branch`, `financial_root` | Kiểm tra gói bàn giao trên `Demo-1` sau 24 giờ hoặc dùng thư mục bàn giao local. Chỉ lấy các file có trong danh mục, kiểm Git object ID, SHA-256 và phiên bản bộ tính. Cài `requirements-financial.txt` cho nhánh này. |
 | `drive_folder_ids`, `drive_max_bytes` | Hai thư mục bàn giao được duyệt và ngân sách byte cho thay đổi. Mặc định 0 byte chỉ kiểm kê. Cài `requirements-drive.txt`, thiết lập OAuth cho tài khoản chạy lịch. |
-| `inventory_node`, `inventory_node_path` | Tùy chọn đường dẫn Node và thư viện cho bản Excel. Dùng exporter hiện có với `@oai/artifact-tool` và `openpyxl`. CSV là bản chuẩn. Python kiểm từng ô, bộ lọc và checksum trước khi thay Excel. |
+| Bản Excel inventory | Python và openpyxl xuất workbook từ CSV chuẩn khi checksum CSV hoặc exporter thay đổi. Pipeline so từng ô và bộ lọc trước khi thay bản đã phát hành. |
 | `azure_approved_snapshot`, `azure_max_bytes` | SHA-256 chính xác của manifest được duyệt cho lượt chuyển đã rà soát chi phí. Để trống khi chưa duyệt. Trần cho tác vụ định kỳ là 64 MiB. Cài `requirements-azure.txt` và đăng nhập Azure CLI theo cấu hình hiện có. |
 
 ## Đầu vào, thay đổi và phục hồi

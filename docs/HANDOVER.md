@@ -43,7 +43,7 @@ Mở [trang vĩ mô](http://127.0.0.1:8765/#/macro), [ngành ngân hàng](http:/
 
 ## Vận hành trên máy giữ kho gốc
 
-Cài các bộ phụ thuộc theo connector cần vận hành. `requirements-drive.txt` dành cho OAuth; `requirements-financial.txt` dành cho xử lý workbook và bảng BCTC; `requirements-azure.txt` dành cho Azure CLI/SDK. Máy chỉ xem ứng dụng dùng `requirements-platform.txt`. Máy OCR dùng MinerU đã cấu hình, hoặc Windows OCR cho đối soát một số trang scan.
+Cài các bộ phụ thuộc theo connector cần vận hành. `requirements-drive.txt` dành cho OAuth; `requirements-financial.txt` dành cho xử lý workbook và bảng BCTC; `requirements-azure.txt` dành cho Azure CLI/SDK. Máy chỉ xem ứng dụng dùng `requirements-platform.txt`. Máy xử lý PDF dùng pdfplumber, Windows OCR hoặc Tesseract cục bộ cho trang scan. Kho kết quả MinerU cũ vẫn đọc được.
 
 ```powershell
 python -m src.pipeline status --data-dir $env:BIZMATH_DATA_DIR
