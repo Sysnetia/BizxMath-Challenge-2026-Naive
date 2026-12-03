@@ -47,6 +47,18 @@ class TrialPlanTests(unittest.TestCase):
         self.assertIn("cron.unschedule",p["arm_sql"])
         self.assertIn("NOLOGIN",p["cleanup_sql"])
 
+    def test_reads_timestamp_of_actual_average_from_db_health(self):
+        source = {k: {"last": v["last"], "last_average_at": v["last"], "last_average": v["latest"]}
+                  for k, v in self.metrics.items()}
+        self.metrics = {"postgres_metrics": source}
+        self.plan()
+        source["memory_percent"]["last_average_at"] = (self.now - timedelta(minutes=11)).isoformat()
+        with self.assertRaisesRegex(ValueError, "fresh"):
+            self.plan()
+        source["memory_percent"].pop("last_average_at")
+        with self.assertRaisesRegex(ValueError, "samples"):
+            self.plan()
+
     def test_refuses_historical_expired_or_over_budget(self):
         with self.assertRaisesRegex(ValueError,"cost"):
             self.plan("0.11")

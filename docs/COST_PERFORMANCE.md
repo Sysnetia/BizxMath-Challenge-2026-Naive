@@ -21,8 +21,20 @@ Mức sử dụng hiện tại phù hợp để giữ B1ms cho workload public �
 
 - Cost Management cho `rg-bizmath`, kỳ December MonthToDate tại 15:07 UTC ngày 03/12/2026, trả 0,00005496 USD Storage và 0 USD Bandwidth trước thuế. Kết quả chưa có dòng PostgreSQL. Khi hóa đơn cập nhật, đối chiếu các meter compute, storage, backup ở **Cost Management → Cost analysis**.
 - Dự toán B1ms và 32 GiB cho 730 giờ là 21,0564 USD trước ưu đãi theo bảng giá đã lưu. Regional quota đã đối chiếu là 1/8 vCPU burstable và 1/24 vCPU PostgreSQL. Spending limit đang bật. [Biên nhận cấu hình và giá](cloud_status.json)
-- Hạn mức theo tài khoản và số giờ miễn phí đã tiêu thụ cần kiểm tra ở **Subscriptions → Azure for Students → Free services**. Số dư tín dụng do chủ tài khoản đối chiếu riêng. Quyền đọc resource group và truy vấn hóa đơn hiện tại chưa cho biết hạn dùng credit hoặc số giờ PostgreSQL miễn phí còn lại.
+- Hạn mức theo tài khoản và số giờ miễn phí đã tiêu thụ cần kiểm tra ở **Subscriptions → Azure for Students → Free services**. Số dư tín dụng do chủ tài khoản đối chiếu riêng. Education Hub của chủ tài khoản xác nhận hạn tín dụng 26/11/2027. Số giờ miễn phí đã khấu trừ vẫn cần meter thực tế.
 - GitHub trả HTTP 404 cho truy vấn billing usage summary của chủ repo với credential vận hành. Số phút còn lại và giá thực trả cần xem ở **Settings → Billing and licensing → Usage** của chủ repo. [GitHub billing API](https://docs.github.com/en/rest/billing/usage)
+
+### Đối chiếu lúc 01:26 ICT ngày 04/12/2026
+
+| Bằng chứng | Kết quả |
+|---|---|
+| Education Hub và ARM | Chủ tài khoản thấy 100/100 USD, chi phí tháng hiển thị 0 USD và ưu đãi 750 giờ B1ms, 32 GB storage, 32 GB backup. Máy chủ ARM ở trạng thái Ready, SKU Standard_B1ms, 32 GiB, PITR 7 ngày. Subscription Enabled, spending limit On. |
+| Billing meter | Một truy vấn ActualCost MonthToDate tại resource group, nhóm theo MeterCategory và Meter, trả HTTP 429. Đã dừng truy vấn billing trong lượt này. Khoản PostgreSQL thực thu, số giờ đã khấu trừ và mức miễn phí còn lại đều chưa xác định. So sánh meter B1ms/Storage/Backup sau khi dữ liệu billing được cập nhật. [Độ trễ Free services](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/check-free-service-usage) |
+| PostgreSQL Monitor | Từ 13:47 đến 18:25 UTC ngày 03/12 có 279 mẫu CPU, trung bình 8,21%, đỉnh 46,98%. RAM gần nhất 56,96%, đỉnh 60,95%. Credits còn 58 lúc 18:20 UTC. Đỉnh 55 IOPS, 14 kết nối. Storage dùng 4.425.797.632 byte, backup 8.315.493 byte. |
+| SQL reader | Dung lượng logical 12.598.295 byte. Hai truy vấn đồng thời trả 25 hàng sau 58,55 và 58,74 ms phía client. EXPLAIN ghi index-only scan, 1,112 ms ở server. |
+| Blob | Metric công bố 110.921.285 byte, 170 object lúc 17:26 UTC ngày 03/12. Trong 24 giờ đến 18:26 UTC, toàn storage account ghi 917 giao dịch, 13.311.324 byte ingress và 19.994.275 byte egress. Egress gồm cả lưu lượng nội bộ Azure. [Định nghĩa metric](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference) |
+
+Khi mở trial, chạy lại `scripts/db_health.py` ngay trước giờ dự kiến và truyền JSON qua `--metrics`. Mỗi số đo dùng timestamp của mẫu Average, kể cả khi bucket kế tiếp chỉ có Maximum. Lượt đối chiếu định dạng bằng Azure Monitor thật đọc CPU 7,09%, RAM 57,12% và 58 credits. Biên nhận đầy đủ nằm trong kho vận hành riêng. Chi phí giao dịch được duyệt cho đúng một kỳ giới hạn ở 0,10 USD. Không có trial hay chuyển lịch trong lượt đối chiếu này.
 
 ### Writer PostgreSQL khi máy Windows tắt
 

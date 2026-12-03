@@ -8,6 +8,7 @@ import argparse
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import json
+import math
 from pathlib import Path
 import uuid
 
@@ -41,14 +42,24 @@ def window(run_at, now, telemetry, maximum_usd):
         raise ValueError("Choose a UTC minute 2–15 minutes ahead of preflight")
     if not maximum_usd.is_finite() or not 0 < maximum_usd <= Decimal("0.10"):
         raise ValueError("The incremental cost estimate must fit the approved USD 0.10 ceiling")
+    # db_health.py wraps server observations in postgres_metrics. Its last_average_at
+    # identifies the sampled value even when the last bucket contains only a maximum.
+    full_report = "postgres_metrics" in telemetry
+    metrics = telemetry["postgres_metrics"] if full_report else telemetry
+    values = {}
     for key in ("cpu_percent", "memory_percent", "cpu_credits_remaining"):
-        metric = telemetry[key]
-        stamp = datetime.fromisoformat(metric["last"])
+        metric = metrics.get(key) or {}
+        value = metric.get("last_average" if full_report else "latest")
+        measured_at = metric.get("last_average_at" if full_report else "last")
+        if type(value) not in (float, int) or not math.isfinite(value) or not isinstance(measured_at, str):
+            raise ValueError("Fresh numeric CPU, memory and credit samples are required")
+        stamp = datetime.fromisoformat(measured_at)
         if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(minutes=10):
             raise ValueError("Obtain fresh CPU, memory and credit metrics from the target server")
+        values[key] = value
     # Conservative operating thresholds for the existing single-vCore B1ms canary.
-    if not (0 <= telemetry["cpu_percent"]["latest"] <= 50 and 0 <= telemetry["memory_percent"]["latest"] <= 75
-            and telemetry["cpu_credits_remaining"]["latest"] >= 5):
+    if not (0 <= values["cpu_percent"] <= 50 and 0 <= values["memory_percent"] <= 75
+            and values["cpu_credits_remaining"] >= 5):
         raise ValueError("Defer until CPU is at most 50%, memory at most 75% and at least 5 credits remain")
 
 
@@ -227,7 +238,7 @@ def main():
     p.add_argument("--subscription", type=uuid.UUID, required=True)
     p.add_argument("--server-principal", type=uuid.UUID, required=True)
     p.add_argument("--run-at", type=datetime.fromisoformat, required=True, help="UTC minute with offset")
-    p.add_argument("--metrics", type=Path, required=True, help="Azure Monitor sample summaries using {last,latest} per metric")
+    p.add_argument("--metrics", type=Path, required=True, help="Current scripts/db_health.py JSON, or {last,latest} samples per metric")
     p.add_argument("--estimated-usd", type=Decimal, required=True)
     p.add_argument("--plan-file", type=Path, required=True, help="Fresh private JSON file for execution and cleanup")
     args = p.parse_args()
