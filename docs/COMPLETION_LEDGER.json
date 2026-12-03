@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "baseline_main_commit": "a47b07c604b4f787e846de2c3fc2484622b7f39b",
+  "verified_tree": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
+  "statuses": [
+    "PENDING",
+    "IN_PROGRESS",
+    "IMPLEMENTED",
+    "VERIFIED",
+    "MERGED",
+    "BLOCKED",
+    "INVALIDATED"
+  ],
+  "verification_rule": "Reuse unchanged rights, inputs, code, dependencies and environment. Record the actual impact before invalidating evidence.",
+  "tasks": [
+    {
+      "task_id": "0",
+      "description": "Stable main",
+      "status": "MERGED",
+      "acceptance_criteria": "Identical approved trees. PR 13 merged into Demo-1; PR 14 into main; duplicate PR 12 closed.",
+      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "evidence_location": [
+        "docs/FINAL_ACCEPTANCE_REPORT.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/14"
+      ],
+      "test_run_id": [
+        47131418783,
+        47133676900
+      ],
+      "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
+      "schema_version": null,
+      "dependencies": [],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 14",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "DB",
+      "description": "Public PostgreSQL, artifacts and recovery",
+      "status": "MERGED",
+      "acceptance_criteria": "Compare restored tables, API counts, checksums and reader isolation.",
+      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "evidence_location": [
+        "docs/database/manifest.json",
+        "docs/database/blob_publication.json",
+        "docs/RECOVERY_GUIDE.md"
+      ],
+      "test_run_id": [
+        47131418783,
+        47133676900
+      ],
+      "input_version": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+      "schema_version": 1,
+      "dependencies": [],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 14",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "APP",
+      "description": "Public and authenticated local UI",
+      "status": "MERGED",
+      "acceptance_criteria": "Five working pages, rights checks, expiry and revocation.",
+      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "evidence_location": [
+        "docs/DESIGN_HANDOVER.md",
+        "docs/SECURITY_HANDOVER.md"
+      ],
+      "test_run_id": [
+        47131418783,
+        47133676900
+      ],
+      "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
+      "schema_version": null,
+      "dependencies": [],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 14",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "1a",
+      "description": "Default-branch cloud verification",
+      "status": "IN_PROGRESS",
+      "acceptance_criteria": "Observe one dispatch and one actual cron validating released views.",
+      "verified_commit": "a47b07c604b4f787e846de2c3fc2484622b7f39b",
+      "evidence_location": [
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47134375456"
+      ],
+      "test_run_id": [
+        47134375456
+      ],
+      "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
+      "schema_version": null,
+      "dependencies": [
+        "0"
+      ],
+      "verification_date": "2026-12-03",
+      "merge_status": "workflow on main",
+      "remaining_blocker": "Scheduled execution pending at checkpoint."
+    },
+    {
+      "task_id": "1b",
+      "description": "Independent production writer",
+      "status": "BLOCKED",
+      "acceptance_criteria": "Bounded source update, checkpoint, authorized staging, PostgreSQL transaction and scheduler cutover.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "1a",
+        "2"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": "Writer grant, runner network and cost approval for production operation pending."
+    },
+    {
+      "task_id": "2",
+      "description": "Workflow-specific Azure reader",
+      "status": "IN_PROGRESS",
+      "acceptance_criteria": "Verify read-only federation on main with actual Blob manifest, approved paths and checksum.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "0"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "3a",
+      "description": "Private financial projection",
+      "status": "MERGED",
+      "acceptance_criteria": "Guarded API on pinned financial package for authenticated members.",
+      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "evidence_location": [
+        "docs/DATA_INTEGRATION_MATRIX.md",
+        "docs/SECURITY_HANDOVER.md"
+      ],
+      "test_run_id": [
+        47131418783,
+        47133676900
+      ],
+      "input_version": "Approved local handoff",
+      "schema_version": null,
+      "dependencies": [],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 14",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "3b",
+      "description": "Cloud financial integration",
+      "status": "BLOCKED",
+      "acceptance_criteria": "Verify each version, cloud processing, storage, backups and authorized audience.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "3a"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": "Owner reports an additional receipt. Await its scope and private location."
+    },
+    {
+      "task_id": "4a",
+      "description": "Local incremental Drive",
+      "status": "MERGED",
+      "acceptance_criteria": "Verified refresh, two approved roots, Range resume and zero repeat media bytes.",
+      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "evidence_location": [
+        "docs/drive_scheduler.md",
+        "docs/FINAL_ACCEPTANCE_REPORT.md"
+      ],
+      "test_run_id": [
+        47131418783,
+        47133676900
+      ],
+      "input_version": "Desktop OAuth drive.readonly",
+      "schema_version": null,
+      "dependencies": [],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 14",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "4b",
+      "description": "Cloud Drive automation",
+      "status": "BLOCKED",
+      "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "4a"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": "Google Cloud trust and version-specific cloud rights pending."
+    },
+    {
+      "task_id": "5",
+      "description": "Macro and finance coverage",
+      "status": "BLOCKED",
+      "acceptance_criteria": "Native-frequency coverage and source-compatible ratio components.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "DB",
+        "3a"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": "7 of 17 P0 at required production frequency, 3 annual fallbacks; compatible NIM/CAR inputs pending."
+    },
+    {
+      "task_id": "6",
+      "description": "Zero commercial AI runtime",
+      "status": "IN_PROGRESS",
+      "acceptance_criteria": "No required commercial SDK; run actual public ETL/API without credentials or outside network.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "APP"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "7",
+      "description": "Cost and performance",
+      "status": "IN_PROGRESS",
+      "acceptance_criteria": "Measure resource-group charges, database health, query response and outstanding quotas.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "DB"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "8",
+      "description": "Design and operator handover",
+      "status": "IN_PROGRESS",
+      "acceptance_criteria": "Link actual deployed version, operating evidence, entrypoints and remaining gates.",
+      "verified_commit": null,
+      "evidence_location": [],
+      "test_run_id": [],
+      "input_version": null,
+      "schema_version": null,
+      "dependencies": [
+        "0",
+        "1a",
+        "2",
+        "3a",
+        "4a",
+        "5",
+        "6",
+        "7"
+      ],
+      "verification_date": null,
+      "merge_status": "pending",
+      "remaining_blocker": null
+    }
+  ]
+}

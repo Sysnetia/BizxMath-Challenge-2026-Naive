@@ -32,7 +32,7 @@ Trang Azure for Students công bố ưu đãi 12 tháng cho tài khoản đủ �
 
 | Workload | Bộ thực thi và bằng chứng |
 | --- | --- |
-| Kiểm tra phát hành | PR #12 chỉ thêm một workflow. Job `receipt` trên Linux kiểm tra SHA-256, số hàng và số chuỗi thực tế của 5.053 hàng MVP và 176 hàng supporting. Nhánh mặc định `main`; PR đang mở. Job OIDC đọc Azure chạy qua `workflow_dispatch` hoặc cron `15 15 * * *` trên nhánh mặc định sau khi thiết lập. |
+| Kiểm tra phát hành | PR #12 chỉ thêm một workflow. Job `receipt` trên Linux kiểm tra SHA-256, số hàng và số chuỗi thực tế của 5.053 hàng MVP và 176 hàng supporting. Nhánh mặc định `main`; PR #12 đã đóng sau khi main nhận workflow qua PR #14. Job OIDC đọc Azure chạy qua `workflow_dispatch` hoặc cron `15 15 * * *` trên nhánh mặc định sau khi thiết lập. |
 | Macro/industry | Chạy `src.pipeline` theo publication cadence hiện hành. Riêng nhánh `cloud-fx` hỗ trợ cửa sổ 14 ngày Norges Bank, hai chân cùng fixing, tối đa một request, 128 KiB response, timeout kết nối 8 giây/đọc 20 giây. Preview thật ngày 03/12 đọc 2.430 byte và 9 fixing đến 02/12. Lịch ngày làm việc 15:15 UTC = 22:15 ICT, tuân theo lịch đóng cửa và giờ nguồn trong registry. WDI/GEM, PDF và phần lịch sử tiếp tục ở pipeline đang nghiệm thu. |
 | Checkpoint FX | Một lần chạy đã duyệt ghi original vào `raw-data/macro-industry/fx-staging/objects/<sha256>`, đọc lại và kiểm SHA, rồi tạo `metadata/pipeline-state/norges-fx/YYYY-MM-DD.json` với điều kiện create-only. Retry đọc lại receipt và metadata original, bỏ qua fetch khi đã xong. Original chưa có receipt sau sự cố được tái sử dụng. Kết quả này phục vụ staging. |
 | Market, Drive, báo cáo, OCR, ratios, valuation, benchmark | Registry nguồn và quyền cloud của từng bản quyết định workload. Hồ sơ Drive mới/đã sửa kích hoạt catalog, extraction, financial rồi tính lại các đầu ra bị ảnh hưởng. Lịch thị trường phụ thuộc ngày giao dịch và feed được cấp quyền. Kho nội bộ cùng số liệu dẫn xuất tiếp tục trên máy vận hành trong lúc chờ quyền. |
@@ -60,7 +60,7 @@ python -m src.pipeline cloud-fx --request-budget 1 --max-bytes 135168
 python scripts/cloud_postgres.py
 ```
 
-Sau khi workflow đến nhánh mặc định, `python scripts/cloud_workflow.py trigger` gọi manual run. Dùng `python scripts/cloud_status.py --include-cost` khi cần một truy vấn billing có thể bị throttling. Provisioner có thể đối chiếu hoặc tiếp tục deployment đã duyệt với `python scripts/cloud_postgres.py --apply --cost-reviewed`; kiểm tra monthly envelope và đúng IP trước khi gọi từ máy vận hành. Các credential nằm ngoài Git và Docker build context.
+Trên nhánh mặc định, `python scripts/cloud_workflow.py trigger` gọi manual run. Dùng `python scripts/cloud_status.py --include-cost` khi cần một truy vấn billing có thể bị throttling. Provisioner có thể đối chiếu hoặc tiếp tục deployment đã duyệt với `python scripts/cloud_postgres.py --apply --cost-reviewed`; kiểm tra monthly envelope và đúng IP trước khi gọi từ máy vận hành. Các credential nằm ngoài Git và Docker build context.
 
 Image dùng entrypoint `python -m src.pipeline`, chạy bằng UID 65532 và chứa bốn tệp metadata công khai. GitHub Actions đã build image trên Linux và chạy trong filesystem chỉ đọc, tắt mạng, bỏ Linux capabilities, giới hạn 0,25 CPU và 512 MiB. Job kiểm trực tiếp mọi tệp trong /app theo allowlist. [Kết quả build và kiểm tra image](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47130734418)
 
