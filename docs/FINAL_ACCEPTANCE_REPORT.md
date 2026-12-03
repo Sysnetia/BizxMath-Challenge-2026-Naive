@@ -47,6 +47,12 @@ Công cụ độ phủ trên máy nghiên cứu trả 22.996 nhóm mã, chỉ ti
 
 [Checkpoint phát hành và điều kiện còn thiếu](COMPLETION_LEDGER.json) · [Bản ổn định trên main](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/14)
 
-Trên commit runtime, CI sạch Ubuntu chạy 141 test, 130 đạt, 11 bỏ qua do thiếu đầu vào riêng. 14 test Windows liên quan đến nhập PDF và replay đạt. Windows Task Scheduler hiện trỏ checkout cố định 26015f6. Lần kích hoạt kiểm bàn giao lúc 22:44 ICT có mã thoát 0, stderr rỗng và trạng thái PARTIAL. Các nguồn chưa đến hạn được bỏ qua, workbook được cập nhật, SQLite trả NO_CHANGE và PostgreSQL chờ biên nhận mới. Giờ chạy tự động tiếp theo vẫn là 22:15 ICT.
+Trên commit runtime, CI sạch Ubuntu chạy 141 test, 130 đạt, 11 bỏ qua do thiếu đầu vào riêng. 14 test Windows liên quan đến nhập PDF và replay đạt. Windows Task Scheduler hiện trỏ checkout cố định 26015f6. Lần kích hoạt kiểm bàn giao lúc 22:44 ICT có mã thoát 0, stderr rỗng và trạng thái PARTIAL. Các nguồn chưa đến hạn được bỏ qua, workbook được cập nhật, SQLite trả NO_CHANGE và PostgreSQL chờ biên nhận mới. Lịch Windows vẫn là 22:15 ICT.
 
 Runtime đã phát hành trong [PR #20](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/20). [CI PostgreSQL, trình duyệt và Docker](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47141330395)
+
+## Phát hành đã xác minh trên main
+
+PR #22 đưa đúng snapshot 1f4612a2 vào main. Reader PostgreSQL trả release a3e765a3 với 5.230 quan sát. Chạy lại cùng release trả NO_CHANGE, 0 hàng ghi. Bản sao lưu mới được phục hồi trên máy vận hành vào PostgreSQL 16 trống và khớp cả 12 bảng. CI trên checkout phát hành chạy 141 test, 130 đạt, 0 lỗi, 11 bỏ qua do cần dữ liệu hoặc biên nhận nội bộ. [Commit phát hành](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/commit/99795dfb35cb37311f4c6578fc91da40b3d0485c) · [Kết quả CI](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47144621643) · [Khôi phục](RECOVERY_GUIDE.md)
+
+Trên máy vận hành, tác vụ Windows được kích hoạt kiểm tra lúc 23:02 ICT từ commit phát hành. Bước PostgreSQL và SQLite đều trả NO_CHANGE, collector chưa đến hạn, mã thoát 0. Run b89e8d10d41f41c6aa254cd9dd92062d còn PARTIAL do nhánh bảng BCTC chờ đầu vào. Từ GitHub-hosted Linux, OIDC đọc đúng manifest 1f4612a2 và kiểm properties của hai bảng public trên Azure. [Nhật ký kiểm chứng snapshot mới](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47145608350)
