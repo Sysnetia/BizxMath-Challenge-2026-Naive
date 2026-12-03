@@ -6,7 +6,8 @@ on:
       - '.github/workflows/verify-azure-read.yml'
   workflow_dispatch:
   schedule:
-    - cron: '15 15 * * *'
+    # Verify the released snapshot after the 15:15 collection and 15:25 promotion slots.
+    - cron: '53 15 * * *'
 
 permissions:
   contents: read

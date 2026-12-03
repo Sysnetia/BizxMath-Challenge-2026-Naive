@@ -1,6 +1,6 @@
 # Azure, lịch chạy và bàn giao vận hành
 
-Ngày 03/12/2026, PostgreSQL Flexible Server đã được tạo theo phê duyệt trong resource group hiện có. Kết nối SQL trực tiếp vào database `bizmath` trả về PostgreSQL 16.15 và TLS 1.3 với kiểm tra cả CA và hostname. GitHub-hosted runner đã kiểm chứng hai bảng CSV phát hành trên PR. Lịch phát hành production độc lập với máy local vẫn chờ nghiệm thu. [Biên nhận Azure](cloud_status.json) · [PR #12](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/12) · [Kết quả GitHub Actions](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47119189523)
+PostgreSQL 16.15 tại Malaysia West phục vụ bản public qua TLS xác minh CA và hostname. GitHub-hosted Linux đã đọc snapshot và ghi staging Norges Bank qua hai danh tính riêng. Windows vẫn chạy pipeline phát hành local. [Tài nguyên](cloud_status.json) · [Sức khỏe và chi phí](COST_PERFORMANCE.md) · [Sổ nghiệm thu](COMPLETION_LEDGER.json)
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,7 @@ flowchart TD
     SQL --> API["FastAPI, role chỉ đọc"] --> UI["5 trang, SSE"]
     Local["Drive và tài chính nghiên cứu local"] --> Research["Kho nghiên cứu, phiên thành viên"]
     GitHub["GitHub runner, kiểm checksum trong PR"] --> Receipt["CSV và biên nhận phát hành"]
-    GitHub -. "OIDC chờ cấu hình" .-> Lake
+    GitHub -->|OIDC đọc snapshot hoặc tạo staging FX| Lake
     Lake -. "Staging FX và scheduler chờ cutover" .-> SQL
 ```
 
@@ -32,9 +32,9 @@ Trang Azure for Students công bố ưu đãi 12 tháng cho tài khoản đủ �
 
 | Workload | Bộ thực thi và bằng chứng |
 | --- | --- |
-| Kiểm tra phát hành | PR #12 chỉ thêm một workflow. Job `receipt` trên Linux kiểm tra SHA-256, số hàng và số chuỗi thực tế của 5.053 hàng MVP và 176 hàng supporting. Nhánh mặc định `main`; PR #12 đã đóng sau khi main nhận workflow qua PR #14. Job OIDC đọc Azure chạy qua `workflow_dispatch` hoặc cron `15 15 * * *` trên nhánh mặc định sau khi thiết lập. |
-| Macro/industry | Chạy `src.pipeline` theo publication cadence hiện hành. Riêng nhánh `cloud-fx` hỗ trợ cửa sổ 14 ngày Norges Bank, hai chân cùng fixing, tối đa một request, 128 KiB response, timeout kết nối 8 giây/đọc 20 giây. Preview thật ngày 03/12 đọc 2.430 byte và 9 fixing đến 02/12. Lịch ngày làm việc 15:15 UTC = 22:15 ICT, tuân theo lịch đóng cửa và giờ nguồn trong registry. WDI/GEM, PDF và phần lịch sử tiếp tục ở pipeline đang nghiệm thu. |
-| Checkpoint FX | Một lần chạy đã duyệt ghi original vào `raw-data/macro-industry/fx-staging/objects/<sha256>`, đọc lại và kiểm SHA, rồi tạo `metadata/pipeline-state/norges-fx/YYYY-MM-DD.json` với điều kiện create-only. Retry đọc lại receipt và metadata original, bỏ qua fetch khi đã xong. Original chưa có receipt sau sự cố được tái sử dụng. Kết quả này phục vụ staging. |
+| Kiểm tra phát hành | Workflow trên main đối chiếu SHA-256 của 5.053 hàng MVP và 176 hàng supporting. Azure reader đã kiểm 23.996 byte manifest và properties của hai object. Lịch 15:53 UTC (22:53 ICT) mỗi ngày, sau các khung thu thập 15:15 và phát hành 15:25 UTC. [Lượt chạy cloud](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452) |
+| Macro/industry | Norges Bank công bố khoảng 16:00 giờ Trung Âu trong ngày làm việc. Cloud staging kiểm lúc 15:15 UTC các ngày thứ hai đến thứ sáu. Mỗi ngày tối đa một request, cửa sổ chồng lấn 14 ngày, tối đa 132 KiB cho original và metadata. Registry điều phối các nguồn còn lại trên máy vận hành. |
+| Checkpoint FX | Trước khi gọi nguồn, job tạo marker theo ngày. Đã kiểm trên Azure ba object gồm marker 10 byte, original 2.681 byte và receipt 691 byte. Receipt có 10 kỳ hợp lệ đến 03/12/2026. Lần chạy lại đọc receipt và kết thúc ALREADY_STAGED. [Ghi staging](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780) · [Chạy lại](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684) |
 | Market, Drive, báo cáo, OCR, ratios, valuation, benchmark | Registry nguồn và quyền cloud của từng bản quyết định workload. Hồ sơ Drive mới/đã sửa kích hoạt catalog, extraction, financial rồi tính lại các đầu ra bị ảnh hưởng. Lịch thị trường phụ thuộc ngày giao dịch và feed được cấp quyền. Kho nội bộ cùng số liệu dẫn xuất tiếp tục trên máy vận hành trong lúc chờ quyền. |
 | Chất lượng, phát hành PostgreSQL và backup | So sánh với release trước, hoàn thành workflow tài chính thuộc release, kiểm quyền, transaction có advisory lock, kiểm release ID rồi mới phát SSE. Với snapshot được dựng lại, truyền `--expected-release` lấy từ checkpoint đã chốt. Backup sau release có manifest/checksum, thử phục hồi vào database trống. Không dùng trạng thái tạm của runner làm mốc phát hành. |
 
@@ -43,9 +43,9 @@ GitHub Actions phù hợp cho kiểm chứng nhẹ trên repo private. Mức mi�
 ## Identity và quyền truy cập
 
 - PostgreSQL public endpoint chỉ nhận một IPv4 của máy vận hành. Kết nối yêu cầu `sslmode=verify-full`. Admin, ETL writer và API reader có thông tin đăng nhập riêng. Windows bảo vệ credential bằng DPAPI theo user; script nạp DSN vào process. Khi đổi IP, kiểm tra egress mới và thay chính xác một rule, giữ quyền cấp firewall ở vai trò vận hành. Sử dụng kênh mạng riêng hoặc egress cố định cho tác vụ cloud ghi DB. [Mạng của GitHub-hosted runners](https://docs.github.com/en/actions/concepts/runners/private-networking)
-- Read-only Actions dùng `cloud-check` environment hạn chế ở `main`, federation đúng issuer, audience và subject thực tế của repo/environment. Cấp Storage Blob Data Reader ở đúng hai container `metadata` và `processed`. Đặt environment variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, rồi repository variable `BIZMATH_CLOUD_CHECK_ENABLED=true`. Hiện phần Azure OIDC chưa được cấp. Xác thực local dùng Azure CLI; image dành cho ACA dùng managed identity. [GitHub OIDC với Azure](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)
-- Workflow ghi FX là thay đổi local riêng. Chỉ bật `BIZMATH_FX_STAGING_ENABLED` sau khi cho phép staging và cấp identity riêng, với điều kiện Azure RBAC/ABAC giới hạn đúng hai prefix FX. Cần đọc properties của hai container và quyền đọc/tạo blob tại các prefix. Workflow giữ concurrency 1, không có quyền thay publication manifest hay ghi PostgreSQL. [Điều kiện quyền Azure Blob](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-auth-abac)
-- Drive production chờ quyền xử lý/lưu cloud cho đúng từng phiên bản. Mục tiêu xác thực là Service Account Viewer chia sẻ riêng hai thư mục `0.RAW` và `OCR 27 MÃ`, liên kết Workload Identity Federation để nhận token ngắn hạn. Đếm inventory theo từng root trước khi cho phép download, chỉ scan phần đổi và dùng OCR có sẵn. OAuth External/Testing có thể hết refresh token sau 7 ngày khi dùng Drive scope. Thu hồi/rotate credential đã từng hiện trong log tại chủ tài khoản trước khi cấp quyền cloud. [Google về hết hạn token](https://developers.google.com/identity/protocols/oauth2#expiration) · [WIF](https://cloud.google.com/iam/docs/workload-identity-federation) · [Vận hành Drive](drive_scheduler.md)
+- Azure chấp nhận OIDC theo định danh bất biến của repo, nhánh main và đường dẫn workflow tái sử dụng. Job đọc có quyền trên hai prefix macro-industry/snapshots/ (metadata) và macro-industry/objects/ (processed). Điều kiện ABAC loại quyền liệt kê. Repo variables BIZMATH_READ_AZURE_* định danh subscription, tenant và client. [Workflow kiểm snapshot](../.github/workflows/verify-azure-read.yml)
+- Danh tính thứ hai dùng BIZMATH_FX_AZURE_* và role giới hạn quyền đọc và tạo mới trong raw-data/macro-industry/fx-staging/objects/ và metadata/pipeline-state/norges-fx/. Role còn đọc properties của hai container để kiểm tra quyền riêng tư. Các object được tạo có điều kiện và được kiểm checksum. [Workflow ghi staging](../.github/workflows/stage-azure-fx.yml)
+- Chủ dự án xác nhận Google Cloud chưa cấu hình danh tính cho scheduler. Để đưa Drive lên cloud, cần Service Account Viewer trên hai thư mục đã duyệt, Workload Identity Federation giới hạn repo/workflow và biên nhận cloud theo phiên bản. Cấu hình hiện tại dùng OAuth Desktop chỉ đọc trên máy vận hành. [Vận hành Drive](drive_scheduler.md)
 
 ## Lệnh và nghiệm thu cutover
 
@@ -69,4 +69,4 @@ docker build -t bizmath-job:local .
 docker run --rm --read-only --network none --cap-drop ALL --cpus 0.25 --memory 512m bizmath-job:local --help
 ```
 
-Để chuyển lịch chính, kiểm chứng một manual run từ identity thực, một lượt đúng cron với máy local tắt, lỗi giữa upload original và checkpoint, chạy lại không trùng, chi phí và so khớp release giữa API, PostgreSQL và manifest. Khi đạt, giao quyền ghi cho một scheduler và tạm dừng tác vụ Windows theo kế hoạch. Khi rollback, giữ nguyên release hợp lệ, thu hồi quyền ghi của scheduler lỗi, cho phép đọc snapshot có nhãn thời gian, rồi phục hồi riêng và đối chiếu hash trước khi chuyển lại. [Vận hành DB](DATABASE_HANDOVER.md)
+Nhóm xác nhận chưa có runner thường trực với egress cố định hoặc mạng riêng đến PostgreSQL. Job promote giữ tắt. Để chuyển lịch chính, cần runner được phép, quyền writer riêng, ngân sách được duyệt, sau đó thử phát hành và phục hồi từ đúng release. Các run ghi staging và kiểm snapshot có log riêng theo event. [Vận hành DB](DATABASE_HANDOVER.md)

@@ -9,9 +9,9 @@
 | Azure Blob và khôi phục | Snapshot kinh tế có 117 mục. Gói backup PostgreSQL và tài liệu schema có 16 object, 522.410 byte. Tải từ Blob, đối chiếu SHA-256, phục hồi vào database trống và kiểm 12 bảng. API sau restore trả đủ 5.229 quan sát. Lập lại phương án upload cùng backup cho delta 0 byte. |
 | Giao diện | Đã mở năm trang bằng trình duyệt trên bản public và bản nội bộ. Đã thử lại một kỳ phát hành cũ bằng hai client SSE. Có 21 quan sát thay đổi và bộ lọc được giữ qua lần cập nhật. |
 | Xác thực | Trang nghiên cứu kiểm thành viên, gói bàn giao và thời hạn phiên. Kiểm thử có truy cập ẩn danh, vé dùng một lần, đăng xuất và từ chối dùng lại. Dữ liệu nghiên cứu NHNN và tài chính nội bộ được giữ ngoài Azure và GitHub. |
-| Lịch local | Windows Task Scheduler giữ lịch 22:15 ICT. Lần kích hoạt theo yêu cầu lúc 21:20 ICT có mã thoát 0, PostgreSQL trả NO_CHANGE với 0 hàng ghi. Một nhánh nhập BCTC còn chờ đầu vào đạt kiểm định. |
+| Lịch local | Windows kích hoạt lúc 22:15:01 ICT ngày 03/12. Run 385e44817324470e8da560a049d7a6a7 kết thúc PARTIAL, mã tác vụ 0. Một kỳ FX mới vào SQLite, nâng MVP local từ 5.053 lên 5.054. PostgreSQL giữ bản đã duyệt vì checksum dữ liệu mới khác biên nhận phát hành. Supporting vẫn đủ 176 dòng và khớp checksum. |
 | Drive | OAuth chỉ đọc đã refresh và kiểm cả hai thư mục. Thử tiếp tục một PDF sau mốc 8 MiB, đối chiếu checksum và chạy lại với 0 byte nội dung cần tải. Credential và receipt nội bộ nằm trên máy vận hành. |
-| Cloud | Workflow đối chiếu snapshot đã chạy trên Linux ở [PR #12](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/12). Để thực thi định kỳ từ cloud còn cần workflow ở nhánh mặc định, danh tính có quyền trên tài nguyên đã duyệt và đường mạng hợp lệ tới PostgreSQL. Duy trì lịch Windows đến khi có log chạy theo lịch cloud. |
+| Cloud | Azure reader trên GitHub-hosted Linux đã kiểm manifest và hai object public. Danh tính staging riêng đã tải 10 kỳ Norges, ghi original cùng checkpoint và tái chạy cùng ngày với ALREADY_STAGED. [Kiểm snapshot](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452) · [Ghi staging](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780) · [Chạy lại](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684) |
 
 ## Kiểm thử và phạm vi triển khai
 
@@ -24,19 +24,29 @@ Cùng job Linux đã build Docker và kiểm toàn bộ danh sách tệp trong i
 
 Máy vận hành đã kiểm tra phát hành từ nguồn đã duyệt đến Azure PostgreSQL và truy vấn lại qua FastAPI. Thư viện public có 118 tham chiếu theo phiên bản, bản nghiên cứu có thêm tham chiếu tài chính theo biên nhận của nhóm. Mã chứng khoán và metadata kinh tế đủ quyền có thể chuyển cho đội thiết kế. Chi tiết kiểm định theo mã ngân hàng nằm trong ma trận riêng của nhóm.
 
+## Runtime và tài chính nội bộ
+
+GitHub-hosted Ubuntu đã kiểm 56 gói phụ thuộc, dựng lại release với 5.229 quan sát trong network namespace cô lập, gọi API và đọc các trang giao diện. Lượt ETL thứ hai trả NO_CHANGE. Kiểm thử qua API nhập PDF trên Windows đọc được năm trang, sáu bảng từ bản gốc đã lưu và nhận dạng được trang scan bằng Windows OCR. [Nghiệm thu runtime Linux](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47141330339)
+
+Công cụ độ phủ trên máy nghiên cứu trả 22.996 nhóm mã, chỉ tiêu và kỳ. BCTC năm trải từ 2015 đến 2025. Có kết quả cho 7/9 định nghĩa benchmark. NIM và CAR chờ mẫu số tương thích. Chủ hạ tầng đã cho phép dùng cloud có điều kiện theo từng nguồn. Tám nhóm dữ liệu của gói hiện tại tiếp tục phục vụ thành viên được xác thực trên máy nghiên cứu. [Công cụ kiểm độ phủ](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18)
+
 ## Phần còn chờ
 
 | Hạng mục | Điều kiện để nghiệm thu |
 |---|---|
-| Lịch cloud độc lập máy cá nhân | Workflow đã có trên main. Quản trị viên gắn identity quyền tối thiểu, cấu hình môi trường được bảo vệ và runner có mạng được phép. Đối chiếu một lần dispatch và một lần chạy đúng cron trước khi chuyển lịch Windows. |
-| Phạm vi tài chính và Drive | Nhóm có thể đọc gói đã cấp quyền trên máy nghiên cứu. Xử lý qua cloud và hiển thị rộng hơn cần biên nhận theo chủ dữ liệu và phiên bản. Quản trị viên OAuth thu hồi Desktop Client cũ sau khi client thay thế đã được kiểm tra. |
+| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Nhóm xác nhận chưa có runner cloud phù hợp cho writer PostgreSQL. Cần đường mạng được duyệt và quyền ghi riêng để phát hành kỳ mới. |
+| Tài chính và Drive | Biên nhận hiện có cho phép thành viên xác thực xem gói trên máy nghiên cứu. Chủ dự án phê duyệt hạ tầng có điều kiện. Tám nhóm tài chính còn thiếu quyền của chủ nguồn theo phiên bản cho Azure. Cloud Drive còn cần cấu hình workload identity trên Google Cloud. [Phạm vi theo gói](DATA_INTEGRATION_MATRIX.md) |
 | Dữ liệu và chi phí | NIM và CAR thiếu thành phần tương thích. Giá thị trường có tần suất cuối ngày. Kiểm tra meter ưu đãi và số tiền thực thu khi Azure cập nhật hóa đơn. |
 
 ## Bàn giao
 
 - [Hướng dẫn khởi động](../README.md), [hướng dẫn vận hành](HANDOVER.md), [quyền truy cập](SECURITY_HANDOVER.md) và [khôi phục](RECOVERY_GUIDE.md).
 - [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md), [schema PostgreSQL](DATABASE_SCHEMA.sql), [ERD](DATABASE_ERD.md), [từ điển](DATA_DICTIONARY.md) và [biên nhận backup](database/blob_publication.json).
-- [Trạng thái tài nguyên và chi phí](CLOUD_ARCHITECTURE.md). Máy chủ B1ms và 32 GiB đã được phê duyệt với dự toán trước ưu đãi khoảng 21,06 USD mỗi 730 giờ. Spending limit đang bật. Chi phí thực trả và hạn mức ưu đãi còn lại cần đối chiếu khi hóa đơn cập nhật.
+- [Tài nguyên cloud](CLOUD_ARCHITECTURE.md), [chi phí đo được và hiệu năng PostgreSQL](COST_PERFORMANCE.md). Chủ tài khoản báo số dư 100 USD. Spending limit đang bật. Dự toán B1ms cùng storage trước ưu đãi là 21,0564 USD cho tháng 730 giờ. Chi phí PostgreSQL thực thu và meter miễn phí còn chờ billing.
 - Quyền đưa dữ liệu tài chính của nhóm lên cloud hoặc công bố ra ngoài vẫn cần xác nhận theo gói. NIM, CAR và các chỉ tiêu thiếu thành phần đúng định nghĩa giữ trạng thái thiếu dữ liệu.
 
 [Checkpoint phát hành và điều kiện còn thiếu](COMPLETION_LEDGER.json) · [Bản ổn định trên main](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/14)
+
+Trên commit runtime, CI sạch Ubuntu chạy 141 test, 130 đạt, 11 bỏ qua do thiếu đầu vào riêng. 14 test Windows liên quan đến nhập PDF và replay đạt. Windows Task Scheduler hiện trỏ checkout cố định 26015f6. Lần kích hoạt kiểm bàn giao lúc 22:44 ICT có mã thoát 0, stderr rỗng và trạng thái PARTIAL. Các nguồn chưa đến hạn được bỏ qua, workbook được cập nhật, SQLite trả NO_CHANGE và PostgreSQL chờ biên nhận mới. Giờ chạy tự động tiếp theo vẫn là 22:15 ICT.
+
+Runtime đã phát hành trong [PR #20](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/20). [CI PostgreSQL, trình duyệt và Docker](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47141330395)

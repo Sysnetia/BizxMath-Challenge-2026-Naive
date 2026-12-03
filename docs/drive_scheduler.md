@@ -24,3 +24,7 @@ Tác vụ Windows hiện có dùng tên `BIZMATH-Macro-Update`. Kiểm tra actio
 (Get-ScheduledTask -TaskName BIZMATH-Macro-Update).Triggers
 Get-ScheduledTaskInfo -TaskName BIZMATH-Macro-Update
 ```
+
+## Chuyển sang cloud
+
+Nhóm xác nhận chưa cấu hình Workload Identity Federation trên Google Cloud. Quản trị viên Google cần cấp Viewer cho tài khoản dịch vụ ở đúng hai thư mục, cho phép workflow đã duyệt nhận token ngắn hạn, và chỉ đưa phiên bản có quyền cloud vào kế hoạch đồng bộ. Khi có cấu hình, thử liệt kê hai root, checkpoint thay đổi và chạy lại để đối chiếu số byte. [Hướng dẫn liên kết danh tính của Google](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)

@@ -35,6 +35,32 @@
       "remaining_blocker": null
     },
     {
+      "task_id": "1c",
+      "description": "Bounded Norges Bank cloud staging",
+      "status": "MERGED",
+      "acceptance_criteria": "Write and verify the original and day receipt; rerun uses the receipt before a source fetch.",
+      "verified_commit": "a077af1c0d0e4b63e8d9dd0eb5ade18b7f03544c",
+      "evidence_location": [
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/19",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137423106",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684"
+      ],
+      "test_run_id": [
+        47137423106,
+        47137952780,
+        47138163684
+      ],
+      "input_version": "14-day window ending 2026-12-03; one attempt/day; 132 KiB limit",
+      "schema_version": null,
+      "dependencies": [
+        "0"
+      ],
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 19",
+      "remaining_blocker": null
+    },
+    {
       "task_id": "DB",
       "description": "Public PostgreSQL, artifacts and recovery",
       "status": "MERGED",
@@ -82,12 +108,13 @@
       "description": "Default-branch cloud verification",
       "status": "IN_PROGRESS",
       "acceptance_criteria": "Observe one dispatch and one actual cron validating released views.",
-      "verified_commit": "a47b07c604b4f787e846de2c3fc2484622b7f39b",
+      "verified_commit": "f9bd8ff146b9f353f53d703100a2310d5922ce33",
       "evidence_location": [
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47134375456"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452"
       ],
       "test_run_id": [
-        47134375456
+        47134375456,
+        47136461452
       ],
       "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
       "schema_version": null,
@@ -96,7 +123,7 @@
       ],
       "verification_date": "2026-12-03",
       "merge_status": "workflow on main",
-      "remaining_blocker": "Scheduled execution pending at checkpoint."
+      "remaining_blocker": "Manual cloud verification succeeded. Await first event=schedule receipt after main deployment."
     },
     {
       "task_id": "1b",
@@ -114,23 +141,29 @@
       ],
       "verification_date": null,
       "merge_status": "pending",
-      "remaining_blocker": "Writer grant, runner network and cost approval for production operation pending."
+      "remaining_blocker": "Owner confirmed no eligible fixed-egress or private-network cloud runner. A separate scoped database writer and a new reviewed publication are required. Production workflow remains disabled."
     },
     {
       "task_id": "2",
       "description": "Workflow-specific Azure reader",
-      "status": "IN_PROGRESS",
+      "status": "MERGED",
       "acceptance_criteria": "Verify read-only federation on main with actual Blob manifest, approved paths and checksum.",
-      "verified_commit": null,
-      "evidence_location": [],
-      "test_run_id": [],
-      "input_version": null,
+      "verified_commit": "f9bd8ff146b9f353f53d703100a2310d5922ce33",
+      "evidence_location": [
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/16",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452"
+      ],
+      "test_run_id": [
+        47136325994,
+        47136461452
+      ],
+      "input_version": "Manifest 9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
       "schema_version": null,
       "dependencies": [
         "0"
       ],
-      "verification_date": null,
-      "merge_status": "pending",
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 16",
       "remaining_blocker": null
     },
     {
@@ -138,20 +171,20 @@
       "description": "Private financial projection",
       "status": "MERGED",
       "acceptance_criteria": "Guarded API on pinned financial package for authenticated members.",
-      "verified_commit": "feb8ba5dd45a40a49eb10eba6edb2e74382f11a7",
+      "verified_commit": "2dc3214bfdc9737aca9825e26e6a5320f1e17ac8",
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
-        "docs/SECURITY_HANDOVER.md"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18"
       ],
       "test_run_id": [
         47131418783,
         47133676900
       ],
-      "input_version": "Approved local handoff",
+      "input_version": "Pinned team package v1; private bank-period coverage replay NO_CHANGE",
       "schema_version": null,
       "dependencies": [],
       "verification_date": "2026-12-03",
-      "merge_status": "main via PR 14",
+      "merge_status": "main via PR 14 and 18",
       "remaining_blocker": null
     },
     {
@@ -160,16 +193,18 @@
       "status": "BLOCKED",
       "acceptance_criteria": "Verify each version, cloud processing, storage, backups and authorized audience.",
       "verified_commit": null,
-      "evidence_location": [],
+      "evidence_location": [
+        "docs/DATA_INTEGRATION_MATRIX.md"
+      ],
       "test_run_id": [],
-      "input_version": null,
+      "input_version": "Internal display grant v1 and handoff manifest for ten source files",
       "schema_version": null,
       "dependencies": [
         "3a"
       ],
-      "verification_date": null,
+      "verification_date": "2026-12-03",
       "merge_status": "pending",
-      "remaining_blocker": "Owner reports an additional receipt. Await its scope and private location."
+      "remaining_blocker": "Infrastructure approved conditionally. Existing evidence for all eight financial groups covers local authenticated display. Version-specific Azure storage, processing, backup and permitted use must be supplied by the data owners."
     },
     {
       "task_id": "4a",
@@ -198,16 +233,19 @@
       "status": "BLOCKED",
       "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
       "verified_commit": null,
-      "evidence_location": [],
+      "evidence_location": [
+        "docs/drive_scheduler.md",
+        "docs/DATA_INTEGRATION_MATRIX.md"
+      ],
       "test_run_id": [],
       "input_version": null,
       "schema_version": null,
       "dependencies": [
         "4a"
       ],
-      "verification_date": null,
+      "verification_date": "2026-12-03",
       "merge_status": "pending",
-      "remaining_blocker": "Google Cloud trust and version-specific cloud rights pending."
+      "remaining_blocker": "Owner confirmed Google Cloud federation is unconfigured. Need source-authorized version receipts, read-only identity on the two roots and scoped federation."
     },
     {
       "task_id": "5",
@@ -215,7 +253,10 @@
       "status": "BLOCKED",
       "acceptance_criteria": "Native-frequency coverage and source-compatible ratio components.",
       "verified_commit": null,
-      "evidence_location": [],
+      "evidence_location": [
+        "docs/DATA_INTEGRATION_MATRIX.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18"
+      ],
       "test_run_id": [],
       "input_version": null,
       "schema_version": null,
@@ -223,33 +264,39 @@
         "DB",
         "3a"
       ],
-      "verification_date": null,
+      "verification_date": "2026-12-03",
       "merge_status": "pending",
-      "remaining_blocker": "7 of 17 P0 at required production frequency, 3 annual fallbacks; compatible NIM/CAR inputs pending."
+      "remaining_blocker": "All 17 P0 represented across research and production. Seven at target production frequency; three annual fallbacks. Local financial outputs cover seven of nine benchmark definitions. NIM and CAR require compatible inputs. NHNN lacks periodic cloud/publication grants."
     },
     {
       "task_id": "6",
       "description": "Zero commercial AI runtime",
-      "status": "IN_PROGRESS",
+      "status": "MERGED",
       "acceptance_criteria": "No required commercial SDK; run actual public ETL/API without credentials or outside network.",
-      "verified_commit": null,
-      "evidence_location": [],
-      "test_run_id": [],
-      "input_version": null,
+      "verified_commit": "708ad2a1f6042b40c0ac3e7574195e998e967fe5",
+      "evidence_location": [
+        "docs/ZERO_AI_RUNTIME.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/20"
+      ],
+      "test_run_id": [
+        47141330339,
+        47141330395
+      ],
+      "input_version": "Release e2a90c7e; Ubuntu public profiles, 56 distributions; Windows native OCR and exports",
       "schema_version": null,
       "dependencies": [
         "APP"
       ],
-      "verification_date": null,
-      "merge_status": "pending",
+      "verification_date": "2026-12-03",
+      "merge_status": "main via PR 20",
       "remaining_blocker": null
     },
     {
       "task_id": "7",
       "description": "Cost and performance",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "Measure resource-group charges, database health, query response and outstanding quotas.",
-      "verified_commit": "a47b07c604b4f787e846de2c3fc2484622b7f39b",
+      "verified_commit": "6e08fab895f7bbc8e29e5a32b38f96750c748cf3",
       "evidence_location": [
         "docs/database_health.json",
         "docs/COST_PERFORMANCE.md"
@@ -261,31 +308,36 @@
         "DB"
       ],
       "verification_date": "2026-12-03",
-      "merge_status": "submitted for release",
-      "remaining_blocker": "Actual PostgreSQL charge and subscription free meters await provider billing."
+      "merge_status": "main via PR 17",
+      "remaining_blocker": null
     },
     {
       "task_id": "8",
       "description": "Design and operator handover",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "acceptance_criteria": "Link actual deployed version, operating evidence, entrypoints and remaining gates.",
-      "verified_commit": null,
-      "evidence_location": [],
+      "verified_commit": "26015f64eadd3384463b3429a931c8e1816438f8",
+      "evidence_location": [
+        "docs/FINAL_ACCEPTANCE_REPORT.md",
+        "docs/DESIGN_HANDOVER.md",
+        "docs/RECOVERY_GUIDE.md",
+        "docs/DATA_INTEGRATION_MATRIX.md"
+      ],
       "test_run_id": [],
-      "input_version": null,
-      "schema_version": null,
+      "input_version": "main runtime release 26015f6, PostgreSQL release e2a90c7e, per-task deployment limits",
+      "schema_version": 1,
       "dependencies": [
         "0",
-        "1a",
+        "DB",
+        "APP",
         "2",
         "3a",
         "4a",
-        "5",
         "6",
         "7"
       ],
-      "verification_date": null,
-      "merge_status": "pending",
+      "verification_date": "2026-12-03",
+      "merge_status": "handover evidence update submitted",
       "remaining_blocker": null
     }
   ]
