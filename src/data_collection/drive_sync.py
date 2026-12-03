@@ -35,11 +35,12 @@ class Deferred(Exception):
         self.status, self.retry_at = status, retry_at
 
 
-def _headers(charge_auth):
+def _headers(charge_auth, reuse_grant=None):
     try:
         import google.auth
         from google.auth.transport.requests import Request
         from google.auth.exceptions import GoogleAuthError
+        from google.oauth2.credentials import Credentials as UserCredentials
     except ImportError:
         raise Deferred("BLOCKED", "Install requirements-drive.txt and supply read-only ADC.") from None
     if os.name == "nt" and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
@@ -62,6 +63,17 @@ def _headers(charge_auth):
                 str(config / "application_default_credentials.json"), scopes=[SCOPE], request=auth_request)
         else:
             credentials, _ = google.auth.default(scopes=[SCOPE], request=auth_request)
+        if reuse_grant is not None:
+            grant = None
+            # An authorized-user refresh grant identifies the account behind a Desktop ADC.
+            # Federated, impersonated and ambient credentials may resolve to a different principal each run.
+            if type(credentials) is UserCredentials and credentials.client_id and credentials.refresh_token:
+                binding = (credentials.client_id, credentials.client_secret, credentials.refresh_token,
+                           credentials.token_uri, credentials.scopes, credentials.quota_project_id,
+                           credentials.universe_domain)
+                grant = hashlib.sha256(json.dumps(binding).encode()).hexdigest()
+            if reuse_grant(grant):
+                return None
         credentials.refresh(auth_request)
         headers = {}
         credentials.apply(headers)
@@ -413,28 +425,38 @@ def update_scoped(data, folder, max_requests, max_bytes):
                 "removed_or_moved_out":scan["removed_or_moved_out"],"pending_downloads":len(remaining)}
 
 def scheduler_access(data, folders, request_budget):
-    """Verify access under the unattended identity once; daily inventory uses its own calendar."""
+    """Reuse the two-root check only for the same identifiable unattended grant."""
     import requests
     from getpass import getuser
-    if len(folders)!=2 or len(set(folders))!=2 or not all(approved_root(f) for f in folders):
-        return {"status":"BLOCKED","reason":"Expected both approved roots"}
-    path=Path(data)/"raw/pipeline/drive_oauth_check.json"
-    label=hashlib.sha256((getuser()+"|"+os.environ.get("USERDOMAIN","")+"|"+"|".join(sorted(folders))).encode()).hexdigest()
-    prior=_read(path,{})
-    if prior.get("identity_and_roots")==label and prior.get("status")=="VALIDATED":
-        return {"status":"NOT_DUE","last_successful_check":prior["checked_at"]}
-    if request_budget<3:
-        return {"status":"PARTIAL","reason":"Need an OAuth refresh and two folder metadata reads"}
-    meter=RequestBudget.configured()
-    calls=0
+    if len(folders) != 2 or len(set(folders)) != 2 or not all(approved_root(f) for f in folders):
+        return {"status": "BLOCKED", "reason": "Expected both approved roots"}
+    path = Path(data) / "raw/pipeline/drive_oauth_check.json"
+    prior = _read(path, {})
+    identity_and_roots = None
+
+    def reuse_grant(grant):
+        nonlocal identity_and_roots
+        if grant is None:
+            return False
+        identity = [getuser(), os.environ.get("USERDOMAIN", ""), sorted(folders), grant]
+        identity_and_roots = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+        return prior.get("status") == "VALIDATED" and prior.get("identity_and_roots") == identity_and_roots
+
+    meter = RequestBudget.configured()
+    calls = 0
+
     def charge(host):
         nonlocal calls
-        if calls>=request_budget:
-            raise Deferred("PARTIAL","Drive authentication check reached request budget")
-        if meter: meter.record(host,request_count=1)
-        calls+=1
+        if request_budget < 3 or calls >= request_budget:
+            raise Deferred("PARTIAL", "Drive authentication check reached request budget")
+        if meter:
+            meter.record(host, request_count=1)
+        calls += 1
+
     try:
-        headers=_headers(charge)
+        headers = _headers(charge, reuse_grant)
+        if headers is None:
+            return {"status": "NOT_DUE", "last_successful_check": prior["checked_at"]}
         for folder in folders:
             charge("www.googleapis.com")
             with requests.get(API+"/"+folder,params={"fields":"id,mimeType,trashed","supportsAllDrives":"true"},
@@ -445,8 +467,10 @@ def scheduler_access(data, folders, request_budget):
                 if item.get("id")!=folder or item.get("mimeType")!=FOLDER or item.get("trashed"):
                     return {"status":"REVIEW_REQUIRED","reason":"Drive identity could not verify both folders"}
     except Deferred as exc:
-        return {"status":exc.status,"reason":str(exc)}
-    result={"status":"VALIDATED","verified_roots":2,"requests":calls,
-            "checked_at":datetime.now(timezone.utc).isoformat(),"identity_and_roots":label}
-    write_json(path,result)
+        return {"status": exc.status, "reason": str(exc), "requests": calls}
+    except RequestBudgetExceeded:
+        return {"status": "PARTIAL", "reason": "Shared run request budget exhausted.", "requests": calls}
+    result = {"status": "VALIDATED", "verified_roots": 2, "requests": calls,
+              "checked_at": datetime.now(timezone.utc).isoformat(), "identity_and_roots": identity_and_roots}
+    write_json(path, result)
     return result

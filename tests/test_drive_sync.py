@@ -4,8 +4,12 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
+from importlib.util import find_spec
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from src.data_collection import drive_sync as drive
 from src.data_collection.macro_http import RequestBudget
@@ -58,6 +62,96 @@ class FixtureDrive:
             self.media_calls += 1
             return Reply(body=b"x" * len(self.body) if self.bad else self.body)
         return Reply(self.metadata(url.rsplit("/", 1)[-1]))
+
+
+@unittest.skipUnless(find_spec("google") and find_spec("google.auth"), "Requires the optional Drive auth SDK")
+class SchedulerAccessTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.data = Path(directory.name)
+        self.adc = self.data / "fixture-adc.json"
+        self.receipt = self.data / "raw/pipeline/drive_oauth_check.json"
+        self.folders = ["unit-folder-a", "unit-folder-b"]
+        self.enterContext(patch.object(drive, "APPROVED_ROOT_HASHES", {
+            hashlib.sha256(folder.encode()).hexdigest() for folder in self.folders}))
+        # Stub every transport. No scheduler profile or provider credential is used.
+        environment = {"GOOGLE_APPLICATION_CREDENTIALS": str(self.adc), "GOOGLE_CLOUD_PROJECT": "unit-project",
+                       "USERNAME": "unit-user", "USER": "unit-user"}
+        self.enterContext(patch.dict(os.environ, environment, clear=True))
+        self.roots = self.enterContext(patch("requests.get", side_effect=lambda url, **kwargs: Reply(
+            {"id": url.rsplit("/", 1)[-1], "mimeType": drive.FOLDER, "trashed": False})))
+
+    def test_rotated_desktop_grant_requires_both_roots_again(self):
+        adc = {"type": "authorized_user", "client_id": "unit-client", "client_secret": "unit-secret",
+               "refresh_token": "unit-first-grant", "scopes": [drive.SCOPE]}
+        self.adc.write_text(json.dumps(adc), encoding="utf8")
+        # Prior releases only identified the OS user, domain and roots.
+        legacy = hashlib.sha256(("unit-user||" + "|".join(self.folders)).encode()).hexdigest()
+        self.receipt.parent.mkdir(parents=True)
+        self.receipt.write_text(json.dumps({"status": "VALIDATED", "identity_and_roots": legacy,
+                                            "checked_at": "legacy"}), encoding="utf8")
+        grants = []
+
+        def refresh(url, **kwargs):
+            self.assertEqual(urlsplit(url).hostname, "oauth2.googleapis.com")
+            grants.append(parse_qs(kwargs["body"].decode())["refresh_token"][0])
+            return SimpleNamespace(status=200, data=b'{"access_token":"unit-access","expires_in":3600}', headers={})
+
+        with patch("google.auth.transport.requests.Request", return_value=refresh):
+            first = drive.scheduler_access(self.data, self.folders, 3)
+            self.assertEqual((first["status"], first["requests"]), ("VALIDATED", 3))
+            adc["token"] = "unit-ephemeral-access"
+            self.adc.write_text(json.dumps(adc), encoding="utf8")
+            self.assertEqual(drive.scheduler_access(self.data, self.folders[::-1], 0)["status"], "NOT_DUE")
+            adc["refresh_token"] = "unit-rotated-grant"
+            self.adc.write_text(json.dumps(adc), encoding="utf8")
+            self.assertEqual(drive.scheduler_access(self.data, self.folders, 2)["status"], "PARTIAL")
+            self.assertEqual(json.loads(self.receipt.read_bytes()), first)
+            rotated = drive.scheduler_access(self.data, self.folders, 3)
+            self.adc.unlink()
+            self.assertEqual(drive.scheduler_access(self.data, self.folders, 3)["status"], "BLOCKED")
+        self.assertEqual(rotated["verified_roots"], 2)
+        self.assertNotEqual(first["identity_and_roots"], rotated["identity_and_roots"])
+        self.assertEqual(grants, ["unit-first-grant", "unit-rotated-grant"])
+        self.assertEqual(self.roots.call_count, 4)
+        self.assertNotIn("unit-", self.receipt.read_text(encoding="utf8"))
+
+    def test_federation_rechecks_indirect_identity_and_charges_each_request(self):
+        self.adc.write_text(json.dumps({
+            "type": "external_account",
+            "audience": "//iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/unit/providers/unit",
+            "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+            "token_url": "https://sts.googleapis.com/v1/token",
+            "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/unit@example.invalid:generateAccessToken",
+            "credential_source": {"url": "https://issuer.invalid/oidc",
+                                  "format": {"type": "json", "subject_token_field_name": "value"}},
+        }), encoding="utf8")
+        expires = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        responses = {"issuer.invalid": {"value": "unit-subject"},
+                     "sts.googleapis.com": {"access_token": "unit-sts", "expires_in": 3600, "token_type": "Bearer"},
+                     "iamcredentials.googleapis.com": {"accessToken": "unit-drive", "expireTime": expires}}
+
+        def exchange(url, **kwargs):
+            host = urlsplit(url).hostname
+            if host == "iamcredentials.googleapis.com":
+                self.assertEqual(json.loads(kwargs["body"])["scope"], [drive.SCOPE])
+            return SimpleNamespace(status=200, data=json.dumps(responses[host]).encode(), headers={})
+
+        budget = self.data / "quota.json"
+        os.environ.update(BIZMATH_HTTP_BUDGET_FILE=str(budget), BIZMATH_HTTP_MAX_REQUESTS="14")
+        with patch("google.auth.transport.requests.Request", return_value=exchange):
+            partial = drive.scheduler_access(self.data, self.folders, 4)
+            self.assertEqual((partial["status"], partial["requests"]), ("PARTIAL", 4))
+            self.assertFalse(self.receipt.exists())
+            for _ in range(2):
+                checked = drive.scheduler_access(self.data, self.folders, 5)
+                self.assertEqual((checked["status"], checked["requests"]), ("VALIDATED", 5))
+                self.assertIsNone(checked["identity_and_roots"])
+            shared = drive.scheduler_access(self.data, self.folders, 5)
+        self.assertEqual((shared["status"], shared["requests"]), ("PARTIAL", 0))
+        self.assertEqual(self.roots.call_count, 5)
+        self.assertEqual(RequestBudget(budget, 14).summary()["request_count"], 14)
 
 
 class DriveTests(unittest.TestCase):

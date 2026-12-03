@@ -246,8 +246,8 @@
         "4a"
       ],
       "verification_date": "2026-12-03",
-      "merge_status": "pending",
-      "remaining_blocker": "Owner confirmed Google Cloud federation is unconfigured. Need source-authorized version receipts, read-only identity on the two roots and scoped federation."
+      "merge_status": "Manual root metadata workflow prepared for main, disabled by default",
+      "remaining_blocker": "Project owner approved a metadata-only main workflow. Google administrator must configure a dedicated keyless service account, scoped WIF trust, Viewer on both roots and the source grant for cloud metadata. No live Google cloud identity run yet. Content or synchronization requires separate source rights."
     },
     {
       "task_id": "5",
@@ -378,6 +378,32 @@
       "backup_objects": 16,
       "backup_delta_bytes": 372953,
       "backup_post_sync_delta_bytes": 0
+    },
+    {
+      "task_id": "4a-rotation",
+      "description": "Rotate the operator Google Desktop client and invalidate stale identity receipts",
+      "status": "VERIFIED",
+      "acceptance_criteria": "Owner confirms provider-side revocation. Verify replacement by refresh and two root checks, then reuse the matching receipt.",
+      "verified_commit": null,
+      "evidence_location": [
+        "docs/SECURITY_HANDOVER.md",
+        "tests/test_drive_sync.py"
+      ],
+      "test_run_id": [],
+      "input_version": "Replacement operator Desktop grant. Provider-side revocation attested by project owner on 2026-12-03.",
+      "schema_version": null,
+      "dependencies": [
+        "4a"
+      ],
+      "verification_date": "2026-12-03",
+      "merge_status": "pending main review",
+      "remaining_blocker": null,
+      "live_probe": {
+        "checked_at": "2026-12-03T16:18:43Z",
+        "requests": 3,
+        "verified_roots": 2,
+        "repeat_status": "NOT_DUE"
+      }
     }
   ]
 }
