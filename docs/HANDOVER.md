@@ -83,3 +83,13 @@ python frontend/tests/release_replay.py
 Các bài kiểm thử trình duyệt dùng Python Playwright và Chromium. Lệnh replay dùng hai phiên bản Git thực tế trong database tạm. Các test cần bản gốc hoặc bàn giao riêng sẽ báo skip trên checkout công khai. Nếu checksum sai, kiểm tra manifest và restore bản gốc vào thư mục riêng; kiểm tra lại trước khi đổi nguồn phục vụ. API có dữ liệu cũ thì so release ID giữa `/api/v1/release` và database được scheduler cập nhật. Với nguồn tài chính hết quyền, thực hiện thủ tục thu hồi trong [hướng dẫn database](DATABASE_HANDOVER.md).
 
 [Bàn giao UI/UX](DESIGN_HANDOVER.md) · [Ma trận nghiệm thu](FINAL_ACCEPTANCE_REPORT.md)
+
+## Đưa checkpoint tỷ giá cloud qua kiểm định
+
+Từ kho vận hành có dữ liệu và bản gốc đã kiểm chứng, dùng SHA-256 tin cậy của receipt, CSV gốc và một thư mục đích mới. Entrypoint dùng lại parser Norges, chuẩn hóa theo khóa và ghi kết quả trong candidate riêng.
+
+```powershell
+python -m src.pipeline replay-staged-fx --data-dir $operationalData --checkpoint-file $receipt --checkpoint-sha256 $receiptSha --staged-original $rawCsv --dest $privateCandidate
+```
+
+`NO_NEW_DATA` kèm `quality.status=NO_CHANGE` kết thúc ở bước này. `REVIEW_REQUIRED` giữ kết quả để đối soát. Khi có thay đổi đã vượt kiểm định, thư mục `vetted/processed` chứa hai bảng MVP và supporting. Bản gốc, state và hàng chờ duyệt thuộc kho riêng. Chuẩn bị gói phát hành dựa trên biên nhận snapshot và bộ tám đầu vào public của cùng phiên bản, rồi chạy theo phê duyệt có giới hạn cho kỳ mới. [Thử nghiệm một kỳ PostgreSQL](DATABASE_HANDOVER.md#gói-phát-hành-tỷ-giá-cho-postgresql)

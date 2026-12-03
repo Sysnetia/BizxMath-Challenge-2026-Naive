@@ -127,12 +127,18 @@
       "merge_status": "workflow on main",
       "remaining_blocker": "Manual cloud verification succeeded. Await first event=schedule receipt after main deployment.",
       "last_schedule_query_utc": "2026-12-03T16:35:33Z",
-      "main_schedule_runs_observed": 0
+      "main_schedule_runs_observed": 0,
+      "last_event_query": {
+        "as_of": "2026-12-04T00:26:11+07:00",
+        "branch": "main",
+        "event": "schedule",
+        "matching_runs": 0
+      }
     },
     {
       "task_id": "1b",
       "description": "Independent production writer",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "acceptance_criteria": "Bounded source update, checkpoint, authorized staging, PostgreSQL transaction and scheduler cutover.",
       "verified_commit": null,
       "evidence_location": [
@@ -149,7 +155,7 @@
       ],
       "verification_date": "2026-12-04",
       "merge_status": "pending",
-      "remaining_blocker": "Next eligible fixing, production role installation and exact-object grants are required for a real cloud promotion; Windows remains primary.",
+      "remaining_blocker": "Waiting for the next real Norges fixing newer than 2026-12-03 and its completed quality gate, approved package and live database predecessor. Windows remains primary until measured acceptance.",
       "candidate_monthly_usd": {
         "github_with_independent_lease_cleanup_at_10_or_15_minutes": [
           2.01,
@@ -169,6 +175,33 @@
         "canonical_delta_bytes": 63382,
         "local_manifest_sha256": "62f6bdc6a28b27f7314225548d93f85fc26d1690899b008f179c75e04ccaa2cd",
         "uploaded": false
+      },
+      "single_fixing_trial": {
+        "approved_on": "2026-12-04 ICT",
+        "single_new_fixing": true,
+        "expected_predecessor": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+        "roles": [
+          "bizmath_fx_executor",
+          "bizmath_fx_cron"
+        ],
+        "blob_access": "managed identity, exact eight content addresses and one pinned envelope, read only",
+        "max_package_bytes": 8388608,
+        "max_reads_of_package": 2,
+        "max_transaction_cost_usd": 0.1,
+        "restart": false,
+        "firewall_change": false,
+        "windows_primary": true,
+        "remove_grants_and_job_after_trial": true,
+        "production_promotions": 0
+      },
+      "staging_replay": {
+        "receipt_sha256": "682fcc54396ec8d7a9c650d1b90690fe972716dc26e3283adc4d7afe70bc165c",
+        "original_sha256": "5ee4b16c35cc7705bdba1a54bcff065352795d87dbecdde8ca43ab30610a0b49",
+        "real_fixings": 10,
+        "api_observations_verified": 5181,
+        "new_keys": 0,
+        "downstream_recomputed": [],
+        "new_cloud_release": false
       }
     },
     {
@@ -555,22 +588,22 @@
     {
       "task_id": "postgres-fx-worker-v1",
       "description": "Eight-input FX package and transactional PostgreSQL worker",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "Replay the December 2–3 public releases using PG16; validate pin, schema, provenance, row fingerprints, rollback, concurrency, idempotency and revisions",
-      "verified_commit": null,
+      "verified_commit": "074262d2db4c74d78b36f2ea0442091a47ecd765",
       "evidence_location": [
         "docs/DATABASE_HANDOVER.md",
         "scripts/postgres_fx_worker_v1.sql",
         "tests/test_postgres_fx_worker.py"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47163639016
+      ],
       "input_version": "40f9dabcf388b95e0e73366df0912f35b8c2e83d330a68b18fbc495aebb194f1",
       "schema_version": 1,
-      "dependencies": [
-        "1b"
-      ],
+      "dependencies": [],
       "verification_date": "2026-12-04",
-      "merge_status": "Implementation and local PostgreSQL tests verified; production deployment pending separately",
+      "merge_status": "main via PR 31; executable SQL is not installed on Azure",
       "remaining_blocker": null
     }
   ]
