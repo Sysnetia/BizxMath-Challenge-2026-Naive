@@ -20,6 +20,7 @@ def smoke(base_url):
                 page.goto(f"{base_url}/#/{route}", wait_until="domcontentloaded")
                 page.wait_for_function("document.querySelector('nav a[aria-current=page]')?.hash === location.hash.split('?')[0]")
                 ready()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), f"Page overflows viewport: {route}"
 
             navigate("macro")
             codes = page.locator('select[name="code"] option')

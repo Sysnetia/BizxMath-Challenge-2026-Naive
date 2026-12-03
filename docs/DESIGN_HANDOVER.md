@@ -1,62 +1,121 @@
-# Bàn giao giao diện BIZMATH
+# BIZMATH V7 · Bàn giao giao diện
 
-Badge trên đầu trang cho biết bản công khai hoặc nội bộ, kiểu database và ngày snapshot khi chạy offline. Bảng trống trên bản công khai phản ánh quyền của bản phát hành. Đối chiếu độ phủ thực tế trước khi thiết kế trạng thái thiếu. [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md)
+## A. Sản phẩm và người dùng
 
-Trang cổ phiếu nạp danh mục chuỗi từ API, lọc theo mã, phạm vi và phiên bản định nghĩa rồi lấy lịch sử của riêng chuỗi đã chọn. Giá cuối ngày hiển thị ngày quan sát. Screener hỗ trợ xếp hạng, cận dưới/cận trên, cột tùy chọn và so sánh các mã theo cùng định nghĩa. Thư viện hiện nút tải cho PDF có bằng chứng quyền và bản gốc trên máy phục vụ. API kiểm SHA trước khi trả tệp.
+BIZMATH giúp thành viên nghiên cứu kinh tế, nhóm phân tích ngân hàng và nhà đầu tư tra cứu chỉ tiêu Việt Nam, đối chiếu các ngân hàng và quay lại bằng chứng nguồn. Phạm vi MVP là 27 mã ngân hàng. Người xem công khai dùng được năm trang. Thành viên đã đăng ký có thể mở thêm các bảng tài chính được phép hiển thị trên máy nghiên cứu của nhóm.
 
+Mở bản công khai bằng `BIZMATH.bat` trên máy vận hành. Một checkout có Python 3.12 và `requirements-platform.txt` có thể chạy `.\scripts\platform.ps1 start --database offline`, rồi mở [BIZMATH tại máy local](http://127.0.0.1:8775/#/macro). Frontend và FastAPI dùng chung origin. ES modules và CSS được phục vụ trực tiếp. PostgreSQL lưu bản phát hành công khai trên Azure. Địa chỉ local cần tiến trình FastAPI đang chạy. [Hướng dẫn khởi động và chế độ nội bộ](HANDOVER.md)
 
-Mở ứng dụng local tại [trang vĩ mô](http://127.0.0.1:8775/#/macro). Backend phục vụ HTML và ES modules cùng origin. API đọc PostgreSQL cho bản phát hành công khai và đọc SQLite khi người vận hành chọn snapshot offline. Thư mục `frontend/` chạy trực tiếp, không cần bước biên dịch, npm hoặc CDN.
+Bản tham chiếu công khai có 5.230 quan sát, 36 chuỗi, 27 mã và 118 ấn bản báo cáo. Hai API `financials` và `benchmarks` trả danh sách rỗng. NIM, CAR, quyền công bố số liệu từng ngân hàng, quyền tải từng PDF và tần suất nguồn quyết định những gì người dùng thấy. [Ma trận dữ liệu](DATA_INTEGRATION_MATRIX.md) · [Quyền truy cập](SECURITY_HANDOVER.md)
 
-## Các trang
+## B. Sơ đồ điều hướng
 
-| Đường dẫn | Quyết định người dùng có thể thực hiện | Dữ liệu API dưới /api/v1 |
+| Trang trong thanh điều hướng | Đường dẫn | Các phần bên trong |
 |---|---|---|
-| `/#/macro` | Chọn chỉ tiêu, tần suất và kỳ. Đọc quan sát mới nhất trong khoảng lọc, đơn vị, nguồn, độ mới và biểu đồ. Di chuyển qua từng nhóm 100 kỳ. | indicators, observations |
-| `/#/industry` | Tra thống kê toàn hệ thống. Xem benchmark riêng theo chỉ tiêu, phương pháp và phạm vi mẫu nếu có số liệu được duyệt. | indicators, industry, benchmarks |
-| `/#/screener` | Tìm trong 27 mã, chọn chỉ số xếp hạng, sắp xếp, đặt ngưỡng tối thiểu và đánh dấu mã so sánh. Nhấn mã để mở trang phân tích. | banks, screener, compare |
-| `/#/stock?symbol=ABB` | Chọn ngân hàng và cửa sổ 1/3/5/10 năm. Tra giá, khối lượng, chỉ số tài chính, định giá, sự kiện và tài liệu. | banks, prices, quotes, ratios, financials, valuations, actions, reports |
-| `/#/reports` | Tìm tiêu đề hoặc nhà phát hành, lọc mã, năm, quý, loại báo cáo. Mở trang công bố của tài liệu. | reports, banks |
+| Kinh tế vĩ mô | `/#/macro` | Bộ lọc, giá trị và kỳ quan sát, độ mới, diễn biến, bảng quan sát |
+| Ngành ngân hàng | `/#/industry` | Thống kê toàn hệ thống, bảng quan sát, benchmark mẫu 27 mã |
+| Sàng lọc và so sánh | `/#/screener` | Tìm và lọc danh mục, cột hiển thị, mã so sánh, xếp hạng và đối chiếu |
+| Phân tích cổ phiếu | `/#/stock?symbol=ABB` | Báo giá, lịch sử giá, tỷ lệ, BCTC, định giá, sự kiện, benchmark, thiếu dữ liệu và tài liệu theo mã |
+| Thư viện báo cáo | `/#/reports` | Tìm ấn bản, lọc kỳ và nhà phát hành, trang nguồn, ghi nguồn, điều khoản và tệp đủ quyền |
 
-Các trường bắt đầu và kết thúc sử dụng định dạng kỳ gốc của chuỗi, ví dụ `2023`, `2023-Q1`, `2023-01` hoặc `2023-01-31`. Mã, tần suất và giới hạn kỳ được gửi tới backend. Trạng thái lọc nằm sau dấu `#` trong URL và có thể sao chép để chia sẻ. Các thao tác tìm kiếm và sắp xếp trong danh mục chỉ thay đổi kết quả khi người dùng chọn **Áp dụng**. Báo cáo dùng kỳ tham chiếu nguồn để lọc năm và quý. Mục có kỳ năm không được tự gán quý.
+Thanh đầu trang hiển thị chế độ, loại database và release rút gọn. Nhãn bản local dùng ngày tạo snapshot. Hash mang các bộ lọc đã áp dụng và có thể sao chép. Khi chuyển trang rồi quay lại trong cùng tab, router nhớ bộ lọc gần nhất cho trang đó.
 
-## Thành phần và dữ liệu
+## C. Luồng sử dụng
 
-| Thành phần | Tham số chính | Hiển thị |
-|---|---|---|
-| `select`, `input`, `form` | Nhãn, tên trường, giá trị, danh sách cặp giá trị–tên, callback | Selector ngân hàng/chỉ tiêu, tần suất và khoảng kỳ. Đầu kỳ sau cuối kỳ có lỗi tại form. |
-| `fact` | Nhãn và giá trị | Giá trị, đơn vị, nguồn, kỳ hoặc freshness do API cung cấp. |
-| `chart` | Rows, trường x/y, unit, frequency, label, bar | SVG theo trục thời gian thực hoặc cột so sánh. Số 0 là giá trị hợp lệ. Các giá trị thiếu không vẽ thành 0. |
-| `table`, `paged` | Rows, danh sách cột có nhãn và field/formatter, nội dung rỗng | Bảng HTML có tiêu đề, cuộn ngang và phân trang bằng phím. |
-| `sourceLink` | Đường dẫn nguồn, nhãn | Link HTTP(S) tới nhà phát hành. Trình duyệt không nhận đường dẫn tệp local hoặc token Azure. |
-| `state` | Thông báo và loại trạng thái | Đang tải, dữ liệu chưa được duyệt, không có kết quả hoặc lỗi kết nối với nút thử lại. |
+1. **Theo dõi kinh tế.** Mở Vĩ mô, chọn tần suất để thu hẹp danh mục. Chọn chỉ tiêu, nhập kỳ, nhấn **Áp dụng**. Đối chiếu giá trị với đơn vị, kỳ, độ mới và liên kết nguồn trong bảng.
+2. **So sánh và tìm mã.** Trên Sàng lọc, nhập mã hoặc tên, chọn chỉ số, ngưỡng, thứ tự và các mã để so sánh. Áp dụng rồi chọn liên kết mã trong bảng để chuyển sang Phân tích với đúng ngân hàng.
+3. **Đọc tài chính.** Trên Phân tích, chọn cửa sổ lịch sử. Nếu có dữ liệu, chọn đúng chuỗi theo mã chỉ tiêu, đơn vị, phạm vi và phiên bản định nghĩa. Xem ngày phiên giá, kỳ tài chính, ngày công bố và lý do thiếu nếu có.
+4. **Tra cứu báo cáo.** Tìm theo tiêu đề hoặc nhà phát hành, lọc năm/quý tham chiếu, loại hoặc mã. Mở trang nguồn để đối chiếu ấn bản. Dùng **Tải PDF** khi API cung cấp đường dẫn cho phiên bản còn đủ quyền.
+5. **Đăng nhập nghiên cứu.** Chạy `.\scripts\platform.ps1 start --mode research` trên máy được phép. Vé OS dùng một lần trong 90 giây hoặc tài khoản thành viên tại `/login` tạo phiên một giờ. Nhãn **Nội bộ nhóm** và nút **Đăng xuất** cho biết phiên đang dùng. Phiên hết hạn đưa trình duyệt về trang đăng nhập. [Bàn giao bảo mật](SECURITY_HANDOVER.md)
+6. **Xử lý kết quả thiếu.** Bỏ bộ lọc để kiểm tra phạm vi. Nếu phần tài chính thông báo đang chờ quyền hoặc chưa đủ thành phần, đọc lý do ở panel tương ứng. Với lỗi API, dùng **Thử lại**. Form báo riêng khi đầu kỳ lớn hơn cuối kỳ.
+7. **Nhận bản công bố mới.** Khi tab đang mở, trình duyệt nhận sự kiện release qua SSE, truy vấn lại phần bị ảnh hưởng và giữ bộ lọc. Tab ẩn đóng kết nối. Khi mở lại hoặc sau mất mạng, client đọc release mới nhất. Nhãn **Đã kết nối thông báo** mô tả kênh kết nối với backend.
 
-Bảng vĩ mô hiển thị kỳ, giá trị, đơn vị, nguồn, tần suất và trạng thái kiểm định. Benchmark dùng chỉ tiêu, kỳ, phương pháp, giá trị, đơn vị, cỡ mẫu và phạm vi. Sàng lọc xếp hạng các số đo có trong dữ liệu. Các giá trị cùng hạng có thể bằng nhau. So sánh các quan sát tài chính dạng long phải cùng kỳ, phạm vi, đơn vị và phiên bản định nghĩa. Ô trống dùng dấu gạch ngang. Bảng báo cáo trình bày tiêu đề, kỳ tham chiếu, ngày công bố, loại, đơn vị phát hành, quyền và liên kết nguồn. Khi API chưa có giá, số liệu tài chính hoặc benchmark được phép công bố, trang vẫn cho chọn mã và mô tả tập dữ liệu đang thiếu.
+## D. Đặc tả từng trang
 
-## Phần dành cho thiết kế
+Các endpoint dưới đây là GET với tiền tố `/api/v1/`. Cả năm trang có trạng thái đang nạp và lỗi tải kèm nút thử lại. Ở độ rộng 650 px trở xuống, form xếp lại, thanh điều hướng và bảng có vùng cuộn ngang. Năm ảnh ở mục I dùng chế độ công khai.
 
-- [index.html](../frontend/index.html) chứa thanh điều hướng, thứ tự tab và bố cục khung. Mọi liên kết trang phải tiếp tục sử dụng hash router.
-- [theme.css](../frontend/theme.css) định nghĩa màu, font, khoảng cách, cỡ chữ, độ rộng, màu đường biểu đồ và viền. Chỉnh `:root` để đổi theme. Breakpoint ở 650 px. Thanh điều hướng và bảng cuộn theo chiều ngang ở màn hình hẹp.
-- [components.js](../frontend/components.js) chứa markup của metric, bảng, phân trang và biểu đồ. `chartStyle` quy định vùng vẽ, lề và chiều cao. CSS điều khiển nhãn, điểm và màu đường. Bảng đi cùng biểu đồ cung cấp các giá trị ở dạng văn bản.
-- [pages.js](../frontend/pages.js) chứa layout trang vĩ mô, ngành, sàng lọc. [stock-reports.js](../frontend/stock-reports.js) chứa layout phân tích cổ phiếu và thư viện báo cáo. Đổi thứ tự các panel tại hai file này.
-- [app.js](../frontend/app.js) quản lý điều hướng, bộ lọc từng trang, request đang chạy và thông báo SSE. [api.js](../frontend/api.js) quản lý fetch, TTL, phân trang và kết nối SSE. Khi chỉ đổi thiết kế, giữ giao thức tại hai file này.
+| Trang và mục tiêu | Điều khiển và tương tác | Dữ liệu, bảng và biểu đồ | Quyền, trạng thái và nghiệm thu |
+|---|---|---|---|
+| Vĩ mô · xác định quan sát mới nhất trong khoảng đã chọn | `frequency, code, start, end, offset`. Chọn tần suất cập nhật ngay. Áp dụng chỉ tiêu và kỳ. Phân đoạn 100 quan sát từ mới tới cũ. | `indicators, observations`. Ba thẻ cho giá trị kèm đơn vị, kỳ, độ mới. Biểu đồ theo thời gian và bảng kỳ, giá trị, đơn vị, nguồn, tần suất, kiểm định. | Lớp công khai. Trang đầu khớp kỳ và giá trị đầu tiên của API. Trang lịch sử đổi tên thẻ thành **Giá trị đầu trang**. Khoảng trống hiện thông báo, vẫn giữ điều khiển ở mobile. |
+| Ngành · phân biệt hệ thống ngân hàng với mẫu công ty | Các bộ lọc kỳ và tần suất như trang Vĩ mô. Selector `benchmark` theo chỉ tiêu, phương pháp, phạm vi và đơn vị chỉ xuất hiện khi có kết quả. | `indicators, industry, benchmarks`. Chuỗi hệ thống dùng đồ thị và bảng riêng. Benchmark có đồ thị lịch sử và bảng kỳ, phương pháp, giá trị, đơn vị, số ngân hàng hợp lệ, phạm vi. | Giữ hai tiêu đề phần ở mọi kích thước. Bản công khai hiển thị thông báo thiếu benchmark. Nội bộ hiển thị kết quả theo grant. Nghiệm thu bằng một mục hệ thống có dữ liệu và trạng thái mẫu tương ứng. |
+| Sàng lọc · tìm ngân hàng đủ điều kiện và đối chiếu | `search, metric, min, max, order, definition, columns, symbols`. Đánh dấu mã, chọn cột, áp dụng. Nhấn mã mở Phân tích. | `banks, screener, compare`. Bảng xếp hạng, biểu đồ cột và bảng so sánh sau khi chọn mã. Kỳ, đơn vị, phạm vi, định nghĩa và ngày công bố là cột tùy chọn. | Trong bản công khai, danh mục 27 mã vẫn dùng được. Mã thiếu giá trị hiện gạch ngang. Phạm vi chưa xác minh ngăn xếp hạng và so sánh. Kiểm tra ABB/ACB qua bàn phím, bảng cuộn và trạng thái không khớp ngưỡng. |
+| Phân tích · đọc đúng chuỗi và kỳ của một mã | `symbol, years` (1/3/5/10), `priceCode, ratioCode, statementCode, valuationCode`. Cửa sổ năm tính từ kỳ mới nhất của lịch sử giá hoặc định giá. | `banks, quotes, prices, financials, ratios, valuations, actions, benchmarks, financial-series, financial-quality, reports`. Thẻ báo giá, bảng và biểu đồ theo chuỗi, sự kiện, lý do thiếu, tài liệu. BCTC và tỷ lệ dùng lịch sử của chuỗi đã chọn. | Từng panel có mô tả dữ liệu đang chờ duyệt. Báo giá thiếu hiện `SOURCE_UNAVAILABLE`. Giá EOD phải có phiên. Kiểm tra mã sau khi đi từ screener, thứ tự các panel trên mobile và thông báo khi lịch sử vượt giới hạn 3.000 bản ghi. |
+| Báo cáo · tìm đúng ấn bản, kỳ và điều khoản | `search, symbol, year, quarter, type, publisher`. Nhấn Áp dụng cho danh mục đang nạp. Năm và quý theo kỳ tham chiếu. Ấn bản năm không được tự gán quý. | `reports, banks` và đường dẫn `documents/{document_id}/{version}/pdf` do API trả nếu được phép. Bảng tiêu đề, kỳ, ngày công bố, loại, nhà phát hành, quyền, trang nguồn, tệp, ghi nguồn và điều khoản. | Kết quả hiển thị số ấn bản. Thiếu bản gốc được kiểm tra thì không hiện nút tải. Nghiệm thu tìm một ấn bản thật, một bộ lọc cho 0 hàng và truy cập các cột bên phải trên mobile. |
 
-Trạng thái freshness lấy từ bản phát hành. Trạng thái kết nối SSE chỉ cho biết trình duyệt có kết nối tới backend. Nhãn báo giá sử dụng trạng thái do API cung cấp như LIVE, DELAYED, END_OF_DAY, STALE hoặc MARKET_CLOSED khi có bằng chứng. SOURCE_UNAVAILABLE hiển thị khi chưa có báo giá phát hành. Sự kiện release làm mất hiệu lực cache cho tài nguyên tương ứng và cập nhật phần kết quả đang xem. Bộ lọc hiện tại và mã đang chọn được giữ. EventSource tự nối lại khi mạng phục hồi. Tab ẩn đóng kết nối. Trình duyệt không gọi nhà cung cấp thị trường.
+## E. Thư viện thành phần
 
-## Kiểm tra trong trình duyệt
+| Thành phần hiện tại | Dữ liệu và hành vi phải giữ |
+|---|---|
+| Masthead, thanh điều hướng và main | Brand dẫn về Vĩ mô, năm liên kết, tên trang, badge chế độ/release, trạng thái SSE và nút đăng xuất nội bộ. Bố cục hiện tại dùng thanh ngang. |
+| Thẻ chỉ tiêu và KPI (`fact`) | Nhãn có thể đọc độc lập, giá trị, đơn vị hoặc ngày. Giữ phân biệt giá trị 0 với thiếu. |
+| Form, tìm kiếm và bộ chọn | Nhãn cho input/select, khoảng kỳ, tần suất, mã ngân hàng, phiên bản chuỗi/định nghĩa, số, checkbox nhóm, nút Áp dụng, vùng lỗi tại form. |
+| Biểu đồ chuỗi thời gian và so sánh (`chart`) | SVG có tiêu đề và nhãn, gốc thời gian thực hoặc danh mục mã, chú thích đơn vị và số quan sát, bảng số liệu đi kèm. |
+| Bảng, danh mục báo cáo, phân trang | Tiêu đề cột, bảng cuộn có thể focus, trang 12 dòng mặc định và nút trước/sau có trạng thái disabled. Đơn vị trình bày của thư viện là một hàng cho mỗi ấn bản. |
+| Nguồn và độ mới | Liên kết HTTP(S) an toàn, ghi nguồn/điều khoản tải PDF, kỳ quan sát, tình trạng freshness và kiểm định. |
+| Tải, rỗng, lỗi, phiên đăng nhập | Vùng kết quả `aria-busy`, thông báo `status` hoặc `alert`, nút thử lại, form đăng nhập và nút đăng xuất. |
 
-Khởi chạy backend với cơ sở dữ liệu đã nạp. Với Python Playwright và Chromium đã cài, chạy từ gốc repository.
+## F. Hợp đồng API
+
+Bản tham chiếu dùng **API v1**, FastAPI **7.0**, schema SQLite công khai **3**, release **a3e765a3**. Hợp đồng API và JavaScript được chốt tại commit `47fd1092a1e1d6c4333d15be45a7e164201b5917`. Các ảnh ở mục I dùng bản sửa CSS cho nhãn bộ lọc, với track lưới `minmax(0,1fr)` để tên chỉ tiêu dài nằm vừa viewport. Khi server local chạy, mở [Swagger UI](http://127.0.0.1:8775/docs) hoặc tải [OpenAPI JSON đang phục vụ](http://127.0.0.1:8775/openapi.json).
+
+| Nhóm | Endpoint và hình dạng phản hồi |
+|---|---|
+| Phiên bản và vận hành | `health` trả `status, audience, storage, snapshot_created_at, release_id, schema_version`. `release` trả `seq, release_id, created_at, changed_rows, changed_resources`. `events` trả `text/event-stream` và hỗ trợ Last-Event-ID. `ops/status` dành riêng cho vận hành có xác thực. |
+| Kinh tế, danh mục, ngành | `indicators, observations, industry, periods, freshness, source-health, banks, reports, benchmarks` dùng dạng danh sách. `banks/{symbol}` trả một object hoặc HTTP 404. |
+| Tài chính và so sánh | `prices, quotes, financials, ratios, valuations, actions, shares, valuation-windows, screener, compare, financial-quality` dùng dạng danh sách. `financial-series?symbol=ABB&resource=prices` trả riêng `{items:[…]}`. |
+| Ấn bản và truy cập | `documents/{document_id}/{version}/pdf` kiểm chữ ký định dạng, kích thước và SHA-256 trước khi gửi PDF. Chế độ nghiên cứu dùng `POST /auth/session`, `POST /auth/logout` và cookie HttpOnly, SameSite=Strict. |
+
+Có thể thử trên máy local với [một quan sát broad money](http://127.0.0.1:8775/api/v1/observations?code=broad_money_vnd_a&limit=1), [hai mã theo ROE](http://127.0.0.1:8775/api/v1/compare?symbols=ABB%2CACB&code=roe&limit=10). Dạng phản hồi danh sách công khai khi chưa có dữ liệu được cấp quyền là `{"items":[],"total":0,"limit":10,"offset":0}` (ví dụ cấu trúc). `total` đếm kết quả trước phân trang. `limit` mặc định 50, chấp nhận 1–500. `offset` là số nguyên từ 0. `financial-series` có danh mục riêng, không có `total`.
+
+Mỗi quan sát có mã và kỳ dạng chuỗi, giá trị số, đơn vị, tần suất, nguồn và metadata kiểm định. Bộ lọc hỗ trợ `YYYY`, `YYYY-Qn`, `YYYY-MM`, `YYYY-MM-DD`. Lấy đơn vị và phạm vi từ hàng hoặc định nghĩa. Các trường tùy chọn có thể là `null`. Danh sách tài chính trống ở HTTP 200 là trạng thái dữ liệu hợp lệ. HTTP 304 dùng cache với ETag, 401 yêu cầu đăng nhập, 403 từ chối do quyền, 404 không có mã/tệp phù hợp, 422 là tham số sai, 429 là giới hạn thử đăng nhập và 503 là database/bản phát hành/tệp tạm chưa dùng được. Client bỏ cache với `no-store`. Các phản hồi đủ điều kiện được cache 25 giây. [API và kiểm tra quyền](../src/platform_data/api.py)
+
+## G. Hướng dẫn biểu diễn dữ liệu
+
+- Dùng trục thời gian theo kỳ quan sát. Phân biệt kỳ báo cáo, ngày công bố và ngày tạo release. Chuỗi năm, quý, tháng, tuần có ngưỡng gián đoạn riêng. Chuỗi ngày hoặc chưa xác định tần suất vẽ các điểm riêng. Cửa sổ không có quan sát hiện thông báo. Mọi số 0 hợp lệ vẫn được vẽ.
+- Một đường chỉ chứa một định nghĩa, đơn vị và phạm vi. Tỷ lệ, giá, số dư và dòng tiền phải giữ đúng đơn vị gốc. So sánh bằng cột khi các mã cùng kỳ, cùng đơn vị, phạm vi BCTC và phiên bản định nghĩa. Với benchmark, trình bày kỳ, phương pháp, cỡ mẫu thực tế và tập ngân hàng áp dụng.
+- Đặt nguồn và đơn vị cạnh giá trị hoặc trong bảng kèm biểu đồ. Dùng kỳ, `LIVE`, `DELAYED`, `END_OF_DAY`, `STALE`, `MARKET_CLOSED` hay `SOURCE_UNAVAILABLE` theo bằng chứng của API. Ở trang vĩ mô, độ mới của chuỗi vẫn có thể là trạng thái của cả chuỗi khi đang xem một kỳ cũ. [Định nghĩa benchmark](bank_benchmarks.md)
+
+## H. Bản đồ mã nguồn
+
+| Vị trí | Phạm vi |
+|---|---|
+| [index.html](../frontend/index.html), [theme.css](../frontend/theme.css) | Khung trang, liên kết skip, navigation, màu, chữ, khoảng cách, breakpoint, focus. Designer có thể điều chỉnh cách trình bày. |
+| [components.js](../frontend/components.js), [pages.js](../frontend/pages.js), [stock-reports.js](../frontend/stock-reports.js) | Thành phần dùng chung, bố cục trang và thứ tự panel. Đổi hình thức trong phạm vi props hiện có. Thay quy tắc kỳ, xếp hạng hay tính tương thích cần trao đổi với developer. |
+| [app.js](../frontend/app.js), [api.js](../frontend/api.js) | Hash router, bộ lọc, hủy request cũ, cache, ETag, SSE, nối lại và chuyển về login. Giữ tương thích URL, hành vi tab và phiên. |
+| [api.py](../src/platform_data/api.py), [access.py](../src/platform_data/access.py) | Routes, OpenAPI, quyền theo phiên, kiểm tra bản phát hành, ấn bản PDF và stream. Thay hợp đồng cần kế hoạch tương thích và ngày chuyển đổi. |
+| [platform.ps1](../scripts/platform.ps1), [requirements-platform.txt](../requirements-platform.txt) | Khởi chạy, cấu hình mode/port/database và runtime. Backend sở hữu việc áp quyền, provenance và chọn dữ liệu theo release. |
+
+## I. Ảnh giao diện công khai và kiểm chứng
+
+Ảnh chụp toàn chiều dài từ Chromium, viewport 1280 × 900, ngày 04/12/2026 ICT. API cục bộ phục vụ SQLite tạm dựng từ các đầu vào **public** của checkout. Ảnh thể hiện chức năng đang chạy. Hai mã ở trang so sánh đều nằm trong danh mục công khai.
+
+| Vĩ mô | Ngành ngân hàng | Sàng lọc và so sánh | Phân tích cổ phiếu | Thư viện |
+|---|---|---|---|---|
+| [CPI so với cùng kỳ](design/macro.png) | [Mở ảnh](design/industry.png) | [Mở ảnh ABB/ACB](design/screener.png) | [Mở ảnh ABB](design/stock.png) | [Mở ảnh](design/reports.png) |
+
+Smoke trên cùng snapshot xác nhận quan sát `broad_money_vnd_a` kỳ 2022 khớp API, chọn và so sánh được ABB/ACB, có trạng thái lọc rỗng và phục hồi qua **Thử lại**. Sau khi áp dụng bản sửa CSS, Chromium đo chiều rộng tài liệu của từng trang đúng 1280 px tại viewport 1280 × 900 và 390 px tại viewport 390 × 844. Cả năm ảnh được chụp lại ở chiều rộng 1280 px. Không có lỗi JavaScript trong smoke và không có request trình duyệt ra ngoài loopback trong lượt chụp. Kiểm chứng trước đó với hai client và hai release thật đã quan sát SSE nối lại, giữ bộ lọc và cập nhật kỳ tỷ giá mà không reload. [Smoke](../frontend/tests/smoke.py) · [Replay SSE](../frontend/tests/release_replay.py)
+
+Chạy lại với server công khai local đã khởi động.
 
 ```powershell
-python frontend/tests/smoke.py --url http://127.0.0.1:8775
-```
-
-Bài kiểm tra sử dụng giá trị do API thật trả về cho trang vĩ mô. Nó truy cập năm trang, thử chọn và so sánh mã, bộ lọc rỗng, viewport 390 px, mất kết nối và phục hồi. Kết quả chạy in JSON ra stdout.
-
-
-Để kiểm tra cập nhật qua SSE từ hai bộ dữ liệu Git đã công bố, chạy lệnh sau. Script tạo SQLite và API riêng trong thư mục tạm, đối chiếu hai client Chromium rồi dừng tiến trình thử nghiệm.
-
-```powershell
+python -B frontend/tests/smoke.py --url http://127.0.0.1:8775
 python -B frontend/tests/release_replay.py --old-ref 79a2869
 ```
 
-Ngày 03/12/2026, smoke test chạy trên API local mở đủ năm trang và so sánh được lựa chọn ABB/ACB. Giá trị tài chính chưa phát hành hiển thị trạng thái thiếu. Quan sát Broad Money kỳ 2022 khớp API, bộ lọc rỗng và phục hồi lỗi kết nối hoạt động, viewport 390 px vừa chiều ngang, 0 lỗi JavaScript. Replay từ hai bộ dữ liệu thật cho kết quả 21 dòng quan sát thay đổi trong ETL. Hai client cùng nhận kỳ mới của USD/VND Norges từ 27/11 lên 02/12/2026. Sau khi dừng tiến trình HTTP, ghi release trong DB tạm và khởi động lại, cả hai client nối lại, giữ chỉ tiêu và bộ lọc kỳ. Không tải lại trang, lần ETL kế tiếp trả NO_CHANGE. Bài thử không gọi nhà cung cấp và không xác nhận có dữ liệu giao dịch thời gian thực.
+## J. Phạm vi thiết kế và checklist bàn giao
+
+Designer chủ động về layout, thứ bậc thị giác, chữ, màu, branding, hệ thống component, breakpoint và cách thể hiện tương tác. Phối hợp với developer khi đề xuất thay API/schema, công thức, quyền, tần suất, cách ghi nguồn, release, nghĩa của giá trị thiếu hoặc hành vi xác thực.
+
+| Việc Design còn cần thực hiện | Điều kiện bàn giao |
+|---|---|
+| Tinh chỉnh kiến trúc thông tin, wireframe và layout dashboard | Có năm thiết kế desktop/mobile, giữ các đường dẫn, mục tiêu và trạng thái trong mục D. |
+| Xây design system và thư viện component | Đủ filter, controller, bảng, chart, badge và trạng thái loading/rỗng/lỗi/hết phiên. Có ánh xạ từ thiết kế đến component trong mục H. |
+| Kiểm tra khả năng tiếp cận | Duyệt năm trang bằng Tab/Shift+Tab, liên kết bỏ qua và focus rõ. Kiểm nhãn control, fieldset/legend, active nav, alert và live region bằng trình đọc màn hình. Đo tương phản theo WCAG AA và thử zoom 200%. Kiểm focus sau lọc, điều khiển phân trang, cuộn bảng trên thiết bị hẹp và bảng thay thế biểu đồ. Đã kiểm tra reflow ở 1280 và 390 px trên cả năm trang. Nhóm Design còn nghiệm thu độ tương phản và trải nghiệm bằng trình đọc màn hình. |
+| Triển khai và bàn giao cho developer | So sánh các màn hình mới với ảnh công khai, chạy lại smoke/SSE, ghi lại thay đổi tương tác hoặc trường dữ liệu và kế hoạch tương thích. Database, ETL và hạ tầng có đầu mối kỹ thuật riêng. |
+
+### Nhật ký cho nhóm Design
+
+| Ngày ICT | Thay đổi có ảnh hưởng giao diện |
+|---|---|
+| 03/12/2026 | V7 có năm trang, nhãn chế độ, phiên nghiên cứu, nguồn PDF có kiểm tra, hash router, chỉ báo quote và thông báo release qua SSE. Smoke và replay hai client đã kiểm chứng các luồng chính. |
+| 04/12/2026 | Chốt mốc API/schema/release và ghi rõ các trạng thái giới hạn quyền theo trang. Sửa hiện tượng tràn ngang ở bộ lọc Vĩ mô và Ngành. Chụp lại đủ năm trang công khai sau bản sửa và xác nhận reflow ở 1280/390 px. Bổ sung checklist nghiệm thu tiếp cận. |

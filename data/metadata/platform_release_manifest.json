@@ -89,8 +89,8 @@
       "mode": "text-lf"
     },
     "frontend/theme.css": {
-      "sha256": "2ecc4754fdc86b018e569e7ce1c85893030b498454230098c7232fd91d47ed16",
-      "bytes": 3587,
+      "sha256": "d0eea55ee14b01280c9a5ba6149034a2b455c7eb5c95bfa6c8ed68acd99590d8",
+      "bytes": 3640,
       "mode": "text-lf"
     },
     "requirements-platform.txt": {
