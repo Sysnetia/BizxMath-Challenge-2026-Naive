@@ -24,6 +24,10 @@ Mức sử dụng hiện tại phù hợp để giữ B1ms cho workload public �
 - Hạn mức theo tài khoản và số giờ miễn phí đã tiêu thụ cần kiểm tra ở **Subscriptions → Azure for Students → Free services**. Số dư tín dụng do chủ tài khoản đối chiếu riêng. Education Hub của chủ tài khoản xác nhận hạn tín dụng 26/11/2027. Số giờ miễn phí đã khấu trừ vẫn cần meter thực tế.
 - GitHub trả HTTP 404 cho truy vấn billing usage summary của chủ repo với credential vận hành. Số phút còn lại và giá thực trả cần xem ở **Settings → Billing and licensing → Usage** của chủ repo. [GitHub billing API](https://docs.github.com/en/rest/billing/usage)
 
+### Hạn mức do chủ tài khoản đối chiếu ngày 04/12/2026
+
+Ưu đãi đến ngày 26/11/2027. Portal ghi nhận 0/750 giờ B1ms, 0/32 GB-tháng lưu trữ PostgreSQL và 0/32 GB-tháng backup. Hot LRS đã dùng 0,01/5 GB-tháng, dữ liệu truyền ra đã dùng 0,01/15 GB. Số dư tín dụng 100 USD. Trạng thái đối soát chi phí thực thu là `BILLING_USAGE_PENDING`. Mốc đối chiếu tiếp theo là 06/12/2026. Các giá trị dưới đây lưu bằng chứng tại thời điểm đo.
+
 ### Đối chiếu lúc 01:26 ICT ngày 04/12/2026
 
 | Bằng chứng | Kết quả |

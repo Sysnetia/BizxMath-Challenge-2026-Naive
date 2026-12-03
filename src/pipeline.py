@@ -32,6 +32,8 @@ DEPENDENCIES = {
     "statement_tables": ["financial_inbox"],
     "statement_pdf_replay": ["financial_catalog"],
     "financial_catalog": ["google_drive"], "drive_oauth": ["google_drive"],
+    "team_finance_coverage": ["research_database", "rights"],
+    "postgres_catalog": ["platform_postgres", "published_catalog_edition"],
     "drive_cloud_catalog": ["financial_catalog", "rights"],
     "financial_archive_plan": ["google_drive", "rights"],
     "sync-azure": ["quality_release", "rights", "cost_approval"],
@@ -560,7 +562,14 @@ def execute(args):
                         return {"status":"REVIEW_REQUIRED","reason":"Publication evidence requires review: "+type(exc).__name__}
                     except Exception as exc:
                         return {"status":"FAILED","reason":"PostgreSQL release failed: "+type(exc).__name__}
-                stage("platform_postgres",central_release)
+                published = stage("platform_postgres",central_release)
+                if (record.get("scheduler_invocation") and mode not in ("rebuild", "reconcile")
+                        and published["status"] in {"UPDATED", "NO_CHANGE"}
+                        and (data / "raw/pipeline/postgres_catalog/verified.json").is_file()):
+                    from scripts import postgres_catalog
+                    stage("postgres_catalog", lambda: postgres_catalog.synchronize(
+                        postgres_catalog.blob.file_hash(postgres_catalog.blob.ROOT / postgres_catalog.HISTORY),
+                        enrolled_data=data, scheduled=True))
             grant = data / "raw/financials/internal_display_grant.json"
             from .platform_data.private_store import DB_NAME
             private_db = data / "raw/platform" / DB_NAME
