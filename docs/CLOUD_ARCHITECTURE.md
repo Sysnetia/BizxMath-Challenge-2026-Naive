@@ -69,4 +69,4 @@ docker build -t bizmath-job:local .
 docker run --rm --read-only --network none --cap-drop ALL --cpus 0.25 --memory 512m bizmath-job:local --help
 ```
 
-Writer PostgreSQL đang chạy trên Windows. Job promote dành cho runner có mạng đã duyệt hiện tắt. Hai phương án đang xét là GitHub Actions với rule IPv4 có lease và PostgreSQL đọc gói phát hành từ Blob. Mỗi phương án cần kiểm chứng quyền tối thiểu, tính toàn vẹn, chạy lại và khôi phục sau lỗi trước khi chuyển lịch. [Dự toán và điều kiện thử](COST_PERFORMANCE.md) Các run ghi staging và kiểm snapshot có log riêng theo event. [Vận hành DB](DATABASE_HANDOVER.md)
+Writer PostgreSQL đang chạy trên Windows. Job promote dành cho runner có mạng đã duyệt hiện tắt. Canary pg_cron đã tự đọc được gói kinh tế qua managed identity và xác minh SHA-256. Để phát hành phiên bản mới từ cloud cần đối chiếu đủ tám đầu vào và thử promote với predecessor cụ thể. [Dự toán và điều kiện thử](COST_PERFORMANCE.md) Các run ghi staging và kiểm snapshot có log riêng theo event. [Vận hành DB](DATABASE_HANDOVER.md)

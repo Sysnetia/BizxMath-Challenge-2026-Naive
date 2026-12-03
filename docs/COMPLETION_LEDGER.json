@@ -144,11 +144,12 @@
       "schema_version": null,
       "dependencies": [
         "1a",
-        "2"
+        "2",
+        "1b-canary"
       ],
-      "verification_date": "2026-12-03",
+      "verification_date": "2026-12-04",
       "merge_status": "pending",
-      "remaining_blocker": "Windows is the active writer. VM purchase not approved. Options below the target cost require approval for scoped network controls or database extensions, identity and maintenance window. Neither has executed from cloud. No scheduler cutover.",
+      "remaining_blocker": "In-database scheduled canary verified. Eight-input promotion package incomplete (5 match, 2 absent, 1 differs); approve exact candidate, predecessor, data access and cloud promotion before Windows cutover.",
       "candidate_monthly_usd": {
         "github_with_independent_lease_cleanup_at_10_or_15_minutes": [
           2.01,
@@ -438,6 +439,59 @@
       },
       "deployment_commit": "1f311bfa0fd8d13d70865205e1711eccea77805f",
       "deployment_zero_request_check": "NOT_DUE"
+    },
+    {
+      "task_id": "1b-canary",
+      "description": "Verify pinned public economic views from PostgreSQL using managed identity and one pg_cron job",
+      "status": "VERIFIED",
+      "verified_commit": null,
+      "merge_status": "awaiting main integration",
+      "acceptance_criteria": "Read exact bytes with the three-object grant, verify the active public release and provenance, roll back one trial, complete one scheduled transaction and idempotent repeat, then retire trial access.",
+      "input_version": {
+        "release": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+        "snapshot": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8"
+      },
+      "schema_version": 1,
+      "dependencies": [
+        "DB-20261203"
+      ],
+      "evidence_location": [
+        "scripts/postgres_blob_trial.sql",
+        "scripts/postgres_blob_trial.py",
+        "tests/test_postgres_blob_trial.py",
+        "docs/DATABASE_HANDOVER.md"
+      ],
+      "test_run_id": [],
+      "verification_date": "2026-12-04",
+      "remaining_blocker": null,
+      "canary": {
+        "jobid": 1,
+        "runid": 1,
+        "clock": "UTC, PostgreSQL server",
+        "sql_start": "2026-12-03 16:58:00.025068+00:00",
+        "sql_end": "2026-12-03 16:58:02.332219+00:00",
+        "outcome": "succeeded",
+        "role": "bizmath_blob_probe",
+        "package_reads": 2,
+        "bytes_per_package": 2448907,
+        "rollback_receipts": 0,
+        "committed_receipts": 1,
+        "repeat": "NO_CHANGE",
+        "azure_assignments_after": 0,
+        "pg_cron_jobs_after": 0,
+        "public_api_after": 200,
+        "deployment_restarts": 1,
+        "rollback_restarts": 0,
+        "production_rows": 5230,
+        "source": "Cloud job_run_details and operator-side ARM/SQL receipts; full details kept privately.",
+        "azure_monitor_utc_minute": {
+          "timestamp": "2026-12-03T16:58:00Z",
+          "cpu_percent_avg": 8.678,
+          "memory_percent_avg": 56.038,
+          "iops_avg": 1.5,
+          "last_before_job_credits": 48
+        }
+      }
     }
   ]
 }
