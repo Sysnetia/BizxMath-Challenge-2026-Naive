@@ -508,6 +508,24 @@
           }
         }
       }
+    },
+    {
+      "task_id": "postgres-admin-rotation-20261204",
+      "description": "Rotate PostgreSQL administrator secret and verify independent operator roles",
+      "status": "VERIFIED",
+      "acceptance_criteria": "Replacement login succeeds, original is rejected, encrypted operator credential and reader/writer SELECT 1 verified",
+      "verified_commit": null,
+      "evidence_location": [
+        "docs/SECURITY_HANDOVER.md",
+        "private operations receipt admin-rotation-20261204.json"
+      ],
+      "test_run_id": [],
+      "input_version": "Azure PostgreSQL 16, 2026-12-04 ICT",
+      "schema_version": null,
+      "dependencies": [],
+      "verification_date": "2026-12-04",
+      "merge_status": "Operational rotation complete; documentation pending merge",
+      "remaining_blocker": null
     }
   ]
 }
