@@ -25,6 +25,22 @@ Tác vụ Windows hiện có dùng tên `BIZMATH-Macro-Update`. Kiểm tra actio
 Get-ScheduledTaskInfo -TaskName BIZMATH-Macro-Update
 ```
 
-## Chuyển sang cloud
+## Kiểm tra quyền đọc metadata từ GitHub Actions
 
-Nhóm xác nhận chưa cấu hình Workload Identity Federation trên Google Cloud. Quản trị viên Google cần cấp Viewer cho tài khoản dịch vụ ở đúng hai thư mục, cho phép workflow đã duyệt nhận token ngắn hạn, và chỉ đưa phiên bản có quyền cloud vào kế hoạch đồng bộ. Khi có cấu hình, thử liệt kê hai root, checkpoint thay đổi và chạy lại để đối chiếu số byte. [Hướng dẫn liên kết danh tính của Google](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
+Workflow `drive-metadata-admission.yml` mặc định tắt. Trước khi cấp Viewer hoặc bật workflow, lưu bằng chứng riêng rằng chủ nguồn cho phép GitHub Actions xử lý ID và metadata của hai thư mục. Quyền Viewer trên Drive có thể được kế thừa xuống thư mục con. Token của workflow dùng scope `drive.metadata.readonly` trong 300 giây và mã Python chỉ gọi `files.get` trên hai ID đã đối chiếu SHA-256. [Drive files.get](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get) · [Cấu hình token của action](https://github.com/google-github-actions/auth/blob/7c6bc770dae815cd3e89ee6cdf493a5fab2cc093/action.yml)
+
+1. Trong dự án Google được duyệt, bật Google Drive API, IAM API, Security Token Service API và IAM Service Account Credentials API. Tạo service account riêng, giữ trống vai trò IAM cấp dự án, khóa JSON và ủy quyền toàn miền. Chủ thư mục chia sẻ đúng hai root với email này ở mức Viewer.
+2. Tạo pool riêng chỉ chứa một OIDC provider, issuer `https://token.actions.githubusercontent.com`, audience mặc định của provider. Đặt `google.subject=assertion.sub`. Với từng claim `repository_id`, `repository_owner_id`, `repository`, `ref`, `event_name`, `workflow_ref`, ánh xạ `attribute.<claim>=assertion.<claim>`. Áp dụng nguyên điều kiện CEL bên dưới. [Liên kết danh tính trên Google Cloud](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines) · [Các claim của GitHub](https://docs.github.com/en/actions/reference/security/oidc)
+
+   ```cel
+   assertion.repository_id == '1456500917' &&
+   assertion.repository_owner_id == '183995389' &&
+   assertion.repository == 'Sysnetia/BizxMath-Challenge-2026-Naive' &&
+   assertion.ref == 'refs/heads/main' &&
+   assertion.event_name == 'workflow_dispatch' &&
+   assertion.workflow_ref == 'Sysnetia/BizxMath-Challenge-2026-Naive/.github/workflows/drive-metadata-admission.yml@refs/heads/main'
+   ```
+
+3. Trong IAM của chính service account, cấp `roles/iam.workloadIdentityUser` cho `principalSet://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/attribute.repository_id/1456500917`. Thay `PROJECT_NUMBER` bằng số dự án của pool và `POOL_ID` bằng ID pool vừa tạo. Giới hạn quyền sửa workflow và mã nó nạp bằng quy trình duyệt nhánh `main`. [Cấp quyền cho danh tính liên kết](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines#access)
+4. Trong GitHub **Settings → Secrets and variables → Actions**, tạo hai repository secrets `BIZMATH_DRIVE_RAW_ROOT`, `BIZMATH_DRIVE_OCR_ROOT` chứa hai ID tương ứng. Đặt repository variables `BIZMATH_DRIVE_SERVICE_ACCOUNT` bằng email và `BIZMATH_DRIVE_WIF_PROVIDER` bằng `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID`. Sau khi xác nhận bằng chứng quyền nguồn còn hiệu lực, đặt `BIZMATH_DRIVE_METADATA_APPROVED=true`.
+5. Chọn **Actions → Verify access to approved Drive roots → Run workflow → main**. Mỗi lượt gửi tối đa hai yêu cầu Drive, chỉ lấy `id,mimeType,trashed`. Lượt đạt trả về `{"requests": 2, "verified_roots": 2}`. Lưu URL lượt chạy cùng bằng chứng quyền nguồn. Khi kết thúc phép thử hoặc khi thu hồi quyền, đặt biến phê duyệt thành `false`. Khi thu hồi, gỡ binding IAM và quyền Viewer trên cả hai thư mục.

@@ -1,0 +1,46 @@
+name: Verify access to approved Drive roots
+on: workflow_dispatch
+permissions: {}
+
+jobs:
+  admit:
+    if: >-
+      vars.BIZMATH_DRIVE_METADATA_APPROVED == 'true' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.repository_id == '1456500917' &&
+      github.repository_owner_id == '183995389' &&
+      github.repository == 'Sysnetia/BizxMath-Challenge-2026-Naive' &&
+      github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'Sysnetia/BizxMath-Challenge-2026-Naive/.github/workflows/drive-metadata-admission.yml@refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/__init__.py
+            /src/data_collection/__init__.py
+            /src/data_collection/drive_metadata_admission.py
+            /src/data_collection/drive_sync.py
+            /src/data_collection/macro_http.py
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          workload_identity_provider: ${{ vars.BIZMATH_DRIVE_WIF_PROVIDER }}
+          service_account: ${{ vars.BIZMATH_DRIVE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/drive.metadata.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check the two root records
+        env:
+          DRIVE_METADATA_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          DRIVE_RAW_ROOT: ${{ secrets.BIZMATH_DRIVE_RAW_ROOT }}
+          DRIVE_OCR_ROOT: ${{ secrets.BIZMATH_DRIVE_OCR_ROOT }}
+        run: python3 -B -m src.data_collection.drive_metadata_admission
