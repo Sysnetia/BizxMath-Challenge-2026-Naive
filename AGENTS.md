@@ -62,3 +62,5 @@ The 17 P0 economic targets are defined in `src/data_collection/indicator_invento
 - Run the application smoke tests and replay after changing the database/API contract. Report market feed freshness separately from delivery of release events over SSE.
 
 - Run public database releases through the validated manifest, least-privilege PostgreSQL roles and a single active writer schedule. Prove a cloud dispatch, scheduled run and recovery before transferring responsibility from Windows.
+
+Read docs/COMPLETION_LEDGER.json when resuming release work. Reuse verification for unchanged inputs, dependencies, rights and environments. Test the affected scope and record its evidence and merge status before advancing to the next independent release.
