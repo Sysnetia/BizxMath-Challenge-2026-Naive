@@ -247,19 +247,22 @@
     {
       "task_id": "7",
       "description": "Cost and performance",
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "acceptance_criteria": "Measure resource-group charges, database health, query response and outstanding quotas.",
-      "verified_commit": null,
-      "evidence_location": [],
+      "verified_commit": "a47b07c604b4f787e846de2c3fc2484622b7f39b",
+      "evidence_location": [
+        "docs/database_health.json",
+        "docs/COST_PERFORMANCE.md"
+      ],
       "test_run_id": [],
-      "input_version": null,
+      "input_version": "Azure Monitor and SQL 2026-12-03 15:07 UTC",
       "schema_version": null,
       "dependencies": [
         "DB"
       ],
-      "verification_date": null,
-      "merge_status": "pending",
-      "remaining_blocker": null
+      "verification_date": "2026-12-03",
+      "merge_status": "submitted for release",
+      "remaining_blocker": "Actual PostgreSQL charge and subscription free meters await provider billing."
     },
     {
       "task_id": "8",
