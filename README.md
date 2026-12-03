@@ -15,7 +15,7 @@ python -m pip install -r requirements-platform.txt
 .\scripts\platform.ps1 start --database offline
 ```
 
-Azure PostgreSQL lưu 5.229 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. GitHub Actions đã kiểm tra snapshot Azure và ghi staging tỷ giá qua hai danh tính OIDC riêng. [Tiến độ và bằng chứng theo hạng mục](docs/COMPLETION_LEDGER.json). [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
+Azure PostgreSQL lưu 5.230 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. GitHub Actions đã kiểm tra snapshot Azure và ghi staging tỷ giá qua hai danh tính OIDC riêng. [Tiến độ và bằng chứng theo hạng mục](docs/COMPLETION_LEDGER.json). [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
 
 
 **Nền tảng dữ liệu kinh tế và tài chính Việt Nam**
@@ -90,7 +90,7 @@ flowchart TD
 
 Ưu tiên API chính thức và file có cấu trúc. Danh sách nguồn trong README thể hiện định hướng khảo sát, không tự xác lập quyền khai thác. Trạng thái quyền, endpoint và độ phủ được ghi trong [tài liệu nguồn](docs/data_sources.md) và các registry dưới `data/metadata/`.
 
-Bản local ngày 03/12/2026 có 5.229 quan sát đã kiểm định thuộc 36 chuỗi. MVP có 5.053 quan sát thuộc 18 chuỗi, gồm 8 ACTIVE và 10 DELAYED. Supporting giữ 176 quan sát thuộc 18 chuỗi, kể cả các niên giám đã dừng thu thập. Platform đọc `read_mvp_observations()` và tra tuổi dữ liệu theo mã. [MVP](data/processed/mvp_observations.csv) · [Supporting](data/processed/supporting_observations.csv) · [Bảng độ mới](data/metadata/series_freshness.csv)
+Bản local ngày 03/12/2026 có 5.230 quan sát đã kiểm định thuộc 36 chuỗi. MVP có 5.054 quan sát thuộc 18 chuỗi, gồm 8 ACTIVE và 10 DELAYED. Supporting giữ 176 quan sát thuộc 18 chuỗi, kể cả các niên giám đã dừng thu thập. Platform đọc `read_mvp_observations()` và tra tuổi dữ liệu theo mã. [MVP](data/processed/mvp_observations.csv) · [Supporting](data/processed/supporting_observations.csv) · [Bảng độ mới](data/metadata/series_freshness.csv)
 
 Phạm vi gồm **17 mục tiêu P0**. NHNN cung cấp bảy bộ JSON cho tỷ giá, liên ngân hàng, lãi suất điều hành, tín dụng, tiền gửi, M2 và NPL. Bộ PDF 23 bổ sung lãi suất huy động và cho vay theo tháng. Chủ dự án đã duyệt tải lịch sử vào kho nghiên cứu local. Việc tải định kỳ và phát hành lên platform phụ thuộc quyền từng nguồn và kết quả kiểm định từng trường. Trong 17 mục tiêu, 7 đạt tần suất trong MVP. Ba phương án thay thế bằng dữ liệu năm được lưu ở supporting để tra cứu lịch sử. [Bảng nghiệm thu 17 P0](BIZMATH_FULL_REVIEW.md)
 

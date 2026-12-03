@@ -18,6 +18,6 @@ merchandise_exports_fob_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-
 merchandise_exports_usd_a,A,1960,2025,66,closed_periods,
 merchandise_imports_cif_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-08 2026-09 2026-10 2026-11
 merchandise_imports_usd_a,A,1960,2025,66,closed_periods,
-usd_vnd_norges_cross_mid_d,D,2021-01-04,2026-12-02,1492,dates_with_either_source_leg_since_first_pair,
+usd_vnd_norges_cross_mid_d,D,2021-01-04,2026-12-03,1493,dates_with_either_source_leg_since_first_pair,
 usd_vnd_official_avg_a,A,1983,2024,40,closed_periods,1984 1985 2025
 usd_vnd_official_avg_m,M,1987-01,2026-08,476,closed_periods,2026-09 2026-10 2026-11

@@ -6,8 +6,8 @@
 
 | Nhóm | Đầu vào và độ phủ | Database và API công khai | Giao diện và điều kiện cập nhật |
 |---|---|---|---|
-| Vĩ mô | 5.036 quan sát MVP của 17 chuỗi và 127 quan sát supporting của 4 chuỗi | 5.163 hàng có phạm vi `macro` | Trang vĩ mô lọc theo mã, tần suất và khoảng thời gian. Ngày mới nhất thay đổi theo chuỗi. |
-| Ngân hàng toàn hệ thống | 17 quan sát MVP của 1 chuỗi và 49 quan sát supporting của 14 chuỗi | 66 hàng trong `industry`. Cả hai nhóm kinh tế có 5.229 quan sát của 36 chuỗi. | Trang ngành. 7/17 mục tiêu P0 đạt tần suất yêu cầu. Ba phương án thay thế bằng dữ liệu năm ở lớp supporting. |
+| Vĩ mô | 5.037 quan sát MVP của 17 chuỗi và 127 quan sát supporting của 4 chuỗi | 5.164 hàng có phạm vi `macro` | Trang vĩ mô lọc theo mã, tần suất và khoảng thời gian. Ngày mới nhất thay đổi theo chuỗi. |
+| Ngân hàng toàn hệ thống | 17 quan sát MVP của 1 chuỗi và 49 quan sát supporting của 14 chuỗi | 66 hàng trong `industry`. Cả hai nhóm kinh tế có 5.230 quan sát của 36 chuỗi. | Trang ngành. 7/17 mục tiêu P0 đạt tần suất yêu cầu. Ba phương án thay thế bằng dữ liệu năm ở lớp supporting. |
 | Danh mục ngân hàng | 27 mã và 27 ID nội bộ | 27 hàng. Bản dựng đã rà quyền có 0 ISIN, mã chứng khoán của nhà cung cấp, sàn, tên pháp lý hoặc liên kết nguồn VSDC được hiển thị. | Bộ chọn mã tại trang cổ phiếu, screener và báo cáo. Biên nhận nội bộ của gói Tấn/Quỳnh không bao gồm quyền hiển thị hồ sơ VSDC. |
 | Thư viện báo cáo | Catalog 94 tài liệu, 118 bản theo phiên bản | 118 tham chiếu qua `reports` | Trang thư viện lọc kỳ, loại và nhà phát hành. Bản gốc và nội dung trích xuất phụ thuộc quyền của từng ấn bản. |
 | Báo cáo tài chính, tỷ lệ, giá, cổ phiếu, định giá và benchmark | Bộ phát hành công khai cần biên nhận riêng theo phiên bản, nguồn và loại dữ liệu dẫn xuất | 0 financial facts và 0 benchmark trong bản phân phối | API công khai trả danh sách trống. Cần biên nhận cho từng nguồn trước khi phát hành. |

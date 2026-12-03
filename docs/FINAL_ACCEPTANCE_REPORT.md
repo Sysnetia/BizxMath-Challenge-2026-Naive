@@ -4,12 +4,12 @@
 
 | Hạng mục | Bằng chứng nghiệm thu |
 |---|---|
-| Dữ liệu kinh tế | 5.229 quan sát thuộc 36 chuỗi. MVP có 5.053 quan sát, supporting có 176. Trong tổng số có 66 quan sát ngành. 7/17 P0 đạt tần suất production, thêm 3 mục có fallback năm. |
-| PostgreSQL | Bản phát hành công khai nạp 5.433 hàng nghiệp vụ. Kiểm tra số liệu giữa SQLite, PostgreSQL 16 local và Azure, đối chiếu 25 route và kiểm quyền reader. |
-| Azure Blob và khôi phục | Snapshot kinh tế có 117 mục. Gói backup PostgreSQL và tài liệu schema có 16 object, 522.410 byte. Tải từ Blob, đối chiếu SHA-256, phục hồi vào database trống và kiểm 12 bảng. API sau restore trả đủ 5.229 quan sát. Lập lại phương án upload cùng backup cho delta 0 byte. |
+| Dữ liệu kinh tế | 5.230 quan sát thuộc 36 chuỗi. MVP có 5.054 quan sát, supporting có 176. Trong tổng số có 66 quan sát ngành. 7/17 P0 đạt tần suất production, thêm 3 mục có fallback năm. |
+| PostgreSQL | Writer trên Windows đã phát hành release a3e765a3 sau khi kiểm quyền và provenance của cả 5.230 quan sát. Giao dịch ghi ba hàng thay đổi. API đọc lại 5.054 quan sát MVP, 176 supporting và đúng một tỷ giá Norges ngày 03/12/2026. |
+| Azure Blob và khôi phục | Snapshot 1f4612a2 có 118 mục, thêm 7 object và một manifest với tổng 5.013.782 byte. Phục hồi đã kiểm SHA-256 của 7 object tải mới và 111 object dùng lại, kế hoạch sau restore còn 0 byte. Gói backup PostgreSQL trên Blob đã kiểm trước đó thuộc release e2a90c7e. [Biên nhận bản mới](../data/metadata/azure_publication.json) |
 | Giao diện | Đã mở năm trang bằng trình duyệt trên bản public và bản nội bộ. Đã thử lại một kỳ phát hành cũ bằng hai client SSE. Có 21 quan sát thay đổi và bộ lọc được giữ qua lần cập nhật. |
 | Xác thực | Trang nghiên cứu kiểm thành viên, gói bàn giao và thời hạn phiên. Kiểm thử có truy cập ẩn danh, vé dùng một lần, đăng xuất và từ chối dùng lại. Dữ liệu nghiên cứu NHNN và tài chính nội bộ được giữ ngoài Azure và GitHub. |
-| Lịch local | Windows kích hoạt lúc 22:15:01 ICT ngày 03/12. Run 385e44817324470e8da560a049d7a6a7 kết thúc PARTIAL, mã tác vụ 0. Một kỳ FX mới vào SQLite, nâng MVP local từ 5.053 lên 5.054. PostgreSQL giữ bản đã duyệt vì checksum dữ liệu mới khác biên nhận phát hành. Supporting vẫn đủ 176 dòng và khớp checksum. |
+| Lịch local | Windows kích hoạt lúc 22:15:01 ICT ngày 03/12. Run 385e44817324470e8da560a049d7a6a7 kết thúc PARTIAL, mã tác vụ 0. Một kỳ FX mới vào SQLite, nâng MVP local từ 5.053 lên 5.054. Bước tự động giữ bản cũ đến khi chủ dự án duyệt đúng snapshot mới và writer phát hành từ Windows. Supporting vẫn đủ 176 dòng và khớp checksum. |
 | Drive | OAuth chỉ đọc đã refresh và kiểm cả hai thư mục. Thử tiếp tục một PDF sau mốc 8 MiB, đối chiếu checksum và chạy lại với 0 byte nội dung cần tải. Credential và receipt nội bộ nằm trên máy vận hành. |
 | Cloud | Azure reader trên GitHub-hosted Linux đã kiểm manifest và hai object public. Danh tính staging riêng đã tải 10 kỳ Norges, ghi original cùng checkpoint và tái chạy cùng ngày với ALREADY_STAGED. [Kiểm snapshot](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452) · [Ghi staging](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47137952780) · [Chạy lại](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47138163684) |
 
@@ -34,7 +34,7 @@ Công cụ độ phủ trên máy nghiên cứu trả 22.996 nhóm mã, chỉ ti
 
 | Hạng mục | Điều kiện để nghiệm thu |
 |---|---|
-| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Nhóm xác nhận chưa có runner cloud phù hợp cho writer PostgreSQL. Cần đường mạng được duyệt và quyền ghi riêng để phát hành kỳ mới. |
+| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Nhóm xác nhận chưa có runner cloud phù hợp cho writer PostgreSQL. Cần đường mạng được duyệt và quyền ghi riêng cho runner cloud. |
 | Tài chính và Drive | Biên nhận hiện có cho phép thành viên xác thực xem gói trên máy nghiên cứu. Chủ dự án phê duyệt hạ tầng có điều kiện. Tám nhóm tài chính còn thiếu quyền của chủ nguồn theo phiên bản cho Azure. Cloud Drive còn cần cấu hình workload identity trên Google Cloud. [Phạm vi theo gói](DATA_INTEGRATION_MATRIX.md) |
 | Dữ liệu và chi phí | NIM và CAR thiếu thành phần tương thích. Giá thị trường có tần suất cuối ngày. Kiểm tra meter ưu đãi và số tiền thực thu khi Azure cập nhật hóa đơn. |
 
