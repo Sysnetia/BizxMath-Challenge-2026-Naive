@@ -512,19 +512,43 @@
     {
       "task_id": "postgres-admin-rotation-20261204",
       "description": "Rotate PostgreSQL administrator secret and verify independent operator roles",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "Replacement login succeeds, original is rejected, encrypted operator credential and reader/writer SELECT 1 verified",
-      "verified_commit": null,
+      "verified_commit": "1b90c0612342536222a67d0d8bd5266e84ee7332",
       "evidence_location": [
         "docs/SECURITY_HANDOVER.md",
         "private operations receipt admin-rotation-20261204.json"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47161649366
+      ],
       "input_version": "Azure PostgreSQL 16, 2026-12-04 ICT",
       "schema_version": null,
       "dependencies": [],
       "verification_date": "2026-12-04",
-      "merge_status": "Operational rotation complete; documentation pending merge",
+      "merge_status": "Operational receipt documented on main in PR 29",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "designer-workspace",
+      "description": "Clean Windows startup, five public UI screens and design handover",
+      "status": "VERIFIED",
+      "acceptance_criteria": "A clean Python profile opens the public release without credentials; five routes fit 390 and 1280 CSS pixels; images contain public views only.",
+      "verified_commit": null,
+      "evidence_location": [
+        "docs/DESIGN_HANDOVER.md",
+        "docs/design/",
+        "frontend/tests/smoke.py",
+        "docs/HANDOVER.md"
+      ],
+      "test_run_id": [
+        47161649366
+      ],
+      "input_version": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+      "schema_version": 3,
+      "dependencies": [],
+      "verification_date": "2026-12-04",
+      "merge_status": "Launcher on main in PR 29; screens and width regression verified locally",
       "remaining_blocker": null
     }
   ]
