@@ -467,6 +467,9 @@
   "azure_audit_outputs": {
     "reviewed_on": "2026-11-29",
     "scope": "Private snapshots may include BIZMATH's own P0 research conclusions and source citations, operational timestamps and availability statistics for reviewed providers. Economic partitions inherit the cloud rights of every contributing API or PDF. Replay and vintage metadata include source hashes and period coverage only. Unreviewed payloads, diagnostic messages and separately credited report content stay local.",
+    "frozen_replay_approved_sha256_lf": [
+      "e936ebb294baf8d0ee48442eade6d39090b96179d635d7dc209b52089bb7c178"
+    ],
     "p0_audit_approved_sha256_lf": [
       "fe4452e0d827ab7689ba9ff83f0044ebbecc1df0cf0815713a638aa285d4fad9",
       "fbb9093c8d35a36f30bd301c81e3820a07d587aded2d91965d18a087e283fa99"
@@ -614,7 +617,20 @@
     },
     "attribution": "Contains data under NLOD 2.0 distributed by Norges Bank. BIZMATH calculated and rounded the cross-rate. Cite the bank, source URL and licence; do not imply endorsement.",
     "rights_scope": "Norges Bank registers its public exchange-rate API distribution under NLOD 2.0. Includes copying, adapting and commercial distribution of its published statistics subject to attribution and change notices. Third-party rights outside the grant are excluded. No independent upstream feed or full-text material is used.",
-    "extraction_method": "api_cross_rate"
+    "extraction_method": "api_cross_rate",
+    "business_calendar_url": "https://www.norges-bank.no/en/topics/Norges-Banks-settlement-system/Settlement-days/",
+    "exceptional_market_closures": [
+      "2026-04-02",
+      "2026-04-03",
+      "2026-04-06",
+      "2026-05-14",
+      "2026-05-25",
+      "2027-03-25",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-05-06",
+      "2027-05-17"
+    ]
   },
   "additional_reviews": [
     {
@@ -648,5 +664,479 @@
       "terms": "https://vanban.chinhphu.vn/?docid=219876&pageid=27160",
       "decision": "Published schedule specifies daily central parity and interbank results, policy rates on change. A publication calendar does not establish historical API access or permission to collect and redistribute full files. Automated access, full-document local/cloud storage, processing and commercial republication unverified. See report_sources.json for periodic candidates."
     }
-  ]
+  ],
+  "operational_sources": {
+    "version": 1,
+    "reviewed_on": "2026-12-03",
+    "scope": "Connectors, local handovers and unresolved dependencies. Resolve per-indicator coverage and fresh telemetry against the selected data directory. Unknown provider quotas, release instants and rights remain unknown.",
+    "selection_checks": {
+      "accuracy": "Original SHA, source definitions and units; item-level audit and reproducible extraction before release.",
+      "coverage_and_continuity": "historical_coverage.csv and series_freshness.csv by indicator; archived editions do not imply future availability.",
+      "scale_and_cost": "One qualified connector per definition, bounded overlap, local SHA cache and run budgets; reevaluate maintenance, quotas and rights before enabling standby connectors."
+    },
+    "transport_profiles": {
+      "api": {
+        "rate_limit": "Local 0.6 s minimum per host per Archive; provider numerical quota unverified. Respect Retry-After.",
+        "request_budget": "Shared run limit BIZMATH_HTTP_MAX_REQUESTS with BIZMATH_HTTP_BUDGET_FILE. Includes retries; separate from publisher limits.",
+        "cache_policy": "Same-run URL deduplication, ETag/Last-Modified when supplied; retain versioned originals by SHA-256.",
+        "retry_policy": "At most three attempts per GET. Retry transient failures with bounded backoff and respect source cooldown."
+      },
+      "sbv_ui": {
+        "rate_limit": "One public transfer at a time. Stop on 403/429/login/CAPTCHA; numeric publisher quota unavailable.",
+        "request_budget": "Zero scheduled downloads; separately bounded research date windows and receipts.",
+        "cache_policy": "Content-addressed originals with request receipts and completed windows.",
+        "retry_policy": "No automatic browser retries on source refusal."
+      },
+      "local": {
+        "rate_limit": null,
+        "request_budget": "Zero scheduled network requests.",
+        "cache_policy": "Use local evidence and its checksum.",
+        "retry_policy": "Resume local processing after repairing the dependency."
+      },
+      "azure": {
+        "rate_limit": "Azure service throttling; scoped object listings and SDK retry policy.",
+        "request_budget": "Explicit transfer approval and max-files/max-bytes; plan before applying.",
+        "cache_policy": "SHA-256 per object; immutable manifest; checked local files eligible for restore reuse.",
+        "retry_policy": "Azure SDK bounded retries; rerun idempotent plan after error."
+      },
+      "drive": {
+        "rate_limit": "Sequential Drive v3 calls; stop on access denial and respect Retry-After.",
+        "request_budget": "Per-run max_requests and max_bytes; zero-byte mode inventories metadata only.",
+        "cache_policy": "Immutable SHA-256 local objects and versioned manifests. Preserve last completed inventory on partial scan.",
+        "retry_policy": "Resume persistent page/file cursor on the next eligible call."
+      }
+    },
+    "sources": {
+      "wdi": {
+        "provider": "World Bank",
+        "dataset": "World Development Indicators",
+        "access": "https://api.worldbank.org/v2/country/VNM/indicator/{series_id}?source=2&format=json",
+        "connector": "src.data_collection.wdi",
+        "mode": "scheduled",
+        "role": "PRIMARY_SOURCE",
+        "transport": "api",
+        "symbol_scope": "VNM",
+        "observation_frequency": "A",
+        "publication_schedule": "Series-specific; an exact Vietnam release date is not supplied. Local A/Q/M checks every 28/14/7 days.",
+        "incremental_method": "Read source edition and bounded native-frequency overlap. Preserve older observations; flag deeper revisions.",
+        "usage_rights": "data/metadata/wdi_series.json#rights, indicator_rights_audit and attribution per series.",
+        "selector": {
+          "sources": [
+            "WDI"
+          ]
+        }
+      },
+      "gem": {
+        "provider": "World Bank",
+        "dataset": "Global Economic Monitor",
+        "access": "https://api.worldbank.org/v2/country/VNM/indicator/{series_id}?source=15&format=json",
+        "connector": "src.data_collection.wdi",
+        "mode": "scheduled",
+        "role": "PRIMARY_SOURCE",
+        "transport": "api",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M/Q",
+        "publication_schedule": "Series-specific; an exact Vietnam release date is not supplied. Local A/Q/M checks every 28/14/7 days.",
+        "incremental_method": "Read source edition and bounded native-frequency overlap. Preserve older observations; flag deeper revisions.",
+        "usage_rights": "data/metadata/wdi_series.json#rights, indicator_rights_audit and attribution per series.",
+        "selector": {
+          "sources": [
+            "GEM",
+            "BIZMATH derived"
+          ]
+        }
+      },
+      "norges_fx": {
+        "provider": "Norges Bank",
+        "dataset": "Indicative USD/VND cross from two EXR fixings",
+        "access": "https://data.norges-bank.no/api/data/EXR/B.USD+VND.NOK.SP?format=csv&locale=en",
+        "connector": "src.data_collection.norges_fx",
+        "mode": "scheduled",
+        "role": "PRIMARY_SOURCE",
+        "transport": "api",
+        "symbol_scope": "USD,VND,NOK",
+        "observation_frequency": "D",
+        "publication_schedule": "Norwegian banking days, normally about 16:00 CET. Local check at 22:15 ICT on eligible weekdays; no fabricated fixing for a holiday.",
+        "incremental_method": "Fetch bounded overlap; require both quotes from the same fixing.",
+        "usage_rights": "source_review.json#norges_daily_fx.permissions and terms_url.",
+        "selector": {
+          "sources": [
+            "Norges Bank"
+          ]
+        }
+      },
+      "wdi_vintages": {
+        "provider": "World Bank",
+        "dataset": "WDI Database Archives source 57",
+        "access": "https://api.worldbank.org/v2/sources/57/version?format=json&per_page=400",
+        "connector": "src.data_collection.replay_updates",
+        "mode": "scheduled",
+        "role": "VALIDATION_SOURCE",
+        "transport": "api",
+        "symbol_scope": "VNM",
+        "observation_frequency": "Edition",
+        "publication_schedule": "Comparison refreshed after 30 days; no exact future edition date verified.",
+        "incremental_method": "Query edition names, then one batch of approved Vietnam series; retain prior evidence on error.",
+        "usage_rights": "source_review.json#wdi_release_comparison; only approved edition/period/hash metadata for release."
+      },
+      "nso_yearbook": {
+        "provider": "NSO",
+        "dataset": "Statistical Yearbook of Vietnam",
+        "access": "https://www.nso.gov.vn/wp-json/wp/v2/posts",
+        "connector": "src.data_collection.report_archive",
+        "mode": "archive",
+        "role": "FALLBACK_SOURCE",
+        "transport": "local",
+        "symbol_scope": "VNM",
+        "observation_frequency": "A",
+        "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+        "incremental_method": "Offline native PDF replay by document/version/hash; no scheduled discovery.",
+        "usage_rights": "data/metadata/report_sources.json#nso_yearbook and document_catalog.csv rights for the exact edition and material.",
+        "selector": {
+          "code_prefix": "nso_yb_"
+        }
+      },
+      "wb_taking_stock": {
+        "provider": "World Bank",
+        "dataset": "Taking Stock / Viet Nam Economic Update",
+        "access": "https://openknowledge.worldbank.org/server/api",
+        "connector": "src.data_collection.report_archive",
+        "mode": "archive",
+        "role": "HISTORICAL_REFERENCE",
+        "transport": "local",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+        "incremental_method": "Offline native PDF replay by document/version/hash; no scheduled discovery.",
+        "usage_rights": "data/metadata/report_sources.json#world_bank_okr and document_catalog.csv rights for the exact edition and material.",
+        "selector": {
+          "code_prefix": "wb_report_"
+        }
+      },
+      "wb_macro_monitoring": {
+        "provider": "World Bank",
+        "dataset": "Viet Nam Macro Monitoring",
+        "access": "https://search.worldbank.org/api/v3/wds",
+        "connector": "src.data_collection.report_archive",
+        "mode": "archive",
+        "role": "HISTORICAL_REFERENCE",
+        "transport": "local",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+        "incremental_method": "Offline native PDF replay by document/version/hash; no scheduled discovery.",
+        "usage_rights": "data/metadata/report_sources.json#world_bank_monitoring and document_catalog.csv rights for the exact edition and material.",
+        "selector": {
+          "codes": [
+            "wb_monitor_credit_growth_yoy_m"
+          ]
+        }
+      },
+      "sbv_1": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Central parity VND per USD",
+        "access": "https://data.sbv.gov.vn/category/detail/1",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "D",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.1.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "1"
+        }
+      },
+      "sbv_404": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Interbank rates and turnover by tenor",
+        "access": "https://data.sbv.gov.vn/category/detail/404",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "D",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.404.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "404"
+        }
+      },
+      "sbv_403": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Policy rates by effective date",
+        "access": "https://data.sbv.gov.vn/category/detail/403",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "event",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.403.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "403"
+        }
+      },
+      "sbv_382": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Credit stock and growth",
+        "access": "https://data.sbv.gov.vn/category/detail/382",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.382.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "382"
+        }
+      },
+      "sbv_354": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Deposits by institutional sector",
+        "access": "https://data.sbv.gov.vn/category/detail/354",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.354.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "354"
+        }
+      },
+      "sbv_353": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Total means of payment",
+        "access": "https://data.sbv.gov.vn/category/detail/353",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.353.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "353"
+        }
+      },
+      "sbv_363": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Non-performing loan ratio",
+        "access": "https://data.sbv.gov.vn/category/detail/363",
+        "connector": "src.data_collection.sbv_export",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "Q",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_public_export.dataset_reviews.363.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "363"
+        }
+      },
+      "sbv_23": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Customer deposit and lending rates",
+        "access": "https://data.sbv.gov.vn/category/detail/23",
+        "connector": "src.data_collection.sbv_pdf",
+        "mode": "local_research",
+        "role": "BLOCKED_SOURCE",
+        "transport": "sbv_ui",
+        "symbol_scope": "VNM",
+        "observation_frequency": "M",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Sequential public exports; reuse receipts, deduplicate by hash, compare overlapping observation keys and quarantine unresolved versions.",
+        "usage_rights": "source_review.json#sbv_periodic_pdf.dataset_reviews.23.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "23"
+        }
+      },
+      "sbv_22": {
+        "provider": "State Bank of Vietnam",
+        "dataset": "Weekly interbank statistics",
+        "access": "https://data.sbv.gov.vn/category/detail/22",
+        "connector": "src.data_collection.sbv_pdf",
+        "mode": "archive",
+        "role": "HISTORICAL_REFERENCE",
+        "transport": "local",
+        "symbol_scope": "VNM",
+        "observation_frequency": "W",
+        "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+        "incremental_method": "Offline replay only.",
+        "usage_rights": "source_review.json#sbv_periodic_pdf.dataset_reviews.22.purposes; owner research execution authorization kept separate.",
+        "selector": {
+          "dataset_id": "22"
+        }
+      },
+      "bank_ocr": {
+        "provider": "TiniX AI / originating institutions",
+        "dataset": "Existing annual statement OCR",
+        "access": "https://huggingface.co/datasets/tinixai/ocr_annual_financials",
+        "connector": "src.ingestion.hf_ingestor",
+        "mode": "local_research",
+        "role": "HISTORICAL_REFERENCE",
+        "transport": "local",
+        "symbol_scope": "banks",
+        "observation_frequency": "A",
+        "publication_schedule": "No verified recurring issuer release timetable for this collection.",
+        "incremental_method": "Reuse existing originals and OCR; selective acquisition in original ingestion tool.",
+        "usage_rights": "CC BY-NC 4.0; local research bootstrap. No automatic platform or cloud publication.",
+        "supported_fields": [
+          "symbol",
+          "reporting_year",
+          "document_type",
+          "file_checksum",
+          "ocr_text",
+          "source_reference"
+        ]
+      },
+      "bank_disclosures": {
+        "provider": "Issuers and exchanges",
+        "dataset": "Issuer financial statements",
+        "access": "Official issuer and exchange disclosure channels; discovery and recurring access require a verified feed.",
+        "connector": null,
+        "mode": "dependency",
+        "role": "BLOCKED_SOURCE",
+        "transport": "local",
+        "symbol_scope": "banks",
+        "observation_frequency": "Q/A",
+        "publication_schedule": "Issuer release event; exact date or guaranteed calendar not established.",
+        "incremental_method": "Process handed-over files by checksum, period and scope; review revised editions before use.",
+        "usage_rights": "A local handover does not establish automatic retrieval, cloud or redistribution rights.",
+        "supported_fields": [
+          "symbol",
+          "fiscal_period",
+          "reporting_scope",
+          "publication_date",
+          "document_version",
+          "issuer_reference"
+        ]
+      },
+      "market": {
+        "provider": "DNSE / team handover",
+        "dataset": "Historical bank price sessions",
+        "access": "Local handover; official developer documentation https://developers.dnse.com.vn/docs/dnse/market-data/",
+        "connector": null,
+        "mode": "dependency",
+        "role": "BLOCKED_SOURCE",
+        "transport": "local",
+        "symbol_scope": "banks",
+        "observation_frequency": "D",
+        "publication_schedule": "Trading sessions. An approved recurring feed and trading calendar are required.",
+        "incremental_method": "Compare sessions and input versions when handed over. Authenticated recurring feed pending.",
+        "usage_rights": "Historical prices available locally. Source rights for automated market-data use and redistribution unverified. Provider quotas: https://developers.dnse.com.vn/docs/guide/ratelimits/",
+        "supported_fields": [
+          "symbol",
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ]
+      },
+      "corporate_actions": {
+        "provider": "Issuer or exchange",
+        "dataset": "Corporate actions and effective share basis",
+        "access": "Rights-reviewed revision/effective date feed outstanding.",
+        "connector": null,
+        "mode": "dependency",
+        "role": "BLOCKED_SOURCE",
+        "transport": "local",
+        "symbol_scope": "banks",
+        "observation_frequency": "event",
+        "publication_schedule": "Event-driven disclosures.",
+        "incremental_method": "Re-evaluate affected dates after a verified corporate action or a change in shares outstanding.",
+        "usage_rights": "No cleared recurring source.",
+        "supported_fields": [
+          "symbol",
+          "event_type",
+          "ex_date",
+          "effective_date",
+          "share_basis",
+          "source_reference"
+        ]
+      },
+      "google_drive": {
+        "provider": "Team Drive custodian",
+        "dataset": "Scoped source file inventory",
+        "access": "Official Drive v3 files.list under an operator-configured shared folder; files.get for approved local binary downloads.",
+        "connector": "src.data_collection.drive_sync",
+        "mode": "on_approval",
+        "role": "LOCAL_HANDOVER",
+        "transport": "drive",
+        "symbol_scope": "banks",
+        "observation_frequency": "file version",
+        "publication_schedule": "Changes to a scoped file or version.",
+        "incremental_method": "Resume paginated subtree inventory, compare ID/version/content hash, cache verified changed binaries. No traversal through shortcuts.",
+        "usage_rights": "Owner granted read access for this handover. Local transfer and onward publication are separate. Per-object cloud and commercial rights default unverified.",
+        "supported_fields": [
+          "id",
+          "name",
+          "parents",
+          "mimeType",
+          "size",
+          "version",
+          "modifiedTime",
+          "headRevisionId",
+          "md5Checksum",
+          "sha256Checksum",
+          "capabilities.canDownload"
+        ]
+      },
+      "azure": {
+        "provider": "Microsoft Azure / BIZMATH",
+        "dataset": "Private production snapshot publication",
+        "access": "Private existing Blob containers; Azure CLI credential.",
+        "connector": "src.data_collection.azure_sync",
+        "mode": "on_approval",
+        "role": "PUBLICATION",
+        "transport": "azure",
+        "symbol_scope": "VNM",
+        "observation_frequency": "snapshot",
+        "publication_schedule": "On approved release.",
+        "incremental_method": "List scoped objects, upload changed content by SHA, publish manifest last, verify restored hashes.",
+        "usage_rights": "Approved payloads only. Exclude restricted research. Separate cost/size approval from source rights.",
+        "supported_fields": [
+          "path",
+          "container",
+          "size",
+          "sha256",
+          "manifest_sha256"
+        ]
+      },
+      "team_handoff": {
+        "provider": "BIZMATH team",
+        "dataset": "Reviewed financial, market and corporate-action handoff",
+        "access": "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/tree/Demo-1",
+        "connector": "src.ingestion.team_handoff",
+        "mode": "on_approval",
+        "role": "LOCAL_HANDOVER",
+        "transport": "local",
+        "symbol_scope": "banks",
+        "observation_frequency": "Annual accounts and trading sessions",
+        "publication_schedule": "Event-driven team commits; optional daily check",
+        "incremental_method": "Compare scoped Git blob IDs and sizes; local Git objects or checksum-verified content at the exact commit",
+        "usage_rights": "Internal research only. Underlying market and financial data require source-specific release approval.",
+        "selector": {}
+      }
+    }
+  }
 }

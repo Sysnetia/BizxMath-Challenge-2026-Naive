@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 from . import norges_fx, wdi
 from .macro_http import Archive
@@ -17,6 +18,9 @@ def stored(archive, url):
     payload = (archive.path / "objects" / digest).read_bytes()
     if hashlib.sha256(payload).hexdigest() != digest:
         raise ValueError("Cached source checksum mismatch")
+    budget = getattr(archive, "budget", None)
+    if budget:
+        budget.record(urlsplit(url).hostname, cache_hits=1)
     return payload
 
 

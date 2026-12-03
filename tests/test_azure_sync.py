@@ -55,6 +55,13 @@ class MemoryService:
 
 
 class AzureSyncTests(unittest.TestCase):
+    def test_approved_manifest_does_not_authorize_a_changed_snapshot(self):
+        first = sync.upload(self.root, self.cloud, False, 5, 5000)
+        (self.meta / "data_dictionary.md").write_text("Updated test dictionary", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "reviewed snapshot"):
+            sync.upload(self.root, self.cloud, True, 5, 5000, expected_snapshot=first["snapshot"])
+        self.assertFalse(self.cloud.store)
+
     def test_manual_ledger_is_outside_production_snapshot(self):
         registry = self.meta / "nso_releases.json"
         registry.write_text(json.dumps({"source": {"rights_status": "permitted_manual_facts"}}))

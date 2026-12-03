@@ -6,14 +6,14 @@ BIZMATH tập hợp dữ liệu kinh tế vĩ mô, dữ liệu ngành, báo cáo
 
 Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. MVP hướng đến 27 mã ngân hàng. Đợt thu thập mới bắt đầu từ 01/01/2015 hoặc kỳ công bố đầu tiên sau mốc này, đến kỳ mới nhất theo tần suất gốc. Dữ liệu trước 2015 đã kiểm định được bảo toàn. [Độ phủ từng chỉ tiêu](data/metadata/historical_coverage.csv)
 
-> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Benchmark của 27 ngân hàng ở trạng thái **DEFERRED — WAITING FOR INPUT**. Dashboard, database ứng dụng và định giá thuộc roadmap.
+> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Benchmark của 27 ngân hàng ở trạng thái **DEFERRED — WAITING FOR INPUT**. Pipeline đã chạy định giá và screener từ gói bàn giao của nhóm trong kho nghiên cứu local. Dashboard và database ứng dụng thuộc roadmap.
 
 ## Features
 
 - **Macroeconomic Overview.** Pipeline xuất GDP, CPI, tỷ giá và thương mại ở tần suất nguồn. Các chuỗi GEM trong MVP mang nhãn DELAYED. Hai lãi suất năm, broad money và tỷ giá bình quân năm của WDI đã quá ngưỡng vận hành và được lưu trong bảng lịch sử.
 - **Industry Overview.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Benchmark NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi chờ snapshot đã kiểm định từ nhóm phụ trách BCTC.
-- **Stock Analysis & Valuation — dự kiến:** Đã có giao diện lưu BCTC thô. Dữ liệu giá, chuẩn hóa BCTC và định giá lịch sử thuộc roadmap.
-- **Stock Screener & Comparison — dự kiến:** Giao diện lọc, so sánh và xuất dữ liệu chưa được triển khai.
+- **Stock Analysis & Valuation.** Một lượt cập nhật đối chiếu phiên giá, ngày công bố BCTC và cơ sở cổ phiếu theo mã. Kết quả định giá nghiên cứu chờ xác minh nguồn và quyền phát hành.
+- **Stock Screener & Comparison.** Pipeline tạo bảng nghiên cứu cho 27 mã và ghi độ phủ của từng trung vị định giá. Giao diện lọc và so sánh thuộc roadmap.
 - **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Giao diện tra cứu thuộc roadmap.
 - **Macro-to-Micro Analysis — mở rộng dự kiến:** Đối chiếu biến động vĩ mô với hoạt động ngành và từng ngân hàng chưa được triển khai.
 
@@ -63,14 +63,14 @@ flowchart TD
 | --- | --- |
 | Vĩ mô | [World Bank WDI/GEM](https://data.worldbank.org/), [NSO](https://www.nso.gov.vn/), [NSDP](https://nsdp.nso.gov.vn/GSO-chung/), [IMF](https://data.imf.org/). WDI/GEM và Norges Bank có API được tích hợp. Các chuỗi NSO trong snapshot cũ có tham chiếu bảng/trang. |
 | Ngành ngân hàng | [SBV](https://sbv.gov.vn/), thống kê chính thức và số liệu từng ngân hàng. Bảy bộ JSON và bộ PDF lãi suất tháng 23 đã được tải cho nghiên cứu local. Quyền phát hành và tải định kỳ được đánh giá riêng. |
-| Doanh nghiệp | Website IR ngân hàng, công bố HOSE/HNX, [Vietstock](https://finance.vietstock.vn/). Demo-1 có giao diện tiếp nhận BCTC thô. Snapshot chỉ tiêu tài chính chuẩn hóa đang chờ nhóm phụ trách bàn giao. |
-| Thị trường | Nguồn API/DataFeed cần có quyền; [Vnstock](https://www.vnstocks.com/) cần xác minh điều khoản thư viện và nguồn gốc dữ liệu trước khi tích hợp. Chưa thu thập giá cổ phiếu. |
+| Doanh nghiệp | Website IR ngân hàng, công bố HOSE/HNX, [Vietstock](https://finance.vietstock.vn/). Demo-1 có giao diện tiếp nhận BCTC thô. Pipeline đã đọc workbook và bằng chứng hiệu chỉnh từ gói bàn giao. Chín benchmark theo hợp đồng gia quyền vẫn chờ đầu vào. |
+| Thị trường | Nguồn API/DataFeed cần có quyền; [Vnstock](https://www.vnstocks.com/) cần xác minh điều khoản thư viện và nguồn gốc dữ liệu trước khi tích hợp. Pipeline đọc các phiên giá nhóm đã bàn giao để kiểm định local. Feed định kỳ từ nhà cung cấp đang chờ điều kiện truy cập. |
 
 Ưu tiên API chính thức và file có cấu trúc. Danh sách nguồn trong README thể hiện định hướng khảo sát, không tự xác lập quyền khai thác. Trạng thái quyền, endpoint và độ phủ được ghi trong [tài liệu nguồn](docs/data_sources.md) và các registry dưới `data/metadata/`.
 
-Trong snapshot nghiệm thu, production có 5.226 quan sát thuộc 36 chuỗi. MVP có 5.068 quan sát thuộc 23 chuỗi, gồm 13 ACTIVE và 10 DELAYED. Supporting giữ 158 quan sát của 13 chuỗi. Platform đọc `read_mvp_observations()` và tra tuổi dữ liệu theo mã. [MVP](data/processed/mvp_observations.csv) · [Supporting](data/processed/supporting_observations.csv) · [Bảng độ mới](data/metadata/series_freshness.csv)
+Bản local ngày 03/12/2026 có 5.229 quan sát đã kiểm định thuộc 36 chuỗi. MVP có 5.053 quan sát thuộc 18 chuỗi, gồm 8 ACTIVE và 10 DELAYED. Supporting giữ 176 quan sát thuộc 18 chuỗi, kể cả các niên giám đã dừng thu thập. Platform đọc `read_mvp_observations()` và tra tuổi dữ liệu theo mã. [MVP](data/processed/mvp_observations.csv) · [Supporting](data/processed/supporting_observations.csv) · [Bảng độ mới](data/metadata/series_freshness.csv)
 
-Phạm vi gồm **17 mục tiêu P0**. NHNN cung cấp bảy bộ JSON cho tỷ giá, liên ngân hàng, lãi suất điều hành, tín dụng, tiền gửi, M2 và NPL. Bộ PDF 23 bổ sung lãi suất huy động và cho vay theo tháng. Chủ dự án đã duyệt tải lịch sử vào kho nghiên cứu local. Việc tải định kỳ và phát hành lên platform phụ thuộc quyền từng nguồn và kết quả kiểm định từng trường. Trong 17 mục tiêu, 7 đạt tần suất production và 3 có dữ liệu năm thay thế. [Bảng nghiệm thu 17 P0](BIZMATH_FULL_REVIEW.md)
+Phạm vi gồm **17 mục tiêu P0**. NHNN cung cấp bảy bộ JSON cho tỷ giá, liên ngân hàng, lãi suất điều hành, tín dụng, tiền gửi, M2 và NPL. Bộ PDF 23 bổ sung lãi suất huy động và cho vay theo tháng. Chủ dự án đã duyệt tải lịch sử vào kho nghiên cứu local. Việc tải định kỳ và phát hành lên platform phụ thuộc quyền từng nguồn và kết quả kiểm định từng trường. Trong 17 mục tiêu, 7 đạt tần suất trong MVP. Ba phương án thay thế bằng dữ liệu năm được lưu ở supporting để tra cứu lịch sử. [Bảng nghiệm thu 17 P0](BIZMATH_FULL_REVIEW.md)
 
 Catalog có 94 tài liệu riêng biệt, gồm 19 PDF gốc đã lưu và 75 tài liệu chỉ có metadata. Ba PDF Macro Monitoring có giấy phép CC BY ghi nguồn NHNN riêng cho số liệu tài chính. Hệ thống giữ bản gốc và ghi trang dẫn nguồn. [Inventory CSV](data/metadata/indicator_inventory.csv), [Excel có bộ lọc](data/metadata/indicator_inventory.xlsx) và [báo cáo nghiệm thu](BIZMATH_FULL_REVIEW.md) ghi độ phủ, quyền và kết quả kiểm thử.
 
@@ -91,16 +91,17 @@ python -c "from src.data_collection.sustainability import read_mvp_observations;
 Máy vận hành dùng kho raw và manifest tương ứng với snapshot. Chạy cập nhật các nguồn đến hạn và kiểm định bằng các lệnh sau.
 
 ```bash
-python -m src.data_collection.macro_collector update --reports --scheduled
-python -m src.data_collection.verify_production
+python -m src.pipeline daily --data-dir data
+python -m src.pipeline validate --data-dir data
+python -m src.pipeline status --data-dir data
 ```
 
-Lệnh `python -m src.data_collection.macro_collector backfill` thu lịch sử API. Lịch Windows `BIZMATH-Macro-Update` chạy lúc 22:15 ICT khi máy vận hành đáp ứng điều kiện của tác vụ. Máy khác có thể chạy tiến trình `python -m src.data_collection.macro_collector daily --reports` khi cần lập lịch local. Collector NHNN dành cho lịch sử nghiên cứu local có hướng dẫn riêng. [Vận hành, khắc phục lỗi và restore Azure](docs/data_sources.md) · [Data dictionary](data/metadata/data_dictionary.md)
+Windows Task Scheduler gọi cùng entrypoint lúc 22:15 ICT trên máy vận hành. Dùng `resume` sau gián đoạn và `rebuild --request-budget 0` để tái tạo từ kho gốc. Xem hướng dẫn về nguồn đến hạn, quota, bàn giao nghiên cứu và Azure. [Vận hành pipeline](docs/pipeline.md) · [Nguồn và restore](docs/data_sources.md) · [Data dictionary](data/metadata/data_dictionary.md)
 
 Cài gói kiểm thử cho các thành phần tùy chọn trong môi trường phát triển.
 
 ```bash
-python -m pip install -r requirements-azure.txt -r requirements-sbv.txt -r requirements-ingestion.txt
+python -m pip install -r requirements-azure.txt -r requirements-sbv.txt -r requirements-ingestion.txt -r requirements-drive.txt -r requirements-financial.txt
 python -m unittest discover -s tests -v
 ```
 
