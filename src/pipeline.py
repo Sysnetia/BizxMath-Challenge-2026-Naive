@@ -299,6 +299,17 @@ def execute(args):
     home = data / "raw/pipeline"
     pointer = home / "last_run.json"
     config = summary(home / "config.json")
+    if args.mode == "replay-staged-fx":
+        from .data_collection.cloud_jobs import MAX_FX_BYTES, MAX_RECEIPT
+        from .data_collection.staged_fx import prepare_candidate
+        if not all((args.checkpoint_file, args.checkpoint_sha256, args.staged_original, args.dest)):
+            raise ValueError("Specify a verified checkpoint, its SHA-256, its original and a new private destination")
+        if args.apply or args.snapshot or args.cost_reviewed:
+            raise ValueError("Staged replay only writes an isolated local candidate")
+        if args.checkpoint_file.stat().st_size > MAX_RECEIPT or args.staged_original.stat().st_size > MAX_FX_BYTES:
+            raise ValueError("Files exceed the staging byte budget")
+        return prepare_candidate(data, args.dest, args.checkpoint_file.read_bytes(), args.checkpoint_sha256,
+                                 args.staged_original.read_bytes(), quality=True)
     if args.mode == "cloud-release":
         from .data_collection.cloud_release import run
         return run(args)
@@ -586,7 +597,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("daily", "update", "backfill", "rebuild", "resume", "reconcile",
                                          "validate", "status", "sync-azure", "platform", "cloud-check", "cloud-fx",
-                                         "cloud-release"))
+                                         "cloud-release", "replay-staged-fx"))
     parser.add_argument("--data-dir", type=Path, default=macro.DATA)
     parser.add_argument("--request-budget", type=int)
     parser.add_argument("--published-snapshot", action="store_true")
@@ -599,7 +610,12 @@ def main(argv=None):
     parser.add_argument("--max-bytes", type=int, default=64 * 1024 ** 2)
     parser.add_argument("--candidate-release", help="Approved public PostgreSQL release SHA-256")
     parser.add_argument("--expected-release", help="Approved predecessor SHA-256 for cloud-release")
+    parser.add_argument("--checkpoint-file", type=Path, help="Private Norges staging receipt")
+    parser.add_argument("--checkpoint-sha256", help="Trusted SHA-256 of the staging receipt")
+    parser.add_argument("--staged-original", type=Path, help="Original staged SDMX CSV")
     args = parser.parse_args(argv)
+    if args.mode != "replay-staged-fx" and any((args.checkpoint_file, args.checkpoint_sha256, args.staged_original)):
+        parser.error("Staging receipt arguments apply only to replay-staged-fx")
     if (args.request_budget is not None and args.request_budget < 0) or args.max_bytes < 0:
         parser.error("Budgets must be nonnegative")
     try:

@@ -222,7 +222,8 @@ def observation_change(old, new):
     return None
 
 
-def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled=False, selected_codes=None):
+def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled=False, selected_codes=None,
+        history=None):
     """Return a mapping of failed indicators. Successful series remain available."""
     data_dir = Path(data_dir)
     raw = data_dir / "raw/macro"
@@ -245,7 +246,8 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
     selected = selected | {s["code"] for s, _ in adapters if s.get("parent_code") in selected}
     with writer_lock(raw / "writer.lock"):
         archive = archive or Archive(raw)
-        history = api_history.History(archive, today, start_year=START) if production_adapters else None
+        if history is None and production_adapters:
+            history = api_history.History(archive, today, start_year=START)
         output = processed / "macro_observations.csv"
         state_file = raw / "series_state.json"
         state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
@@ -406,8 +408,12 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
                 checked["last_new_observation"] = stamp
             if series.get("extraction_method") == "api_cross_rate" and rows[code]:
                 first_pair = min(rows[code])
-                prior_gaps = {p for p in state.get(code, {}).get("missing_pair_dates", [])
-                              if first_pair <= p and int(p[:4]) < start}
+                previous_gaps = state.get(code, {}).get("missing_pair_dates", [])
+                if history:
+                    prior_gaps = {p for p in previous_gaps if first_pair <= p
+                                  and not any(lo <= p <= hi for lo, hi in proof["windows"])}
+                else:
+                    prior_gaps = {p for p in previous_gaps if first_pair <= p and int(p[:4]) < start}
                 checked["missing_pair_dates"] = sorted(prior_gaps | {
                     p for p, observation in changes.items() if observation is None and p >= first_pair
                 })
