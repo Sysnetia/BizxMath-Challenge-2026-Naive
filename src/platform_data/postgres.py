@@ -106,4 +106,3 @@ class PostgresReader:
 
     def close(self):
         self.pool.close()
-

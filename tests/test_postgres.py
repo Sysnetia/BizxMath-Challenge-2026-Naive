@@ -111,4 +111,3 @@ class PublicPostgresTests(unittest.TestCase):
             db.commit()
         with self.assertRaisesRegex(ValueError,"differs from verified release"):
             load()
-

@@ -244,4 +244,3 @@ if __name__ == "__main__":
     parser.add_argument("--node",help="Use the optional Node artifact renderer instead of the shipped Excel layout")
     args = parser.parse_args()
     print(json.dumps(generate(os.environ["BIZMATH_POSTGRES_ADMIN_DSN"],args.output,args.node)))
-

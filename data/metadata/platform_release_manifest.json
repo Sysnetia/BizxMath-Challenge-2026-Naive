@@ -204,8 +204,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/postgres.py": {
-      "sha256": "c961b007e425f99f60cc414d91e77805865dc137c362d120e42e74a118257888",
-      "bytes": 4149,
+      "sha256": "0f3de46d979f3b96eb1120cc402eb8921afe38477f5b9980e786d436b59252e8",
+      "bytes": 4148,
       "mode": "text-lf"
     },
     "src/platform_data/private_store.py": {

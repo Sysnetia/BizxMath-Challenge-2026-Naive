@@ -151,4 +151,3 @@ if __name__=="__main__":
     if a.download_dir and a.mode!="verify":
         p.error("--download-dir is available with verify")
     print(json.dumps(run(a.mode,a.docs,a.backup_manifest,a.approved_package,a.download_dir)))
-

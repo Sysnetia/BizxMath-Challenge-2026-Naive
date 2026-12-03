@@ -60,11 +60,15 @@ jobs:
       - name: Test the image with an isolated filesystem and network
         run: |
           docker run --rm --read-only --network none --cap-drop ALL --memory 512m --cpus 0.25 bizmath-job:ci --help
-          docker run --rm --read-only --network none --cap-drop ALL --memory 512m --cpus 0.25 --entrypoint python bizmath-job:ci -c '
+          docker run --rm --read-only --network none --cap-drop ALL --memory 512m --cpus 0.25 --mount type=bind,src="$PWD/.dockerignore",dst=/tmp/approved-files,readonly --entrypoint python bizmath-job:ci -c '
           import pathlib, src.data_collection.cloud_jobs
           root = pathlib.Path("/app")
           assert {str(p.relative_to(root)) for p in (root/"data").rglob("*") if p.is_file()} == {
               "data/metadata/wdi_series.json", "data/metadata/source_review.json", "data/metadata/report_sources.json",
               "data/metadata/azure_publication.json"}
+          import fnmatch
+          allowed = [line[1:] for line in pathlib.Path("/tmp/approved-files").read_text().splitlines() if line.startswith("!")]
+          assert all(any(fnmatch.fnmatchcase(p.relative_to(root).as_posix(), pattern) for pattern in allowed)
+                     for p in root.rglob("*") if p.is_file())
           assert not (root/".git").exists()
           '
