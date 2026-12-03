@@ -78,7 +78,9 @@ async function boot() {
   try {
     const health=await get("health"),mode=byId("audience");
     const privateMode=health.audience==="authenticated_team";
-    mode.textContent=(privateMode?"Nội bộ nhóm":"Công khai")+(health.storage==="sqlite_snapshot"?" · Bản local "+health.snapshot_created_at?.slice(0,10):" · PostgreSQL");
+    const storage=health.storage==="sqlite_snapshot"?"SQLite":"PostgreSQL";
+    const edition=privateMode?"Nội bộ nhóm · Tài chính theo quyền":"Công khai · Dữ liệu đã phát hành";
+    mode.textContent=edition+" · "+storage+(storage==="SQLite"?" · "+(health.snapshot_created_at||"").slice(0,10):"");
     if(privateMode){
       const logout=el("button",{type:"button",onclick:async()=>{await fetch("/auth/logout",{method:"POST"});location.replace("/login");}},"Đăng xuất");
       mode.append(" ",logout);

@@ -4,7 +4,7 @@
 
 Trên Windows có Python 3.12, mở **BIZMATH.bat**. Trên máy mới, ứng dụng dựng SQLite từ dữ liệu công khai đã phát hành và mở trình duyệt. Nếu Python thiếu thư viện, lần đầu cần mạng hoặc kho gói Python đã cấu hình để cài `requirements-platform.txt` vào `.venv` trong checkout. Các lần mở sau dùng môi trường đã cài. Trên máy vận hành có reader đã cấu hình, cùng lệnh mở bản công khai từ Azure PostgreSQL.
 
-Nhóm UI/UX có thể mở năm trang với cùng lệnh và đối chiếu trường dữ liệu, bộ lọc, trạng thái rỗng và ảnh tham chiếu của từng màn hình. [Bàn giao cho Design](docs/DESIGN_HANDOVER.md)
+Người vận hành xuất bản public bằng `python -m scripts.export_designer_workspace --revision origin/main --destination <thu-muc-moi-ngoai-Git>` để Designer chỉ nhận các tệp đủ quyền. Trong thư mục được giao trên máy riêng, Designer chạy `.\BIZMATH.bat --design` để mở năm trang với release public và mã frontend của checkout đang chỉnh sửa. Trên máy nghiên cứu đã cấp quyền, chạy `.\BIZMATH.bat --design --mode research` để xem gói tài chính nội bộ bằng tài khoản nhóm. Mỗi workspace có cổng loopback riêng. [Bàn giao cho Design](docs/DESIGN_HANDOVER.md)
 
 Để chọn bản offline ngay cả trên máy có reader Azure, chạy `.\BIZMATH.bat --database offline`. Muốn dừng ứng dụng, chạy `.\scripts\platform.ps1 stop`. Với tài khoản nhóm đã đăng ký, dùng lệnh sau để mở dữ liệu nghiên cứu trên máy được phép lưu gói bàn giao.
 

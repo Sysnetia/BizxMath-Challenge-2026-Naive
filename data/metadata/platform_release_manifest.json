@@ -64,8 +64,8 @@
       "mode": "text-lf"
     },
     "frontend/app.js": {
-      "sha256": "4e9600ff4c747588ab9d100b8dabcd648cb1171090bd4837e9bc554c68c8cfa3",
-      "bytes": 5155,
+      "sha256": "fef1b6090cc91bf7baa82e2ec25233d1df9c98ea204a0dc500f28368ce922310",
+      "bytes": 5294,
       "mode": "text-lf"
     },
     "frontend/components.js": {
@@ -119,8 +119,8 @@
       "mode": "text-lf"
     },
     "scripts/platform.ps1": {
-      "sha256": "0ebbd5ba8db58adfd4698a4dd019fd5d26b9b27f2a6e74330c9dcec8aabb20a8",
-      "bytes": 3069,
+      "sha256": "9c261260bf3a3dc5494a33a46be5fe86d2455bf29e2dffbff9da3877f8f03d91",
+      "bytes": 3143,
       "mode": "text-lf"
     },
     "src/__init__.py": {
@@ -154,8 +154,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/access.py": {
-      "sha256": "986f717c2690137c8bb0be69d42c085da6ea021eb82a7970574d5ac05ea2be2d",
-      "bytes": 8875,
+      "sha256": "5ffd70df9eb94f216f3399f9b5500608b0a54e10fbd3801399034aba403854a2",
+      "bytes": 9148,
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
@@ -199,8 +199,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/ops.py": {
-      "sha256": "191f16ba67665180ee2427542e2330cc4eb28051526fbe2d057e38f41ff707d5",
-      "bytes": 12655,
+      "sha256": "6aaedc7f33810aa69041f49544f4b0e633f46838d5eeb6d2e5b2e17b09a06a6f",
+      "bytes": 14486,
       "mode": "text-lf"
     },
     "src/platform_data/postgres.py": {

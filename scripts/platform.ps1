@@ -39,7 +39,7 @@ try {
     } else {
         $pythonArgs = @()
     }
-    if ($Action -eq "start" -and $Options -notcontains "research" -and $Options -notcontains "offline" -and !$env:BIZMATH_POSTGRES_READ_DSN) {
+    if ($Action -eq "start" -and $Options -notcontains "research" -and $Options -notcontains "offline" -and ($Options -notcontains "--design" -or $Options -contains "postgres") -and !$env:BIZMATH_POSTGRES_READ_DSN) {
         $localReader = Join-Path $env:USERPROFILE ".bizmath/cloud/bizmath-postgres-reader.clixml"
         if (Test-Path -LiteralPath $localReader) {
             . (Join-Path $PSScriptRoot "db_session.ps1") -Roles reader

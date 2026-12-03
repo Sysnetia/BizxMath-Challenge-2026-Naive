@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import threading
 import time
@@ -94,7 +95,10 @@ def password_key(password, salt):
 
 
 class TeamAccess:
-    def __init__(self, path):
+    def __init__(self, path, *, local_host="bizmath-research.localhost"):
+        if local_host != "bizmath-research.localhost" and not re.fullmatch(r"bizmath-design-[0-9a-f]{16}\.localhost",local_host):
+            raise ValueError("Use a loopback research hostname")
+        self.local_host = local_host
         self.path = path
         self.sessions = {}
         self.tickets = {}
@@ -155,7 +159,7 @@ class TeamAccess:
 
     def install(self,app):
         # No proxy headers or forwarded host identities are trusted by research mode.
-        app.add_middleware(TrustedHostMiddleware,allowed_hosts=["bizmath-research.localhost","localhost","127.0.0.1","[::1]"])
+        app.add_middleware(TrustedHostMiddleware,allowed_hosts=[self.local_host,"localhost","127.0.0.1","[::1]"])
         @app.middleware("http")
         async def boundary(request,call_next):
             if request.url.path not in {"/login","/auth/session","/ready","/instance"} and not self.authorized(request):
