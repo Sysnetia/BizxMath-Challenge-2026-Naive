@@ -370,10 +370,14 @@
       "deployed_release_id": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
       "verified_observations": 5230,
       "verified_backup_tables": 12,
-      "backup_storage": "Operator-only local recovery copy for this release; verified in a fresh loopback PostgreSQL 16 cluster.",
+      "backup_storage": "Private Azure Blob in processed and metadata. Pinned database backup verified byte-for-byte against the locally restored dump.",
       "restored_blob_objects": 118,
       "replayed_postgres_changed_rows": 0,
-      "local_scheduled_task_dispatch": "b89e8d10d41f41c6aa254cd9dd92062d"
+      "local_scheduled_task_dispatch": "b89e8d10d41f41c6aa254cd9dd92062d",
+      "backup_bundle": "c262da334e7de6615c9f3c520c6d20632fdaf61f20064ca18c04d1c1f557260d",
+      "backup_objects": 16,
+      "backup_delta_bytes": 372953,
+      "backup_post_sync_delta_bytes": 0
     }
   ]
 }

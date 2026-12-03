@@ -140,7 +140,7 @@ def main(argv=None):
         if not args.manifest or (args.apply and (not args.cost_reviewed or not args.snapshot)):
             parser.error("Use a verified backup manifest. Applying requires its approved plan SHA and --cost-reviewed.")
         from .blob_recovery import publish_bundle
-        print(json.dumps(publish_bundle(ROOT/"docs",args.manifest,args.snapshot if args.apply else None)))
+        print(json.dumps(publish_bundle((args.artifact_dir or ROOT/"docs").resolve(),args.manifest,args.snapshot if args.apply else None)))
         return 0
     if args.action=="download-backup":
         if not args.destination:
@@ -152,6 +152,10 @@ def main(argv=None):
     if args.action in {"backup","restore","artifacts"}:
         if args.action=="artifacts":
             cmd=["src.platform_data.postgres_artifacts","--output",str(args.destination or ROOT/"docs")]
+            if args.manifest:
+                if not args.destination:
+                    parser.error("A data-only backup refresh requires a new --destination directory")
+                cmd += ["--refresh-backup", str(args.manifest)]
         elif args.action=="backup":
             cmd=["src.platform_data.postgres_backup","backup","--directory",str(args.destination or HOME/"backups")]
         else:

@@ -13,8 +13,13 @@ $receipt = Get-ChildItem -LiteralPath "$HOME\bizmath-recovery\review-01" -Filter
 .\scripts\platform.ps1 restore --manifest $receipt.FullName
 ```
 
-Để làm mới bản backup, chạy **backup** rồi dùng **publish-backup --manifest** để xem số object và byte thay đổi. Nguồn mới hoặc cần phục hồi phải đi qua đúng danh sách quyền của bản phân phối. Quyền tài chính nội bộ áp dụng cho dữ liệu trên máy. Giữ ACL của hồ sơ, chứng từ và dữ liệu nghiên cứu khi sao lưu local theo quy trình riêng.
+Khi chỉ thay dữ liệu, dùng backup của release đã kiểm định cùng một thư mục đích mới. Ví dụ dưới dùng biến $manifest cho đường dẫn biên nhận backup và $artifacts cho thư mục mới. Lệnh thứ hai chỉ lập kế hoạch. Sau khi duyệt đúng digest và ngân sách, thêm --apply --cost-reviewed --snapshot <sha256> vào lệnh đó để đồng bộ. Snapshot giữ checksum và release gốc của từng artifact được dùng lại.
+
+~~~powershell
+.\scripts\platform.ps1 artifacts --manifest $manifest --destination $artifacts
+.\scripts\platform.ps1 publish-backup --manifest $manifest --artifact-dir $artifacts
+~~~
 
 Khi cloud tạm ngắt, dừng instance đang lỗi rồi dùng **start --database offline**. Trang công khai hiển thị ngày snapshot. Scheduler lưu lỗi và giữ bản phát hành trước giao dịch. Khi cloud trở lại, dùng **stop** và **start --database postgres**, kiểm release ID qua **status**. Nếu scheduler Windows cần rollback, dùng XML của tác vụ trước chuyển đổi đã được xuất vào thư mục runtime riêng của máy. [Manifest phát hành](database/blob_publication.json) · [Sơ đồ và schema](DATABASE_ERD.md) · [Vận hành](HANDOVER.md)
 
-Gói backup PostgreSQL trên Blob dùng release ghi trong biên nhận blob_publication.json. Bản public ngày 03/12, release a3e765a3, có backup riêng tại thư mục backups trong runtime home của máy vận hành. Đã khôi phục file dump 343.815 byte vào PostgreSQL 16 trống và đối chiếu checksum của 12 bảng, gồm 5.230 quan sát. Để chọn bản mới, truyền manifest bizmath-a3e765a3…-v1.json ở thư mục này. [Biên nhận phát hành dữ liệu](../data/metadata/azure_publication.json)
+Biên nhận trên Git trỏ gói PostgreSQL của release a3e765a3. Azure lưu 8 object mới với 372.953 byte và tái sử dụng 8 object cũ. Đã tải lại đủ 16 object (524.526 byte). SHA-256 của file dump giống bản đã phục hồi trên PostgreSQL trống với 12 bảng và 5.230 quan sát. [Biên nhận backup](database/blob_publication.json)

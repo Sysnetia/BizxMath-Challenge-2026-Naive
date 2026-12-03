@@ -1,7 +1,13 @@
 {
-  "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
-  "bundle_sha256": "556937448888aa2e3f87dd4f05b931b3afe3d73ca3aebac31e4f9acd99d4317a",
-  "scope": "public PostgreSQL release, backup and schema artifacts",
+  "release_id": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
+  "bundle_sha256": "c262da334e7de6615c9f3c520c6d20632fdaf61f20064ca18c04d1c1f557260d",
+  "scope": "verified public PostgreSQL backup and versioned catalog artifacts",
   "objects_including_manifest": 16,
-  "bytes": 522410
+  "bytes": 524526,
+  "new_objects": 8,
+  "uploaded_bytes": 372953,
+  "verified_remote_objects": 16,
+  "reused_objects": 8,
+  "post_restore_plan_bytes": 0,
+  "restored_dump_sha256": "d03db2aad739ccae9a3c57a83939119be9f4cd69229490e08733c8886fecf6f1"
 }

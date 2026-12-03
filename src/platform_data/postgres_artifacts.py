@@ -230,9 +230,83 @@ def generate(dsn,out,node=None):
     return metadata
 
 
+
+def refresh_backup(backup_path, dest, dsn):
+    """Bind existing schema artifacts to a restored public data-only release in an empty directory."""
+    import hashlib
+    import shutil
+    from .blob_recovery import ARTIFACTS
+    from .etl import canonical
+    from .postgres_sync import fingerprint, keyed_rows
+
+    old = ROOT / "docs"
+    prior = json.loads((old / "database/manifest.json").read_bytes())
+    backup = json.loads(backup_path.read_bytes())
+    release = backup["release_id"]
+    version = backup["schema_version"]
+    base = f"bizmath-{release}-v{version}"
+    if (not re.fullmatch(r"[0-9a-f]{64}", release) or backup_path.name != base + ".json"
+            or backup["file"] != base + ".dump" or backup.get("scope") != "verified public schema"
+            or any(backup["tables"][name]["rows"] for name in ("financial_facts", "financial_quality", "benchmarks"))
+            or file_sha(backup_path.with_name(backup["file"])) != backup["sha256"]):
+        raise ValueError("Expected a verified public macro backup")
+    if dest.exists() or dest.resolve() == old.resolve():
+        raise ValueError("Use a new directory for the backup artifacts")
+    records = prior["artifacts"]
+    if set(records) != ARTIFACTS - {"database/manifest.json"}:
+        raise ValueError("Prior release is missing schema artifacts")
+    for name, record in records.items():
+        if file_sha(old / name) != record["sha256"] or (old / name).stat().st_size != record["bytes"]:
+            raise ValueError("Prior artifact failed its receipt: " + name)
+    prior_quality = json.loads((old / "database/quality.json").read_bytes())
+    if (version != prior["schema_version"] or backup["tables"]["schema_migrations"] != prior_quality["validated"]["schema_migrations"]):
+        raise ValueError("Schema changed; generate new catalog artifacts")
+    with psycopg.connect(checked_dsn(dsn), row_factory=dict_row) as db:
+        db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        db.execute("SET LOCAL search_path=pg_catalog,bizmath")
+        tip = db.execute("SELECT release_id, inputs_json FROM releases ORDER BY seq DESC LIMIT 1").fetchone()
+        inputs = tip["inputs_json"]
+        if (tip["release_id"] != release or inputs.get("finance_publication") != "disabled"
+                or hashlib.sha256(canonical(inputs).encode()).hexdigest() != release):
+            raise ValueError("Live release differs from the public backup")
+        if fingerprint(keyed_rows(db, "source_health")) != backup["tables"]["source_health"]["sha256"]:
+            raise ValueError("Source status differs from backup")
+        sources = db.execute("SELECT * FROM source_health ORDER BY source_id").fetchall()
+        server_version = db.execute("SHOW server_version").fetchone()["server_version"]
+    meta = dict(schema_version=version, release_id=release, timestamp=backup["created_at"],
+                source_commit=backup["source_commit"], server_version=server_version, migrations=prior["migrations"])
+    updates = {
+        "database/quality.json": {"metadata": meta, "validated": backup["tables"]},
+        "database/lineage.json": {"metadata": meta, "release_inputs": inputs, "validated": backup["tables"]},
+        "database/source_registry.json": {"metadata": meta, "source_review_sha256": inputs["metadata/source_review.json"],
+                                          "sources": sources, "rights_registry": "data/metadata/source_review.json#operational_sources.sources"},
+    }
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / "docs"
+        (stage / "database").mkdir(parents=True)
+        for name in records:
+            if name in updates:
+                (stage / name).write_bytes((json.dumps(updates[name], indent=2, ensure_ascii=False, default=str) + "\n").encode())
+            else:
+                shutil.copyfile(old / name, stage / name)
+        manifest = {**meta, "catalog_release_id": prior.get("catalog_release_id", prior["release_id"]),
+                    "artifacts": {name: {"sha256": file_sha(stage / name), "bytes": (stage / name).stat().st_size} for name in records}}
+        (stage / "database/manifest.json").write_bytes((json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode())
+        pin = old / "database/blob_publication.json"
+        if pin.is_file():
+            shutil.copyfile(pin, stage / "database/blob_publication.json")
+        stage.rename(dest)
+    return {"release_id": release, "schema_version": version, "reused_catalog_artifacts": len(records) - len(updates)}
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=ROOT/"docs")
     parser.add_argument("--node",help=argparse.SUPPRESS)
+    parser.add_argument("--refresh-backup", type=Path, help="Refresh release receipts and reuse the verified schema for a data-only backup")
     args = parser.parse_args()
-    print(json.dumps(generate(os.environ["BIZMATH_POSTGRES_ADMIN_DSN"],args.output,args.node)))
+    if args.refresh_backup:
+        result = refresh_backup(args.refresh_backup, args.output, os.environ["BIZMATH_POSTGRES_ADMIN_DSN"])
+    else:
+        result = generate(os.environ["BIZMATH_POSTGRES_ADMIN_DSN"], args.output, args.node)
+    print(json.dumps(result))
