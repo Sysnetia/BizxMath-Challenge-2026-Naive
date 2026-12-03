@@ -69,4 +69,4 @@ docker build -t bizmath-job:local .
 docker run --rm --read-only --network none --cap-drop ALL --cpus 0.25 --memory 512m bizmath-job:local --help
 ```
 
-Nhóm xác nhận chưa có runner thường trực với egress cố định hoặc mạng riêng đến PostgreSQL. Job promote giữ tắt. Để chuyển lịch chính, cần runner được phép, quyền writer riêng, ngân sách được duyệt, sau đó thử phát hành và phục hồi từ đúng release. Các run ghi staging và kiểm snapshot có log riêng theo event. [Vận hành DB](DATABASE_HANDOVER.md)
+Writer PostgreSQL đang chạy trên Windows. Job promote dành cho runner có mạng đã duyệt hiện tắt. Hai phương án đang xét là GitHub Actions với rule IPv4 có lease và PostgreSQL đọc gói phát hành từ Blob. Mỗi phương án cần kiểm chứng quyền tối thiểu, tính toàn vẹn, chạy lại và khôi phục sau lỗi trước khi chuyển lịch. [Dự toán và điều kiện thử](COST_PERFORMANCE.md) Các run ghi staging và kiểm snapshot có log riêng theo event. [Vận hành DB](DATABASE_HANDOVER.md)
