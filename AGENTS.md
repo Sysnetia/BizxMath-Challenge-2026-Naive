@@ -45,7 +45,7 @@ The 17 P0 economic targets are defined in `src/data_collection/indicator_invento
 - Distinguish official banking-system statistics from benchmarks of the covered banks. Record sample coverage and aggregation methods. Keep consolidated and standalone financial statements separate.
 - For historical valuations, use only information available at the valuation date. Do not interpret correlation as causation.
 - Make data pipelines reproducible and idempotent, with historical backfill, incremental updates and bounded retries where applicable. Keep failed or unvalidated records out of published datasets.
-- Use `python -m src.pipeline` for scheduled work. Declare each source's cadence, budget, rights and downstream dependencies in the existing registry. Test retries, revisions and unchanged inputs against the last verified release. Keep private bank handoffs and their calculated outputs outside platform and Azure publication until cleared.
+- Use `python -m src.pipeline` for scheduled work. Declare each source's cadence, budget, rights and downstream dependencies in the existing registry. Test retries, revisions and unchanged inputs against the last verified release. Restrict approved internal handoffs to the authenticated research instance. Bind access to the reviewed manifest and enforce withdrawal at read time. Public display, judges and cloud processing require separate rights.
 - Retain permitted raw data and original reports for verification and reprocessing. Track revisions and avoid duplicate downloads. Respect retention and removal obligations.
 
 ## Verification and handoff
@@ -60,3 +60,5 @@ The 17 P0 economic targets are defined in `src/data_collection/indicator_invento
 - Serve released observations through SQLite and FastAPI. Keep Drive file IDs, original reports, OCR text, OAuth credentials and private analytics outside public routes and Git. Record a rights decision for each use and version.
 - Restrict Drive collection to the two approved RAW and OCR roots. Keep the retired third-party OCR archive isolated from calculations. Prefer receipted issuer originals, and distinguish an OCR match from a verified financial statement.
 - Run the application smoke tests and replay after changing the database/API contract. Report market feed freshness separately from delivery of release events over SSE.
+
+- Run public database releases through the validated manifest, least-privilege PostgreSQL roles and a single active writer schedule. Prove a cloud dispatch, scheduled run and recovery before transferring responsibility from Windows.

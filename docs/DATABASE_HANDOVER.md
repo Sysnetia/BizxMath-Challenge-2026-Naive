@@ -1,5 +1,14 @@
 # Bàn giao database và API
 
+## Database trung tâm V7
+
+PostgreSQL Flexible Server 16 tại Malaysia West giữ bản phát hành công khai. FastAPI dùng login chỉ đọc qua TLS `verify-full`. Writer đối chiếu staging và nguồn, giữ khóa giao dịch rồi áp dụng số dòng thay đổi. Nếu transaction thất bại, API tiếp tục đọc bản đã commit trước đó. Các kiểu dữ liệu và khóa được trích từ server đã triển khai. [ERD](DATABASE_ERD.md) · [Schema SQL](DATABASE_SCHEMA.sql) · [Từ điển](DATA_DICTIONARY.md) · [Lineage](database/lineage.json)
+
+`python -m src.platform_data.postgres_sync migrate` dùng role migration. `python -m src.pipeline cloud-release` kiểm tra bundle, bản gốc trong Blob và release tiền nhiệm trước khi dùng writer. Trên Windows, `. ./scripts/db_session.ps1 -Roles reader` nạp thông tin xác thực mã hóa riêng cho người dùng hiện tại. Database nghiên cứu local giữ dữ liệu tài chính của nhóm. [Ma trận độ phủ](DATA_INTEGRATION_MATRIX.md) · [Mở platform](HANDOVER.md) · [Phục hồi](RECOVERY_GUIDE.md)
+
+## Backend SQLite offline
+
+
 SQLite dùng giao dịch và WAL để một tiến trình cập nhật trong khi các trang tiếp tục đọc phiên bản đã phát hành. Mặc định tệp nằm ở `data/raw/platform/bizmath.sqlite3`. Có thể chỉ định `--db` hoặc đặt `BIZMATH_DATABASE_PATH`. Python hỗ trợ sẵn SQLite. Cơ sở dữ liệu local này dùng cho technical MVP.
 
 ## Khởi động từ checkout

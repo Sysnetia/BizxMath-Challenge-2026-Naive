@@ -1,0 +1,1641 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "timestamp": "2026-12-03T14:04:55.233518+00:00",
+    "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+    "server_version": "16.15",
+    "migrations": {
+      "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
+    }
+  },
+  "relations": {
+    "banks": "Team bank universe and approved public identifiers.",
+    "benchmarks": "Sample statistics by period, scope, calculation method and definition version.",
+    "financial_facts": "Rights-cleared issuer, market and valuation measurements with versioned inputs.",
+    "financial_quality": "Missing-value reasons for approved financial records.",
+    "import_receipts": "Release and hash of each complete validated table projection.",
+    "indicators": "Definition, unit, frequency and freshness of each economic series.",
+    "industry": "Banking-system observations in the released economic series.",
+    "observations": "Validated macroeconomic and banking-system values at native frequency.",
+    "releases": "Ordered publication events with versioned input fingerprints.",
+    "report_library": "Catalog editions and approved independent issuer references.",
+    "reports": "Publisher catalog with edition, source reference and rights status.",
+    "revision_count": "Aggregate revision count exposed to the operations API.",
+    "revisions": "Previous public record and the release that replaced or withdrew it.",
+    "schema_migrations": "Ordered schema versions with code checksums and application time.",
+    "screener": "Latest observation for each bank, resource, code, scope and methodology.",
+    "source_health": "Publication cadence, operating mode and last known check by source."
+  },
+  "columns": [
+    {
+      "relation": "banks",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "symbol",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Team bank ticker.",
+      "primary_key": true
+    },
+    {
+      "relation": "banks",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "bank_id",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Stable team roster identifier.",
+      "primary_key": false
+    },
+    {
+      "relation": "banks",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "name",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Display name.",
+      "primary_key": false
+    },
+    {
+      "relation": "banks",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "banks",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "metadata",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Public roster attributes as JSON.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "code",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Series or metric identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "period",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Observation period at its native reporting frequency.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "method",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Aggregation method.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "basis",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Basis of the calculation.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "definition_version",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Version of the metric definition or calculation.",
+      "primary_key": true
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "value",
+      "data_type": "numeric",
+      "nullable": false,
+      "description": "Validated value in the recorded unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 9,
+      "field": "sample_size",
+      "data_type": "integer",
+      "nullable": false,
+      "description": "Count of covered banks.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 10,
+      "field": "members_json",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Covered bank tickers.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 11,
+      "field": "published_at",
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "description": "Publication date or instant at the precision supplied.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 12,
+      "field": "source_sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Content fingerprint of source evidence.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 13,
+      "field": "rights_evidence",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Rights evidence references for approved use.",
+      "primary_key": false
+    },
+    {
+      "relation": "benchmarks",
+      "kind": "table",
+      "ordinal": 14,
+      "field": "inputs_json",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Fingerprints of release or calculation inputs.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "resource",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public resource name.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "symbol",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Team bank ticker.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "code",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Series or metric identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "period",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Observation period at its native reporting frequency.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "value",
+      "data_type": "numeric",
+      "nullable": false,
+      "description": "Validated value in the recorded unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "published_at",
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "description": "Publication date or instant at the precision supplied.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 9,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 10,
+      "field": "source_sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Content fingerprint of source evidence.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 11,
+      "field": "definition_version",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Version of the metric definition or calculation.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 12,
+      "field": "rights_evidence",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Rights evidence references for approved use.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 13,
+      "field": "record_sha",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Canonical normalized record checksum.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 14,
+      "field": "sources_json",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Versioned source evidence for this record.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_facts",
+      "kind": "table",
+      "ordinal": 15,
+      "field": "input_available_at",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "When the required inputs became available.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "resource",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public resource name.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "symbol",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Team bank ticker.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "code",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Series or metric identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "period",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Observation period at its native reporting frequency.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "definition_version",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Version of the metric definition or calculation.",
+      "primary_key": true
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "missing_reason",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Reason a financial value is unavailable.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "source_sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Content fingerprint of source evidence.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 9,
+      "field": "published_at",
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "description": "Publication date or instant at the precision supplied.",
+      "primary_key": false
+    },
+    {
+      "relation": "financial_quality",
+      "kind": "table",
+      "ordinal": 10,
+      "field": "sources_json",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Versioned source evidence for this record.",
+      "primary_key": false
+    },
+    {
+      "relation": "import_receipts",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "resource",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public resource name.",
+      "primary_key": true
+    },
+    {
+      "relation": "import_receipts",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "release_seq",
+      "data_type": "bigint",
+      "nullable": false,
+      "description": "Release sequence associated with this change.",
+      "primary_key": false
+    },
+    {
+      "relation": "import_receipts",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "row_count",
+      "data_type": "bigint",
+      "nullable": false,
+      "description": "Number of validated rows.",
+      "primary_key": false
+    },
+    {
+      "relation": "import_receipts",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "projection_sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Hash over ordered normalized records.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "code",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Series or metric identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "name",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Display name.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "category",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Inventory grouping.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "frequency",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Native observation frequency.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "freshness_status",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Operational freshness classification.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "latest_reference_period",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Latest period available for this series.",
+      "primary_key": false
+    },
+    {
+      "relation": "indicators",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "source",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Publisher or producing source.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 1,
+      "field": "code",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Series or metric identifier.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 2,
+      "field": "period",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Observation period at its native reporting frequency.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 3,
+      "field": "value",
+      "data_type": "numeric",
+      "nullable": true,
+      "description": "Validated value in the recorded unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 4,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 5,
+      "field": "frequency",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Native observation frequency.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 6,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 7,
+      "field": "source",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Publisher or producing source.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 8,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 9,
+      "field": "validation_status",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Result of release validation.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 10,
+      "field": "layer",
+      "data_type": "text",
+      "nullable": true,
+      "description": "MVP or supporting release layer.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 11,
+      "field": "published_at",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Publication date or instant at the precision supplied.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 12,
+      "field": "retrieved_at",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "Fetch timestamp for the source input.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 13,
+      "field": "raw_sha256",
+      "data_type": "text",
+      "nullable": true,
+      "description": "SHA-256 of original evidence.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 14,
+      "field": "locator",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Page, table or structured field reference.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 15,
+      "field": "rights_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Rights evidence URL.",
+      "primary_key": false
+    },
+    {
+      "relation": "industry",
+      "kind": "view",
+      "ordinal": 16,
+      "field": "record_sha",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Canonical normalized record checksum.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "code",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Series or metric identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "period",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Native annual, quarterly, monthly or daily publisher period label.",
+      "primary_key": true
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "value",
+      "data_type": "numeric",
+      "nullable": false,
+      "description": "Validated value in the recorded unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "frequency",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Native observation frequency.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "source",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Publisher or producing source.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 9,
+      "field": "validation_status",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Result of release validation.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 10,
+      "field": "layer",
+      "data_type": "text",
+      "nullable": false,
+      "description": "MVP or supporting release layer.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 11,
+      "field": "published_at",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Publisher date at the original precision, including month-only dates.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 12,
+      "field": "retrieved_at",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "Fetch timestamp for the source input.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 13,
+      "field": "raw_sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "SHA-256 identifiers of original evidence, separated by spaces for derived series.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 14,
+      "field": "locator",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Page, table or structured field reference.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 15,
+      "field": "rights_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Rights evidence URL.",
+      "primary_key": false
+    },
+    {
+      "relation": "observations",
+      "kind": "table",
+      "ordinal": 16,
+      "field": "record_sha",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Canonical normalized record checksum.",
+      "primary_key": false
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "seq",
+      "data_type": "bigint",
+      "nullable": false,
+      "description": "Monotonic release sequence.",
+      "primary_key": true
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "release_id",
+      "data_type": "text",
+      "nullable": false,
+      "description": "SHA-256 identity of the public input set.",
+      "primary_key": false
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "created_at",
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "description": "Publication event timestamp.",
+      "primary_key": false
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "inputs_json",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Fingerprints of release or calculation inputs.",
+      "primary_key": false
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "changed_resources",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Resources changed in the upstream event.",
+      "primary_key": false
+    },
+    {
+      "relation": "releases",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "changed_rows",
+      "data_type": "integer",
+      "nullable": false,
+      "description": "Number of changed records reported by the upstream release.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 1,
+      "field": "document_id",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Stable document identifier.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 2,
+      "field": "version",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Edition or migration version.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 3,
+      "field": "title",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Document title.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 4,
+      "field": "publisher",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Document publisher.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 5,
+      "field": "report_type",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Catalog report category.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 6,
+      "field": "reference_period",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Period covered by the document.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 7,
+      "field": "publication_date",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Publisher date at supplied precision.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 8,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 9,
+      "field": "rights_status",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Edition-level rights classification.",
+      "primary_key": false
+    },
+    {
+      "relation": "report_library",
+      "kind": "view",
+      "ordinal": 10,
+      "field": "symbol",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Team bank ticker.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "document_id",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Stable document identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "version",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Edition or migration version.",
+      "primary_key": true
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "title",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Document title.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "publisher",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Document publisher.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "report_type",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Catalog report category.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "reference_period",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Period covered by the document.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "publication_date",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Publisher date at supplied precision.",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 8,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "reports",
+      "kind": "table",
+      "ordinal": 9,
+      "field": "rights_status",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Edition-level rights classification.",
+      "primary_key": false
+    },
+    {
+      "relation": "revision_count",
+      "kind": "view",
+      "ordinal": 1,
+      "field": "total",
+      "data_type": "bigint",
+      "nullable": true,
+      "description": "Total revision records.",
+      "primary_key": false
+    },
+    {
+      "relation": "revisions",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "revision_id",
+      "data_type": "bigint",
+      "nullable": false,
+      "description": "Generated revision identifier.",
+      "primary_key": true
+    },
+    {
+      "relation": "revisions",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "release_seq",
+      "data_type": "bigint",
+      "nullable": false,
+      "description": "Release sequence associated with this change.",
+      "primary_key": false
+    },
+    {
+      "relation": "revisions",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "resource",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Public resource name.",
+      "primary_key": false
+    },
+    {
+      "relation": "revisions",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "record_key",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Natural key of the revised row.",
+      "primary_key": false
+    },
+    {
+      "relation": "revisions",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "previous_record",
+      "data_type": "jsonb",
+      "nullable": false,
+      "description": "Previous public row as JSON.",
+      "primary_key": false
+    },
+    {
+      "relation": "schema_migrations",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "version",
+      "data_type": "integer",
+      "nullable": false,
+      "description": "Edition or migration version.",
+      "primary_key": true
+    },
+    {
+      "relation": "schema_migrations",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "sha256",
+      "data_type": "text",
+      "nullable": false,
+      "description": "SHA-256 of the migration source with normalized line endings.",
+      "primary_key": false
+    },
+    {
+      "relation": "schema_migrations",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "applied_at",
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "description": "Time the DDL was applied.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 1,
+      "field": "resource",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Public resource name.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 2,
+      "field": "symbol",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Team bank ticker.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 3,
+      "field": "code",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Series or metric identifier.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 4,
+      "field": "period",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Observation period at its native reporting frequency.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 5,
+      "field": "scope",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Reporting population or accounting scope.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 6,
+      "field": "value",
+      "data_type": "numeric",
+      "nullable": true,
+      "description": "Validated value in the recorded unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 7,
+      "field": "unit",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Source measurement unit.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 8,
+      "field": "published_at",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "Publication date or instant at the precision supplied.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 9,
+      "field": "source_url",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Public evidence URL(s).",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 10,
+      "field": "source_sha256",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Content fingerprint of source evidence.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 11,
+      "field": "definition_version",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Version of the metric definition or calculation.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 12,
+      "field": "rights_evidence",
+      "data_type": "jsonb",
+      "nullable": true,
+      "description": "Rights evidence references for approved use.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 13,
+      "field": "record_sha",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Canonical normalized record checksum.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 14,
+      "field": "sources_json",
+      "data_type": "jsonb",
+      "nullable": true,
+      "description": "Versioned source evidence for this record.",
+      "primary_key": false
+    },
+    {
+      "relation": "screener",
+      "kind": "view",
+      "ordinal": 15,
+      "field": "input_available_at",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "When the required inputs became available.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 1,
+      "field": "source_id",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Operational source registry key.",
+      "primary_key": true
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 2,
+      "field": "provider",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Registered provider.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 3,
+      "field": "mode",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Source collection mode.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 4,
+      "field": "role",
+      "data_type": "text",
+      "nullable": false,
+      "description": "Role in the collection pipeline.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 5,
+      "field": "publication_schedule",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Expected publication cadence.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 6,
+      "field": "last_successful_check",
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "description": "Last successful source check.",
+      "primary_key": false
+    },
+    {
+      "relation": "source_health",
+      "kind": "table",
+      "ordinal": 7,
+      "field": "health",
+      "data_type": "text",
+      "nullable": true,
+      "description": "Observed operational state.",
+      "primary_key": false
+    }
+  ],
+  "foreign_keys": [
+    {
+      "child": "financial_facts",
+      "child_field": "symbol",
+      "parent": "banks",
+      "parent_field": "symbol"
+    },
+    {
+      "child": "financial_quality",
+      "child_field": "symbol",
+      "parent": "banks",
+      "parent_field": "symbol"
+    },
+    {
+      "child": "import_receipts",
+      "child_field": "release_seq",
+      "parent": "releases",
+      "parent_field": "seq"
+    },
+    {
+      "child": "observations",
+      "child_field": "code",
+      "parent": "indicators",
+      "parent_field": "code"
+    },
+    {
+      "child": "revisions",
+      "child_field": "release_seq",
+      "parent": "releases",
+      "parent_field": "seq"
+    }
+  ],
+  "constraints": [
+    {
+      "relation": "banks",
+      "name": "banks_bank_id_key",
+      "definition": "UNIQUE (bank_id)"
+    },
+    {
+      "relation": "banks",
+      "name": "banks_pkey",
+      "definition": "PRIMARY KEY (symbol)"
+    },
+    {
+      "relation": "benchmarks",
+      "name": "benchmarks_pkey",
+      "definition": "PRIMARY KEY (code, period, scope, method, basis, definition_version)"
+    },
+    {
+      "relation": "benchmarks",
+      "name": "benchmarks_sample_size_check",
+      "definition": "CHECK (((sample_size >= 1) AND (sample_size <= 27)))"
+    },
+    {
+      "relation": "financial_facts",
+      "name": "financial_facts_pkey",
+      "definition": "PRIMARY KEY (resource, symbol, code, period, scope, definition_version)"
+    },
+    {
+      "relation": "financial_facts",
+      "name": "financial_facts_symbol_fkey",
+      "definition": "FOREIGN KEY (symbol) REFERENCES banks(symbol) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "relation": "financial_quality",
+      "name": "financial_quality_pkey",
+      "definition": "PRIMARY KEY (resource, symbol, code, period, scope, definition_version)"
+    },
+    {
+      "relation": "financial_quality",
+      "name": "financial_quality_symbol_fkey",
+      "definition": "FOREIGN KEY (symbol) REFERENCES banks(symbol) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "relation": "import_receipts",
+      "name": "import_receipts_pkey",
+      "definition": "PRIMARY KEY (resource)"
+    },
+    {
+      "relation": "import_receipts",
+      "name": "import_receipts_projection_sha256_check",
+      "definition": "CHECK ((projection_sha256 ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+      "relation": "import_receipts",
+      "name": "import_receipts_release_seq_fkey",
+      "definition": "FOREIGN KEY (release_seq) REFERENCES releases(seq)"
+    },
+    {
+      "relation": "import_receipts",
+      "name": "import_receipts_row_count_check",
+      "definition": "CHECK ((row_count >= 0))"
+    },
+    {
+      "relation": "indicators",
+      "name": "indicators_pkey",
+      "definition": "PRIMARY KEY (code)"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_code_fkey",
+      "definition": "FOREIGN KEY (code) REFERENCES indicators(code) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_layer_check",
+      "definition": "CHECK ((layer = ANY (ARRAY['mvp'::text, 'supporting'::text])))"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_pkey",
+      "definition": "PRIMARY KEY (code, period)"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_record_sha_check",
+      "definition": "CHECK ((record_sha ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_scope_check",
+      "definition": "CHECK ((scope = ANY (ARRAY['macro'::text, 'banking_system'::text])))"
+    },
+    {
+      "relation": "observations",
+      "name": "observations_validation_status_check",
+      "definition": "CHECK ((validation_status = 'validated'::text))"
+    },
+    {
+      "relation": "releases",
+      "name": "releases_changed_rows_check",
+      "definition": "CHECK ((changed_rows >= 0))"
+    },
+    {
+      "relation": "releases",
+      "name": "releases_pkey",
+      "definition": "PRIMARY KEY (seq)"
+    },
+    {
+      "relation": "releases",
+      "name": "releases_release_id_check",
+      "definition": "CHECK ((release_id ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+      "relation": "reports",
+      "name": "reports_pkey",
+      "definition": "PRIMARY KEY (document_id, version)"
+    },
+    {
+      "relation": "revisions",
+      "name": "revisions_pkey",
+      "definition": "PRIMARY KEY (revision_id)"
+    },
+    {
+      "relation": "revisions",
+      "name": "revisions_release_seq_fkey",
+      "definition": "FOREIGN KEY (release_seq) REFERENCES releases(seq) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "relation": "schema_migrations",
+      "name": "schema_migrations_pkey",
+      "definition": "PRIMARY KEY (version)"
+    },
+    {
+      "relation": "source_health",
+      "name": "source_health_pkey",
+      "definition": "PRIMARY KEY (source_id)"
+    }
+  ]
+}

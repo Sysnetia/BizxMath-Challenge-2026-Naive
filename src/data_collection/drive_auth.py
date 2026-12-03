@@ -33,8 +33,11 @@ def adc_path():
     return path
 
 
-def enroll(client_file, *, renew=False):
-    from google.auth.transport.requests import Request
+def enroll(client_file, *, renew=False, replace_client=False, folders=()):
+    from google.auth.transport.requests import AuthorizedSession, Request
+    from .drive_sync import API, FOLDER, approved_root
+    if replace_client and (len(set(folders))!=2 or not all(approved_root(f) for f in folders)):
+        raise EnrollmentError("Replacement requires the two approved folder IDs from local pipeline configuration")
     from google_auth_oauthlib.flow import InstalledAppFlow
 
     client_file = Path(client_file).expanduser().absolute()
@@ -51,9 +54,9 @@ def enroll(client_file, *, renew=False):
     original = target.read_bytes() if target.is_file() else None
     if original is not None:
         prior = json.loads(original)
-        if prior.get("type") != "authorized_user" or prior.get("client_id") != client["client_id"]:
+        if prior.get("type") != "authorized_user" or (prior.get("client_id") != client["client_id"] and not replace_client):
             raise EnrollmentError("This profile already contains another ADC client")
-        if not renew:
+        if not renew and not replace_client:
             raise EnrollmentError("This client is already configured; explicit --renew starts fresh consent")
     flow = InstalledAppFlow.from_client_config({"installed": client}, scopes=[SCOPE], autogenerate_code_verifier=True)
     creds = flow.run_local_server(host="127.0.0.1", bind_addr="127.0.0.1", port=0, timeout_seconds=600,
@@ -67,6 +70,18 @@ def enroll(client_file, *, renew=False):
     creds.refresh(Request())
     if creds.granted_scopes and set(creds.granted_scopes) != {SCOPE}:
         raise EnrollmentError("Unexpected scope after credential refresh")
+    verified_roots=0
+    if folders:
+        with AuthorizedSession(creds) as session:
+            for folder in folders:
+                response=session.get(API+"/"+folder,params={"fields":"id,mimeType,trashed","supportsAllDrives":"true"},
+                                     timeout=(8,20),allow_redirects=False)
+                if response.status_code!=200:
+                    raise EnrollmentError(f"Approved Drive folder returned HTTP {response.status_code}. Existing ADC retained.")
+                item=response.json()
+                if item.get("id")!=folder or item.get("mimeType")!=FOLDER or item.get("trashed"):
+                    raise EnrollmentError("Approved Drive root did not validate. Existing ADC retained.")
+                verified_roots+=1
     payload = {"type": "authorized_user", "client_id": client["client_id"], "client_secret": client["client_secret"],
                "refresh_token": creds.refresh_token, "scopes": [SCOPE], "token_uri": client["token_uri"]}
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -88,18 +103,21 @@ def enroll(client_file, *, renew=False):
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
-    return {"status": "ENROLLED", "refresh_verified": True, "scope": SCOPE}
+    return {"status": "ENROLLED", "refresh_verified": True, "scope": SCOPE, "verified_roots":verified_roots}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-file", type=Path, default=os.environ.get("BIZMATH_GOOGLE_DESKTOP_CLIENT"))
     parser.add_argument("--renew", action="store_true")
+    parser.add_argument("--replace-client",action="store_true",help="Replace local desktop client after fresh consent and both folder checks")
+    parser.add_argument("--data-dir",type=Path,default=Path("data"))
     args = parser.parse_args()
     if not args.client_file:
         parser.error("Provide the path to the Desktop Client JSON")
     try:
-        result = enroll(args.client_file, renew=args.renew)
+        folders=json.loads((args.data_dir/"raw/pipeline/config.json").read_bytes()).get("drive_folder_ids",[]) if args.replace_client else ()
+        result = enroll(args.client_file, renew=args.renew,replace_client=args.replace_client,folders=folders)
     except Exception as exc:
         # OAuth exceptions can contain a code, a token response or a callback URL.
         message = (str(exc) if isinstance(exc, EnrollmentError) else

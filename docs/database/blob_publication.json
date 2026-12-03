@@ -1,0 +1,7 @@
+{
+  "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+  "bundle_sha256": "556937448888aa2e3f87dd4f05b931b3afe3d73ca3aebac31e4f9acd99d4317a",
+  "scope": "public PostgreSQL release, backup and schema artifacts",
+  "objects_including_manifest": 16,
+  "bytes": 522410
+}

@@ -34,8 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MAX_SNAPSHOT_BYTES = 2_000_000
 
 
-def connect():
-    from azure.identity import AzureCliCredential
+def connect(containers=CONTAINERS):
+    from azure.identity import AzureCliCredential, ManagedIdentityCredential
     from azure.storage.blob import BlobServiceClient
 
     endpoint = os.environ.get("BIZMATH_AZURE_ACCOUNT_URL", ACCOUNT).rstrip("/")
@@ -47,9 +47,18 @@ def connect():
             if (cli / "az.cmd").is_file():
                 os.environ["PATH"] = str(cli) + os.pathsep + os.environ.get("PATH", "")
                 break
-    service = BlobServiceClient(endpoint, credential=AzureCliCredential(process_timeout=30),
+    identity = os.getenv("BIZMATH_AZURE_AUTH", "cli")
+    if identity == "cli":
+        credential = AzureCliCredential(process_timeout=30)
+    elif identity == "managed-identity":
+        credential = ManagedIdentityCredential(client_id=os.getenv("AZURE_CLIENT_ID") or None)
+    else:
+        raise ValueError("Choose cli or managed-identity for BIZMATH_AZURE_AUTH")
+    if not set(containers) <= set(CONTAINERS):
+        raise ValueError("Container outside the authorized account scope")
+    service = BlobServiceClient(endpoint, credential=credential,
                                 connection_timeout=15, read_timeout=40, retry_total=2)
-    for container in CONTAINERS:
+    for container in containers:
         props = service.get_container_client(container).get_container_properties()
         if props.public_access:
             raise ValueError(f"Container must be private: {container}")

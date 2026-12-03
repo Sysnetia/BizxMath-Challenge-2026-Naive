@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "timestamp": "2026-12-03T14:04:55.233518+00:00",
+    "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+    "server_version": "16.15",
+    "migrations": {
+      "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
+    }
+  },
+  "source_review_sha256": "98f22da7a047b7d4fa9b16761ef6239cc686390e8e48c89f9ac6e3b873e2055d",
+  "sources": [
+    {
+      "source_id": "azure",
+      "provider": "Microsoft Azure / BIZMATH",
+      "mode": "on_approval",
+      "role": "PUBLICATION",
+      "publication_schedule": "On approved release.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "bank_disclosures",
+      "provider": "Issuers and exchanges",
+      "mode": "dependency",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "Issuer release event; exact date or guaranteed calendar not established.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "bank_ocr",
+      "provider": "Issuing banks and receipted team deliveries",
+      "mode": "local_research",
+      "role": "VALIDATION_SOURCE",
+      "publication_schedule": "No verified recurring issuer release timetable for this collection.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "corporate_actions",
+      "provider": "Issuer or exchange",
+      "mode": "dependency",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "Event-driven disclosures.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "gem",
+      "provider": "World Bank",
+      "mode": "scheduled",
+      "role": "PRIMARY_SOURCE",
+      "publication_schedule": "Series-specific; an exact Vietnam release date is not supplied. Local A/Q/M checks every 28/14/7 days.",
+      "last_successful_check": "2026-11-29 02:50:44+00:00",
+      "health": "DELAYED"
+    },
+    {
+      "source_id": "google_drive",
+      "provider": "Team Drive custodian",
+      "mode": "on_approval",
+      "role": "LOCAL_HANDOVER",
+      "publication_schedule": "Changes to a scoped file or version.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "market",
+      "provider": "DNSE / team handover",
+      "mode": "dependency",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "Trading sessions. An approved recurring feed and trading calendar are required.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "norges_fx",
+      "provider": "Norges Bank",
+      "mode": "scheduled",
+      "role": "PRIMARY_SOURCE",
+      "publication_schedule": "Norwegian banking days, normally about 16:00 CET. Local check at 22:15 ICT on eligible weekdays; no fabricated fixing for a holiday.",
+      "last_successful_check": "2026-12-02 15:15:05+00:00",
+      "health": "CURRENT"
+    },
+    {
+      "source_id": "nso_yearbook",
+      "provider": "NSO",
+      "mode": "archive",
+      "role": "FALLBACK_SOURCE",
+      "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+      "last_successful_check": "2026-11-28 04:14:13+00:00",
+      "health": "CURRENT / STALE"
+    },
+    {
+      "source_id": "sbv_1",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_22",
+      "provider": "State Bank of Vietnam",
+      "mode": "archive",
+      "role": "HISTORICAL_REFERENCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_23",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_353",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_354",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_363",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_382",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_403",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "sbv_404",
+      "provider": "State Bank of Vietnam",
+      "mode": "local_research",
+      "role": "BLOCKED_SOURCE",
+      "publication_schedule": "See audited publication frequency by indicator. Scheduled acquisition disabled.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "team_handoff",
+      "provider": "BIZMATH team",
+      "mode": "on_approval",
+      "role": "LOCAL_HANDOVER",
+      "publication_schedule": "Event-driven team commits; optional daily check",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "wb_macro_monitoring",
+      "provider": "World Bank",
+      "mode": "archive",
+      "role": "HISTORICAL_REFERENCE",
+      "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+      "last_successful_check": "2026-11-28 04:14:13+00:00",
+      "health": "UNVERIFIED"
+    },
+    {
+      "source_id": "wb_taking_stock",
+      "provider": "World Bank",
+      "mode": "archive",
+      "role": "HISTORICAL_REFERENCE",
+      "publication_schedule": "New edition retrieval disabled for this series; see per-document publication_frequency in document_catalog.csv.",
+      "last_successful_check": "2026-11-28 04:14:13+00:00",
+      "health": "IRREGULAR"
+    },
+    {
+      "source_id": "wdi",
+      "provider": "World Bank",
+      "mode": "scheduled",
+      "role": "PRIMARY_SOURCE",
+      "publication_schedule": "Series-specific; an exact Vietnam release date is not supplied. Local A/Q/M checks every 28/14/7 days.",
+      "last_successful_check": "2026-11-29 02:50:44+00:00",
+      "health": "CURRENT / DELAYED / STALE"
+    },
+    {
+      "source_id": "wdi_vintages",
+      "provider": "World Bank",
+      "mode": "scheduled",
+      "role": "VALIDATION_SOURCE",
+      "publication_schedule": "Comparison refreshed after 30 days; no exact future edition date verified.",
+      "last_successful_check": null,
+      "health": "UNVERIFIED"
+    }
+  ],
+  "rights_registry": "data/metadata/source_review.json#operational_sources.sources"
+}

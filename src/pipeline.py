@@ -26,7 +26,9 @@ DEPENDENCIES = {
     "drive": ["google_drive"], "financial_inbox": ["bank_ocr", "google_drive"],
     "team_handoff": ["team_handoff"], "financial": ["team_handoff", "bank_disclosures", "market", "corporate_actions"],
     "inventory_excel": ["quality_release"],
-    "platform_database": ["quality_release", "bank_master", "financial_publication"],
+    "platform_database": ["quality_release", "bank_master", "financial", "financial_publication"],
+    "platform_postgres": ["platform_database","rights","quality_release"],
+    "research_database": ["platform_database", "financial", "internal_display_grant"],
     "statement_tables": ["financial_inbox"],
     "statement_pdf_replay": ["financial_catalog"],
     "financial_catalog": ["google_drive"], "drive_oauth": ["google_drive"],
@@ -297,6 +299,12 @@ def execute(args):
     home = data / "raw/pipeline"
     pointer = home / "last_run.json"
     config = summary(home / "config.json")
+    if args.mode == "cloud-release":
+        from .data_collection.cloud_release import run
+        return run(args)
+    if args.mode in {"cloud-check", "cloud-fx"}:
+        from .data_collection.cloud_jobs import run
+        return run(args)
     if args.mode == "platform":
         from .platform_data.etl import sync
         return sync(data, Path(os.environ.get("BIZMATH_DATABASE_PATH") or data / "raw/platform/bizmath.sqlite3"))
@@ -441,11 +449,6 @@ def execute(args):
             approved_release = stage("quality_release", publish)["status"] in {"NO_CHANGE", "UPDATED"}
             if approved_release:
                 stage("inventory_excel", lambda: release.inventory_excel(data, home, config))
-            # The ETL reads the last verified macro release even when new collection failed.
-            from .platform_data.etl import sync as sync_database
-            stage("platform_database", lambda: sync_database(data, Path(os.environ.get("BIZMATH_DATABASE_PATH")
-                                                                      or data / "raw/platform/bizmath.sqlite3")))
-
             def drive():
                 from .data_collection.drive_sync import approved_root, update_scoped
                 folders = config.get("drive_folder_ids", [])
@@ -507,6 +510,43 @@ def execute(args):
                 stage("financial_archive_plan", lambda: financial_archive.transfer(data, save_plan=True))
                 stage("team_handoff", handoff, skip_completed=True)
                 stage("financial", financial)
+            # The ETL reads the last verified macro release even when new collection failed.
+            from .platform_data.etl import sync as sync_database
+            public_db=Path(os.getenv("BIZMATH_DATABASE_PATH") or data/"raw/platform/bizmath-v7.sqlite3")
+            staged=stage("platform_database",lambda: sync_database(data,public_db))
+            if os.getenv("BIZMATH_POSTGRES_WRITE_DSN") or record.get("scheduler_invocation"):
+                def central_release():
+                    if staged["status"] not in {"UPDATED","NO_CHANGE"} or not approved_release:
+                        return {"status":"BLOCKED","reason":"Keep the verified PostgreSQL release until the local quality gate passes"}
+                    if not os.getenv("BIZMATH_POSTGRES_WRITE_DSN"):
+                        return {"status":"BLOCKED","reason":"Scheduled identity has no verified PostgreSQL writer session"}
+                    from .platform_data.postgres_sync import import_snapshot
+                    from .platform_data.db import connection
+                    try:
+                        # The bundled public roster/metadata has a narrower rights scope than the
+                        # operational source inventory. Match both observation receipts before reusing it.
+                        package=Path(__file__).resolve().parents[1]/"data"
+                        receipt=summary(package/"metadata/azure_publication.json")
+                        with connection(public_db,readonly=True) as db:
+                            row=db.execute("SELECT inputs_json FROM releases ORDER BY seq DESC LIMIT 1").fetchone()
+                            inputs=json.loads(row[0])
+                        if all(inputs.get(v["path"].removeprefix("data/"))==v["sha256"] for v in receipt["views"].values()):
+                            bundle_db=data/"raw/platform/published-staging.sqlite3"
+                            sync_database(package,bundle_db)
+                            return import_snapshot(os.environ["BIZMATH_POSTGRES_WRITE_DSN"],bundle_db,package,target="cloud")
+                        return import_snapshot(os.environ["BIZMATH_POSTGRES_WRITE_DSN"],public_db,data,target="cloud")
+                    except (ValueError,OSError) as exc:
+                        return {"status":"REVIEW_REQUIRED","reason":"Publication evidence requires review: "+type(exc).__name__}
+                    except Exception as exc:
+                        return {"status":"FAILED","reason":"PostgreSQL release failed: "+type(exc).__name__}
+                stage("platform_postgres",central_release)
+            grant = data / "raw/financials/internal_display_grant.json"
+            from .platform_data.private_store import DB_NAME
+            private_db = data / "raw/platform" / DB_NAME
+            if grant.is_file() or private_db.is_file():
+                from .platform_data.research import sync as sync_research
+                stage("research_database", lambda: sync_research(data, private_db))
+            if mode not in ("rebuild", "reconcile"):
                 def scheduled_sync():
                     plan_id = config.get("azure_approved_snapshot")
                     if not plan_id:
@@ -545,7 +585,8 @@ def execute(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("daily", "update", "backfill", "rebuild", "resume", "reconcile",
-                                         "validate", "status", "sync-azure", "platform"))
+                                         "validate", "status", "sync-azure", "platform", "cloud-check", "cloud-fx",
+                                         "cloud-release"))
     parser.add_argument("--data-dir", type=Path, default=macro.DATA)
     parser.add_argument("--request-budget", type=int)
     parser.add_argument("--published-snapshot", action="store_true")
@@ -556,6 +597,8 @@ def main(argv=None):
     parser.add_argument("--reuse-dir", type=Path, help="Reuse files from a verified earlier restore")
     parser.add_argument("--cost-reviewed", action="store_true")
     parser.add_argument("--max-bytes", type=int, default=64 * 1024 ** 2)
+    parser.add_argument("--candidate-release", help="Approved public PostgreSQL release SHA-256")
+    parser.add_argument("--expected-release", help="Approved predecessor SHA-256 for cloud-release")
     args = parser.parse_args(argv)
     if (args.request_budget is not None and args.request_budget < 0) or args.max_bytes < 0:
         parser.error("Budgets must be nonnegative")
@@ -565,7 +608,7 @@ def main(argv=None):
         print(json.dumps({"status": "FAILED", "reason": str(exc)}, ensure_ascii=True), file=sys.stderr)
         return 1
     print(json.dumps(result, default=str, ensure_ascii=True, indent=2))
-    return int(result.get("status") == "FAILED")
+    return int(result.get("status") == "FAILED" or (args.mode == "cloud-release" and result.get("status") == "BLOCKED"))
 
 
 if __name__ == "__main__":
