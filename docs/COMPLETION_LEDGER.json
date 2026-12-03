@@ -149,7 +149,7 @@
       ],
       "verification_date": "2026-12-04",
       "merge_status": "pending",
-      "remaining_blocker": "In-database scheduled canary verified. Eight-input promotion package incomplete (5 match, 2 absent, 1 differs); approve exact candidate, predecessor, data access and cloud promotion before Windows cutover.",
+      "remaining_blocker": "Next eligible fixing, production role installation and exact-object grants are required for a real cloud promotion; Windows remains primary.",
       "candidate_monthly_usd": {
         "github_with_independent_lease_cleanup_at_10_or_15_minutes": [
           2.01,
@@ -532,9 +532,9 @@
     {
       "task_id": "designer-workspace",
       "description": "Clean Windows startup, five public UI screens and design handover",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "A clean Python profile opens the public release without credentials; five routes fit 390 and 1280 CSS pixels; images contain public views only.",
-      "verified_commit": null,
+      "verified_commit": "8526992125585cc4d332072e76aebec4f37b0f5a",
       "evidence_location": [
         "docs/DESIGN_HANDOVER.md",
         "docs/design/",
@@ -542,13 +542,35 @@
         "docs/HANDOVER.md"
       ],
       "test_run_id": [
-        47161649366
+        47161649366,
+        47162312387
       ],
       "input_version": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
       "schema_version": 3,
       "dependencies": [],
       "verification_date": "2026-12-04",
-      "merge_status": "Launcher on main in PR 29; screens and width regression verified locally",
+      "merge_status": "main via PRs 29 and 30",
+      "remaining_blocker": null
+    },
+    {
+      "task_id": "postgres-fx-worker-v1",
+      "description": "Eight-input FX package and transactional PostgreSQL worker",
+      "status": "VERIFIED",
+      "acceptance_criteria": "Replay the December 2–3 public releases using PG16; validate pin, schema, provenance, row fingerprints, rollback, concurrency, idempotency and revisions",
+      "verified_commit": null,
+      "evidence_location": [
+        "docs/DATABASE_HANDOVER.md",
+        "scripts/postgres_fx_worker_v1.sql",
+        "tests/test_postgres_fx_worker.py"
+      ],
+      "test_run_id": [],
+      "input_version": "40f9dabcf388b95e0e73366df0912f35b8c2e83d330a68b18fbc495aebb194f1",
+      "schema_version": 1,
+      "dependencies": [
+        "1b"
+      ],
+      "verification_date": "2026-12-04",
+      "merge_status": "Implementation and local PostgreSQL tests verified; production deployment pending separately",
       "remaining_blocker": null
     }
   ]
