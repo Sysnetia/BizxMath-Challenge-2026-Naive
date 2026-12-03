@@ -2,7 +2,9 @@
 
 ## Vận hành V7
 
-Trên máy vận hành đã cấu hình, mở **BIZMATH.bat**. Bản công khai dùng reader trên Azure. Bản nội bộ dùng snapshot công khai và database nghiên cứu cùng máy. Các lệnh bên dưới chạy từ thư mục repo. Dùng Python 3.12, cài `requirements-platform.txt`, `requirements-postgres.txt` cho PostgreSQL và `requirements-azure.txt` cho Blob. Công cụ sao lưu cần `pg_dump` và `pg_restore` tương thích PostgreSQL 16. `requirements-db-tools.txt` bổ sung công cụ tạo tài liệu.
+Từ checkout Windows có Python 3.12, mở **BIZMATH.bat**. Máy mới dùng dữ liệu công khai trong checkout để dựng SQLite. Khi thiếu thư viện, launcher tạo `.venv` trong checkout và dùng pip cài `requirements-platform.txt`. Lần cài cần quyền ghi checkout và truy cập kho gói. Nếu dùng `BIZMATH_PYTHON`, người vận hành cài các phụ thuộc vào đúng interpreter đã chọn. Trên máy đã cấu hình, bản công khai dùng reader Azure; muốn dùng SQLite, chạy `.\BIZMATH.bat --database offline`. Bản nội bộ dùng snapshot công khai và database nghiên cứu cùng máy.
+
+Các lệnh bên dưới chạy từ thư mục repo. Cài thêm `requirements-postgres.txt` cho PostgreSQL và `requirements-azure.txt` cho Blob. Công cụ sao lưu cần `pg_dump` và `pg_restore` tương thích PostgreSQL 16. `requirements-db-tools.txt` bổ sung công cụ tạo tài liệu.
 
 ```powershell
 .\scripts\platform.ps1 start

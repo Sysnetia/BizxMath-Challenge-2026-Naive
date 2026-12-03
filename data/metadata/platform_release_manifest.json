@@ -4,8 +4,8 @@
   "azure_macro_snapshot": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8",
   "files": {
     "BIZMATH.bat": {
-      "sha256": "df75fe3ce3b0be9327f91a3947925467a5e6c05de69097663f80f01c196470e9",
-      "bytes": 124,
+      "sha256": "03048464d149b7a9cec03a3ade0274b0a7574f9ff5f55e4faf3945156545e86a",
+      "bytes": 208,
       "mode": "text-lf"
     },
     "LICENSE": {
@@ -119,8 +119,8 @@
       "mode": "text-lf"
     },
     "scripts/platform.ps1": {
-      "sha256": "24037980bf921f4bbfb42e06b56d84a6f229f451c7f513b8a57e41e936605e1f",
-      "bytes": 1401,
+      "sha256": "0ebbd5ba8db58adfd4698a4dd019fd5d26b9b27f2a6e74330c9dcec8aabb20a8",
+      "bytes": 3069,
       "mode": "text-lf"
     },
     "src/__init__.py": {
