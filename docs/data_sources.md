@@ -22,7 +22,7 @@ python -m unittest discover -s tests -v
 - `daily --reports` xét các nguồn đến hạn lúc khởi động và 22:15 giờ Việt Nam khi máy và tiến trình local đang chạy. Norges Bank công bố tỷ giá khoảng 16:00 CET ngày làm việc và nghỉ 24/12. BIZMATH dùng cửa sổ 22:15 ICT quanh năm, kiểm tra từ thứ Hai đến thứ Sáu trừ 24/12 và đối chiếu 14 ngày chồng lấn. Một lần chạy thủ công buổi sáng vẫn cho phép lượt kiểm tra sau công bố cùng ngày. Ngày lễ khác có thể trả dữ liệu cũ. [FAQ tỷ giá Norges Bank](https://www.norges-bank.no/en/topics/statistics/exchange_rates/valutakursar-faq)
 - GEM cập nhật cơ sở dữ liệu hằng ngày, WDI có các đợt cập nhật theo quý. Hai nhà cung cấp chưa ấn định ngày phát hành riêng cho từng chuỗi Việt Nam trong các tài liệu đã đối chiếu. Khoảng kiểm tra local của BIZMATH là 7 ngày cho GEM tháng, 14 ngày cho GEM quý và 28 ngày cho WDI năm. Các ấn bản niên giám NSO, Taking Stock và Macro Monitoring đã thu được giữ để đọc và tái lập tại local. Đã dừng khám phá và tải ấn bản mới từ các luồng PDF này. Tác vụ NHNN chỉ được bật theo quyền của từng bộ. [Registry báo cáo](../data/metadata/report_sources.json)
 
-Trên máy vận hành, Windows Task Scheduler chạy tác vụ `BIZMATH-Macro-Update` lúc 22:15 giờ Việt Nam. Lệnh là `pythonw -B -m src.data_collection.macro_collector update --reports --scheduled` từ gốc repo. Máy cần hoạt động, có mạng, người dùng đã đăng nhập và đáp ứng điều kiện nguồn điện của tác vụ. Windows được cấu hình chạy bù khi có thể. Tác vụ chỉ thu thập local cho các nguồn đủ quyền và đến hạn. Trên máy đã đăng ký, dùng một mình tác vụ này để tránh chạy song song với lệnh `daily`. Xem lần chạy kế tiếp và kết quả lần trước bằng `Get-ScheduledTaskInfo -TaskName BIZMATH-Macro-Update`.
+Trên máy vận hành, Windows Task Scheduler chạy tác vụ `BIZMATH-Macro-Update` lúc 22:15 giờ Việt Nam. Action gọi `scripts/run_pipeline.ps1`, dùng cùng entrypoint `python -B -m src.pipeline daily`. [Hướng dẫn vận hành và phục hồi](pipeline.md) Máy cần hoạt động, có mạng, người dùng đã đăng nhập và đáp ứng điều kiện nguồn điện của tác vụ. Windows được cấu hình chạy bù khi có thể. Tác vụ kiểm tra nguồn đủ quyền và đến hạn, giữ kết quả nghiên cứu local và chỉ gửi Azure khi cấu hình có phê duyệt cho đúng manifest. Trên máy đã đăng ký, dùng một mình tác vụ này để tránh chạy song song với lệnh `daily`. Xem lần chạy kế tiếp và kết quả lần trước bằng `Get-ScheduledTaskInfo -TaskName BIZMATH-Macro-Update`.
 
 Kho giữ một bản gốc theo SHA-256, các cửa sổ và snapshot trỏ tới bản gốc. Bản Excel inventory phục vụ review local và có thể xuất lại từ CSV sau restore. Kho raw và bằng chứng kiểm toán được quản lý trên máy vận hành. [Độ phủ lịch sử](../data/metadata/historical_coverage.csv)
 
@@ -80,7 +80,7 @@ release = json.loads(Path("data/metadata/azure_publication.json").read_bytes())
 data = Path("../restored-production") / release["snapshot_sha256"] / "data"
 rows = list(read_mvp_observations(data))
 assert len(rows) == release["views"]["mvp"]["observations"]
-credit = list(read_mvp_observations(data, code="nso_yb_credit_stock_eoy_a"))
+fx = list(read_mvp_observations(data, code="usd_vnd_norges_cross_mid_d"))
 ```
 
 Để lọc theo nhóm chỉ tiêu, nguồn, đơn vị, tần suất, trạng thái kiểm định hoặc khoảng ngày, dùng giao diện chung dưới đây. `start` và `end` bao gồm hai biên, tính theo ngày cuối kỳ quan sát. Với dữ liệu PDF, bộ lọc nguồn tra nhà xuất bản qua mã và phiên bản trong catalog. Có thể chọn `layer="supporting"` để tra cứu lịch sử.
@@ -89,7 +89,7 @@ credit = list(read_mvp_observations(data, code="nso_yb_credit_stock_eoy_a"))
 from src.data_collection.sustainability import read_published_observations
 
 credit = list(read_published_observations(
-    data, layer="mvp", code="nso_yb_credit_stock_eoy_a", scope="banking_system",
+    data, layer="supporting", code="nso_yb_credit_stock_eoy_a", scope="banking_system",
     frequency="A", source="NSO", validation_status="validated",
     start="2020-01-01", end="2025-12-31",
 ))

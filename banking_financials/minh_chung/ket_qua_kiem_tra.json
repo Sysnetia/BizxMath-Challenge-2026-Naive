@@ -1,0 +1,17 @@
+{
+  "workbook_nguon": "BCTC_27_ma_cap_nhat_3_4 (1).xlsx",
+  "sha256_workbook_nguon": "d9833cd54dc74d2fa91c3074590714f359a481f52507ffe9d17164dcde37214c",
+  "sha256_code_goc": "f009daf8953e70fb56a256ab20e0db6e372cce3cf8be63b59ee31fdd77eb5e9a",
+  "sha256_code_tich_hop": "ae5d22bb5ba9c357823037c690fd9e228597b6f7841861cd10e67c976c3ff71d",
+  "sha256_workbook_hieu_chinh": "e6671715fa96e4ace48db47d6c420c0afd30e958c289969caa61786f152e8764",
+  "ban_chot_cu_khop_workbook_nguon": true,
+  "tra_cuu_khop": true,
+  "so_o_thay_doi": 31,
+  "so_o_theo_ma_nam": {
+    "PGB 2023": 4,
+    "SHB 2024": 4,
+    "SSB 2016": 9,
+    "BID 2020": 14
+  },
+  "csv_tai_tao_khop_ban_truoc": true
+}

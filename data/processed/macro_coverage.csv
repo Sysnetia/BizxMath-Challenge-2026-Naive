@@ -1,11 +1,11 @@
 code,frequency,first_period,last_period,observations,calendar,unobserved_closed_periods
 banking_npl_gross_pct_a,A,2008,2024,17,closed_periods,2025
 broad_money_vnd_a,A,1992,2022,30,closed_periods,1994 2023 2024 2025
-cpi_growth_mom_nsa_m,M,1993-01,2026-07,403,closed_periods,2026-08 2026-09 2026-10
-cpi_growth_yoy_nsa_m,M,1993-12,2026-07,392,closed_periods,2026-08 2026-09 2026-10
-cpi_growth_yoy_sa_m,M,1993-12,2026-07,392,closed_periods,2026-08 2026-09 2026-10
+cpi_growth_mom_nsa_m,M,1993-01,2026-07,403,closed_periods,2026-08 2026-09 2026-10 2026-11
+cpi_growth_yoy_nsa_m,M,1993-12,2026-07,392,closed_periods,2026-08 2026-09 2026-10 2026-11
+cpi_growth_yoy_sa_m,M,1993-12,2026-07,392,closed_periods,2026-08 2026-09 2026-10 2026-11
 cpi_index_2010_a,A,1995,2025,31,closed_periods,
-cpi_index_nsa_m,M,1992-12,2026-07,404,closed_periods,2026-08 2026-09 2026-10
+cpi_index_nsa_m,M,1992-12,2026-07,404,closed_periods,2026-08 2026-09 2026-10 2026-11
 deposit_interest_rate_a,A,1993,2023,28,closed_periods,1994 1995 1996 2024 2025
 gdp_nominal_vnd_a,A,1985,2025,41,closed_periods,
 gdp_real_growth_yoy_a,A,1985,2025,41,closed_periods,
@@ -14,10 +14,10 @@ gdp_real_sa_million_vnd_q,Q,1990-Q4,2026-Q2,143,closed_periods,2026-Q3
 gdp_real_vnd_a,A,1984,2025,42,closed_periods,
 inflation_cpi_annual_a,A,1996,2025,30,closed_periods,
 lending_interest_rate_a,A,1993,2023,29,closed_periods,1994 1995 2024 2025
-merchandise_exports_fob_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-08 2026-09 2026-10
+merchandise_exports_fob_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-08 2026-09 2026-10 2026-11
 merchandise_exports_usd_a,A,1960,2025,66,closed_periods,
-merchandise_imports_cif_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-08 2026-09 2026-10
+merchandise_imports_cif_million_usd_m,M,1990-01,2026-07,439,closed_periods,2026-08 2026-09 2026-10 2026-11
 merchandise_imports_usd_a,A,1960,2025,66,closed_periods,
-usd_vnd_norges_cross_mid_d,D,2021-01-04,2026-11-27,1489,dates_with_either_source_leg_since_first_pair,
+usd_vnd_norges_cross_mid_d,D,2021-01-04,2026-12-02,1492,dates_with_either_source_leg_since_first_pair,
 usd_vnd_official_avg_a,A,1983,2024,40,closed_periods,1984 1985 2025
-usd_vnd_official_avg_m,M,1987-01,2026-08,476,closed_periods,2026-09 2026-10
+usd_vnd_official_avg_m,M,1987-01,2026-08,476,closed_periods,2026-09 2026-10 2026-11

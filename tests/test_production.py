@@ -22,6 +22,8 @@ class ProductionTest(unittest.TestCase):
         self.assertFalse(due("2026-11-27T16:15:00+00:00", "2026-11-27T15:15:00+00:00"))
         self.assertFalse(due("2026-11-28T15:15:00+00:00", None))
         self.assertFalse(due("2026-12-24T15:15:00+00:00", None))
+        self.assertFalse(due("2026-12-25T15:15:00+00:00", None))
+        self.assertFalse(due("2027-03-26T15:15:00+00:00", None))
         self.assertTrue(due("2026-11-30T15:15:00+00:00"))
 
     def test_month_quarter_and_year_polls_follow_their_own_intervals(self):

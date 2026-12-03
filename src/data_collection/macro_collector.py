@@ -191,7 +191,9 @@ def scheduled_api_due(series, now, last_check):
     local = now.astimezone(VIETNAM_TZ)
     previous = datetime.fromisoformat(last_check).astimezone(VIETNAM_TZ) if last_check else None
     if series["code"] == norges_fx.SPEC["code"]:
-        if local.weekday() >= 5 or (local.month, local.day) == (12, 24):
+        fixed_closures = {(1, 1), (5, 1), (5, 17), (12, 24), (12, 25), (12, 26)}
+        if (local.weekday() >= 5 or (local.month, local.day) in fixed_closures
+                or local.date().isoformat() in series.get("exceptional_market_closures", ())):
             return False
         slot = evening_check(local)
         return local >= slot and (previous is None or previous < slot)
@@ -208,7 +210,19 @@ def note_new_release(state, previous_period, latest_period, stamp):
         stats.update(last=day, days=stats["days"] + 1)
 
 
-def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled=False):
+def observation_change(old, new):
+    """Classify a normalized key while keeping equivalent source vintages stable."""
+    if new is None:
+        return "WITHDRAWN" if old is not None else None
+    if old is None:
+        return "ADDED"
+    if Decimal(old["value"]) != Decimal(new["value"]) or any(old[k] != new[k] for k in FIELDS if k not in
+            ("value", "raw_sha256", "updated_at", "source_url", "retrieved_at")):
+        return "REVISED"
+    return None
+
+
+def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled=False, selected_codes=None):
     """Return a mapping of failed indicators. Successful series remain available."""
     data_dir = Path(data_dir)
     raw = data_dir / "raw/macro"
@@ -225,6 +239,10 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
     codes = set(versions)
     if not codes or len(codes) != len(adapters):
         raise ValueError("Source registry is empty or contains duplicate indicator codes")
+    selected = codes if selected_codes is None else set(selected_codes)
+    if not selected or selected - codes:
+        raise ValueError(f"Unknown or empty API series selection: {sorted(selected - codes)}")
+    selected = selected | {s["code"] for s, _ in adapters if s.get("parent_code") in selected}
     with writer_lock(raw / "writer.lock"):
         archive = archive or Archive(raw)
         history = api_history.History(archive, today, start_year=START) if production_adapters else None
@@ -232,6 +250,7 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
         state_file = raw / "series_state.json"
         state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
         rows = {code: {} for code in codes}
+        old_parser = set()
         if output.exists():
             # Migrate a historical checkout by rebuilding from upstream. Its observations
             # are preserved in data/legacy and cannot seed the production cache.
@@ -248,22 +267,22 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
         if output_is_current:
             for row in read_observations(data_dir):
                 code, period = row["code"], row["period"]
-                if code in codes and row.get("parser_version") == versions[code]:
+                if code in codes:
+                    if row.get("parser_version") != versions[code]:
+                        old_parser.add(code)
                     if period in rows[code]:
                         raise ValueError(f"Duplicate key in published dataset: {code}, {period}")
                     rows[code][period] = row
         errors = {}
+        changed_parents = set()
         archived = {p.name for p in (raw / "objects").glob("*")}
         for series, fetch in adapters:
             code = series["code"]
+            if code not in selected:
+                continue
             checked = state.setdefault(code, {})
             if history:
                 checked["poll_interval_days"] = POLL_DAYS[series["frequency"]]
-            if history and mode == "update" and scheduled and not scheduled_api_due(
-                    series, now, checked.get("last_check")):
-                checked["update_result"] = "NOT_DUE"
-                continue
-            checked["last_attempt"] = stamp
             last = checked.get("last_full")
             if series["rights_status"] != "commercial_with_attribution":
                 errors[code] = "Unapproved production source"
@@ -271,12 +290,26 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
                 logging.error("%s: %s", code, errors[code])
                 rows[code].clear()
                 continue
+            if history and mode == "update" and (not checked.get("history_extent") or code in old_parser):
+                errors[code] = "Explicit backfill is required to initialize or migrate this series"
+                checked.update(update_result="REVIEW_REQUIRED", error=errors[code], last_attempt=stamp)
+                continue
+            parent = series.get("parent_code")
+            if parent in errors:
+                errors[code] = f"Pending successful acquisition and validation of parent {parent}"
+                checked.update(update_result="FAILED", error=errors[code], last_attempt=stamp)
+                continue
+            if history and mode == "update" and scheduled and parent not in changed_parents and not scheduled_api_due(
+                    series, now, checked.get("last_check")):
+                checked["update_result"] = "NOT_DUE"
+                continue
+            checked["last_attempt"] = stamp
             full = (mode == "backfill" or not last or not rows[code]
                     or (series.get("extraction_method") == "api_cross_rate"
                         and "missing_pair_dates" not in state.get(code, {}))
                     or today - date.fromisoformat(last) >= timedelta(days=30))
             if history:
-                full = mode == "backfill" or not rows[code] or not checked.get("history_extent")
+                full = mode == "backfill"
             start = START if full else max(START, today.year - 2)
             urls = {}
 
@@ -296,8 +329,13 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
                     different_vintage = (prior_edition and proof.get("source_edition") != prior_edition
                                          and last and today - date.fromisoformat(last) >= timedelta(days=30))
                     if not full and (gap or different_vintage):
-                        full = True
-                        batches, proof = history.collect(series, full)
+                        # A new database edition is not evidence that every past
+                        # value changed. Keep the overlap and queue deep replay.
+                        checked["pending_reconciliation"] = {
+                            "reason": "gap_before_overlap" if gap else "publisher_vintage_changed",
+                            "previous_axis": old_axis, "latest_axis": proof["axis_last"],
+                            "source_edition": proof.get("source_edition"), "detected_at": stamp,
+                        }
                     changes = {}
                     if not batches:
                         raise ValueError("Source returned no periods")
@@ -331,20 +369,20 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
             prior_latest = max(rows[code], default="")
             for period, new in changes.items():
                 old = rows[code].get(period)
-                if new is None:
-                    if old:
-                        del rows[code][period]
-                        revised += 1
-                        withdrawn += 1
-                elif old is None or any(
-                    old[k] != new[k] for k in FIELDS if k not in ("raw_sha256", "updated_at", "source_url", "retrieved_at")
-                ):
+                change = observation_change(old, new)
+                if change == "WITHDRAWN":
+                    del rows[code][period]
+                    revised += 1
+                    withdrawn += 1
+                elif change:
                     rows[code][period] = new
                     revised += 1
-                    added += old is None
-                elif urls and not set(old["raw_sha256"].split()).issubset(archived):
+                    added += change == "ADDED"
+                elif old and urls and not set(old["raw_sha256"].split()).issubset(archived):
                     # A checkout can include the public CSV without its local raw archive.
                     rows[code][period] = {**new, "updated_at": old["updated_at"]}
+            if revised:
+                changed_parents.add(code)
             checked.update(last_full=today.isoformat() if full else last, last_check=stamp,
                            last_successful_extraction=stamp, consecutive_failed_updates=0, error="",
                            update_result="UPDATED" if revised else "NO_NEW_DATA",
@@ -359,6 +397,7 @@ def run(mode, data_dir=DATA, *, adapters=None, archive=None, now=None, scheduled
                     checked["last_changed_at"] = stamp
                 if full:
                     checked["history_extent"] = proof
+                    checked.pop("pending_reconciliation", None)
                 elif "history_extent" in checked:
                     checked["last_incremental"] = proof
                 if rows[code]:
@@ -391,6 +430,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("backfill", "update", "daily"))
     parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--code", action="append", help="Collect only this API series and its derived children (repeatable)")
     parser.add_argument("--reports", action="store_true", help="Also update the report archive")
     parser.add_argument("--sbv", action="store_true", help="Poll only authorized and initialized SBV staging datasets")
     parser.add_argument("--reports-not-due", action="store_true", help=argparse.SUPPRESS)
@@ -408,6 +448,8 @@ def main():
     if args.azure == "push" and not args.cost_reviewed:
         parser.error("Azure push requires --cost-reviewed after reviewing the budget and plan")
     options = ["--data-dir", str(args.data_dir.resolve())]
+    for code in args.code or []:
+        options.extend(["--code", code])
     if args.sbv:
         if args.mode == "backfill":
             parser.error("SBV backfill needs explicit date bounds via sbv_export")
@@ -419,7 +461,7 @@ def main():
     if args.cost_reviewed:
         options.append("--cost-reviewed")
     if args.mode != "daily":
-        failed = bool(run(args.mode, args.data_dir, scheduled=args.scheduled))
+        failed = bool(run(args.mode, args.data_dir, scheduled=args.scheduled, selected_codes=args.code))
         if args.sbv:
             from .sbv_export import scheduled_updates
             try:

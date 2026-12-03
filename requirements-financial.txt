@@ -1,0 +1,5 @@
+# Local bank-team handoff, statement reconciliation and valuation replay.
+numpy==2.2.6
+pandas==2.3.3
+openpyxl==3.1.5
+requests>=2.32,<3

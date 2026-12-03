@@ -1,0 +1,27 @@
+symbol,start_date,end_date,outstanding_shares,share_basis_source,share_basis_method
+VCB,2026-03-28,2026-12-01,8355675094.0,https://portal.vietcombank.com.vn/VCBDigital/2025/BCTN/pdf/vi/VN_BCTN_Full.pdf | https://vsdc.vn/vi/s-detail/63,issuer_and_vsdc
+ACB,2024-03-08,2024-05-30,3884050358.0,https://acb.com.vn/acbwebsite/files/BCTN_2024.pdf | https://vsdc.vn/vi/s-detail/9,issuer_and_vsdc
+ACB,2024-05-31,2024-06-16,,https://www.bsc.com.vn/lich-su-kien/ACB_20240603_CASH_DIV/,exright_pending_issuance_confirmation
+ACB,2024-06-17,2024-12-31,4466657912.0,https://acb.com.vn/acbwebsite/files/BCTN_2024.pdf | https://vsdc.vn/vi/s-detail/9,issuer_and_vsdc
+TCB,2024-03-29,2024-06-19,3522510811.0,https://techcombank.com/content/dam/techcombank/public-site/vi/listviewdocument/TCB-AR-VN-2023-21ec5bc1bd.pdf | https://vsdc.vn/vi/ad/171880,issuer_and_vsdc
+TCB,2024-06-20,2024-07-04,,https://vsdc.vn/vi/ad/171880,exright_pending_issuance_confirmation
+TCB,2024-07-05,2024-12-23,7045021622.0,https://vsdc.vn/vi/s-detail/4552,issuer_and_vsdc
+TCB,2024-12-26,2024-12-31,7064851739.0,https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf | https://vsdc.vn/vi/ad1/177993,issuer_and_vsdc
+STB,2026-03-28,2026-12-01,1885215716.0,https://staticfile.hsx.vn/Uploads/UploadDocuments/2454019/20260416%20-%20STB%20-%20Bao%20cao%20thuong%20nien%202025%20%28VI%29.pdf | https://vsdc.vn/en/s-detail/701 | https://bc.bsc.com.vn/cong-ty/tong-quan/STB,issuer_and_vsdc
+BID,2021-03-08,2021-12-22,4022018040.0,https://bidv.com.vn/wps/wcm/connect/38137b08-0747-483f-bdc1-58a4d79826da/BIDV%202020%20Bao%20cao%20thuong%20nien.Final.pdf?MOD=AJPERES | https://vsdc.vn/vi/ad/146631,issuer_and_vsdc
+SHB,2026-08-18,2026-12-01,5343703838.0,https://staticfile.hsx.vn/Uploads/UploadDocuments/2490095/20260818%20-%20Thong%20bao%20thay%20doi%20HMCB%20CW_CBTT.pdf | https://www.tcbs.com.vn/wp-content/uploads/2026/11/20261123-SHB.7M.1.TCBS_.03-Ban-cao-bach-chao-ban-CW-1.pdf#page=37,exchange_and_prospectus_after_cash_raise
+TCB,2025-01-01,2025-08-25,7064851739.0,https://techcombank.com/content/dam/techcombank/public-site/documents/bao-cao-thuong-nien-nam-2024-vie.pdf | https://vsdc.vn/vi/s-detail/4552,issuer_and_vsdc
+TCB,2025-08-26,2026-10-28,7086240414.0,https://techcombank.com/content/dam/techcombank/public-site/documents/vie-tcb-annual-report-2025.pdf | https://vsdc.vn/vi/ad/186632,issuer_and_vsdc
+TCB,2026-10-29,2026-11-09,,https://vsdc.vn/vi/ad/201641 | https://vietnambiz.vn/techcombank-chot-quyen-tra-co-tuc-50-vao-ngay-3010-2026102021853179.htm,exright_pending_issuance_confirmation
+TCB,2026-11-10,2026-12-01,10629355539.0,https://nmquan.vn/data/ma/TCB/cong-bo/274207783-bao-cao-ket-qua-dot-phat-hanh-co-phieu-de-tra-co-tuc | https://24hmoney.vn/news/tcb-phat-hanh-hon-3-54-ty-co-phieu-tra-co-tuc-c86a2856671.html,issuer_filing_result
+ACB,2025-01-01,2025-05-22,4466657912.0,https://acb.com.vn/acbwebsite/files/BCTN_2024.pdf | https://vsdc.vn/vi/ad/182839,issuer_and_vsdc
+ACB,2025-05-23,2025-06-17,,https://vsdc.vn/vi/ad/182839,exright_pending_issuance_confirmation
+ACB,2025-06-18,2026-06-14,5136656599.0,https://acb.com.vn/acbwebsite/files/BCTN%202025.pdf | https://vsdc.vn/vi/ad/184108,issuer_and_vsdc
+ACB,2026-06-15,2026-06-28,,https://vsdc.vn/vi/ad/196524,exright_pending_issuance_confirmation
+ACB,2026-06-29,2026-12-01,5804421957.0,https://vsdc.vn/vi/ad/197472 | https://staticfile.hsx.vn/Uploads/UploadDocuments/2480285/20260717%20-%20Thong%20bao%20thay%20doi%20DSCKCS_CBTT.pdf,vsdc_and_exchange
+HDB,2026-04-01,2026-10-08,5005276323.0,https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/HDB_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf | https://static2.vietstock.vn/vietstock/2026/4/24/20260424___thong_bao_thay_doi_dsckcs_cbtt.pdf,issuer_and_exchange
+HDB,2026-10-09,2026-10-29,,https://vsdc.vn/vi/s-detail/6218,exright_pending_issuance_confirmation
+HDB,2026-10-30,2026-12-01,6506859219.0,https://vsdc.vn/vi/ad/202038 | https://cafef.vn/du-lieu/hose/hdb-ngan-hang-tmcp-phat-trien-tp-ho-chi-minh.chn,issuer_result_and_vsdc
+MBB,2026-03-11,2026-08-10,8054999909.0,https://www.mbbank.com.vn/nha-dau-tu/thong-bao/bao-cao-tai-chinh-kiem-toan-rieng-le-va-hop-nhat-nam-2025-2026-3-10-16-40-6 | https://static2.vietstock.vn/vietstock/2026/4/24/20260424___thong_bao_thay_doi_dsckcs_cbtt.pdf,issuer_and_exchange
+MBB,2026-10-21,2026-12-01,10068749885.0,https://vsdc.vn/vi/s-detail/1908 | https://static2.vietstock.vn/vietstock/2026/10/30/20261030___mbb___bao_cao_tai_chinh_hop_nhat_q3_2026.pdf,vsdc_confirmed_new_share_basis
+SHB,2026-04-01,2026-04-02,4593703838.0,https://www.shb.com.vn/wp-content/uploads/2026/04/260420_SHB_BCTN_2025_view.pdf | https://vsdc.vn/vi/s-detail/43,issuer_before_rights_issue

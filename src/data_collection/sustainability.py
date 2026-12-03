@@ -144,7 +144,10 @@ def summarize(code, rows, spec, cov, runtime, today, report_not_due=False, editi
     return row
 
 
-def classification(data, today, report_not_due=False, *, runtime=None):
+ARCHIVE_EVIDENCE = " Archived acquisition; supporting use only."
+
+
+def classification(data, today, report_not_due=False, *, runtime=None, archived_supporting=True):
     specs = indicator_catalog()
     by_code = defaultdict(list)
     if (data / "processed/macro_observations.csv").exists():
@@ -187,6 +190,8 @@ def classification(data, today, report_not_due=False, *, runtime=None):
     if state is None:
         state = read_state(data / "raw/macro/series_state.json")
         state.update(read_state(data / "raw/reports/series_state.json"))
+    yearbook_config = read_state(DATA / "metadata/report_sources.json").get("nso_yearbook", {})
+    retired_yearbook = not yearbook_config.get("collect_new_editions")
     summary = []
     partitions = {"mvp": [], "supporting": []}
     for code in sorted(set(cov) | set(by_code) | ({MONITOR_CREDIT} & state.keys())):
@@ -203,6 +208,9 @@ def classification(data, today, report_not_due=False, *, runtime=None):
                 str(y) for y in range(int(min(periods)), today.year) if str(y) not in periods)}
         audit = summarize(code, rows, spec, cov.get(code, {}), state.get(code, {}),
                           today, report_not_due, editions[code])
+        if rows and spec.get("yearbook") and archived_supporting and retired_yearbook:
+            audit["dataset"] = "supporting"
+            audit["evidence"] += ARCHIVE_EVIDENCE
         summary.append(audit)
         if rows:
             partitions[audit["dataset"]].extend({**r, "sustainability_status": audit["sustainability_status"]}
@@ -234,7 +242,9 @@ def read_published_observations(data=DATA, *, layer="mvp", code=None, scope=None
     filters = {"code": code, "scope": scope, "frequency": frequency, "unit": unit,
                "validation_status": validation_status}
     publishers = None
-    with (Path(data) / f"processed/{layer}_observations.csv").open(encoding="utf8", newline="") as stream:
+    from .pipeline_release import view_paths
+    table, catalog = view_paths(Path(data), f"processed/{layer}_observations.csv", "metadata/document_catalog.csv")
+    with table.open(encoding="utf8", newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames or ()) != OUTPUT_FIELDS:
             raise ValueError(f"Unexpected {layer} schema")
@@ -246,7 +256,7 @@ def read_published_observations(data=DATA, *, layer="mvp", code=None, scope=None
                 if not publisher and row["document_id"]:
                     if publishers is None:
                         publishers = {(d["document_id"], d["version"]): d["publisher"]
-                                      for d in read_csv(Path(data) / "metadata/document_catalog.csv")}
+                                      for d in read_csv(catalog)}
                     publisher = publishers.get((row["document_id"], row["document_version"]))
                 if publisher != source:
                     continue
@@ -279,14 +289,18 @@ def published_runtime(rows):
     return runtime
 
 
-def verify_partition(data, *, runtime=None, verify_telemetry=False):
+def verify_partition(data, *, runtime=None, verify_telemetry=False, archived_supporting=None):
     """Check every exported field, membership and count at the snapshot's review date."""
     audit = list(read_csv(data / "metadata/series_freshness.csv"))
     dates = {r["as_of"] for r in audit}
     if len(dates) != 1:
         raise ValueError("Missing or inconsistent sustainability review date")
     reports_not_due = any(r["update_result"] == "NOT_DUE" and r["last_poll_result"] != "NOT_DUE" for r in audit)
-    reviewed, partitions = classification(data, date.fromisoformat(dates.pop()), reports_not_due, runtime=runtime)
+    if archived_supporting is None:
+        # Older immutable snapshots predate the archive-only publication policy.
+        archived_supporting = any(r["evidence"].endswith(ARCHIVE_EVIDENCE) for r in audit)
+    reviewed, partitions = classification(data, date.fromisoformat(dates.pop()), reports_not_due, runtime=runtime,
+                                          archived_supporting=archived_supporting)
     indexed = {r["code"]: r for r in reviewed}
     if len(audit) != len(reviewed) or {r["code"] for r in audit} != set(indexed):
         raise ValueError("Incomplete sustainability review")

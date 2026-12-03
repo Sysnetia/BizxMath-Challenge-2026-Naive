@@ -232,6 +232,8 @@ def check_audit_outputs(data, catalog, restoring):
 
     replay = meta / "update_replay.csv"
     if replay.exists():
+        approval = json.loads((ROOT / "data/metadata/source_review.json").read_bytes())["azure_audit_outputs"]
+        frozen = sha(replay.read_bytes().replace(b"\r\n", b"\n")) in approval.get("frozen_replay_approved_sha256_lf", [])
         rows = audit_csv(replay, ("code", "baseline_end_year", "holdout_start_year", "holdout_end_year",
                                   "parser_version", "baseline_count", "baseline_latest", "holdout_count",
                                   "holdout_latest", "result", "raw_sha256", "error"))
@@ -253,11 +255,13 @@ def check_audit_outputs(data, catalog, restoring):
             for label, first, last in (("baseline", max(2015, start-4), start-1), ("holdout", start, end)):
                 count, latest = int(r[label + "_count"]), r[label + "_latest"]
                 available = {p for p in periods[r["code"]] if first <= int(p[:4]) <= last}
+                if frozen:
+                    available = {p for p in available if p <= latest}
                 if (count, latest) != (len(available), max(available, default="")):
                     raise ValueError("Replay period or count differs from the published window")
         if not restoring:
             archive = FrozenResponses(data / "raw/update-replay", {h for r in rows for h in r["raw_sha256"].split()})
-            checked = replay_updates.replay(data, start, end, archive=archive, save=False)
+            checked = replay_updates.replay(data, start, end, archive=archive, save=False, frozen_horizon=frozen)
             if rows != [{k: str(v) for k, v in r.items()} for r in checked]:
                 raise ValueError("Replay differs from archived API responses or current observations")
 
@@ -473,13 +477,15 @@ def enforce_limit(count, size, max_files, max_bytes):
         raise ValueError(f"Plan exceeds run limits: {count} files, {size} bytes")
 
 
-def upload(root, service, apply, max_files, max_bytes):
+def upload(root, service, apply, max_files, max_bytes, *, expected_snapshot=None):
     entries, excluded = candidates(root)
     pending = plan_upload(service, entries)
     manifest = snapshot_bytes(entries)
     if len(manifest) > MAX_SNAPSHOT_BYTES:
         raise ValueError("Snapshot exceeds the restoration manifest limit")
     digest = sha(manifest)
+    if expected_snapshot is not None and digest != expected_snapshot:
+        raise ValueError("Candidate manifest differs from the reviewed snapshot")
     manifest_client = None
     snapshot_pending = True
     if service is not None:

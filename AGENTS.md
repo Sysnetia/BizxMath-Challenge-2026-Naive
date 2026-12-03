@@ -45,6 +45,7 @@ The 17 P0 economic targets are defined in `src/data_collection/indicator_invento
 - Distinguish official banking-system statistics from benchmarks of the covered banks. Record sample coverage and aggregation methods. Keep consolidated and standalone financial statements separate.
 - For historical valuations, use only information available at the valuation date. Do not interpret correlation as causation.
 - Make data pipelines reproducible and idempotent, with historical backfill, incremental updates and bounded retries where applicable. Keep failed or unvalidated records out of published datasets.
+- Use `python -m src.pipeline` for scheduled work. Declare each source's cadence, budget, rights and downstream dependencies in the existing registry. Test retries, revisions and unchanged inputs against the last verified release. Keep private bank handoffs and their calculated outputs outside platform and Azure publication until cleared.
 - Retain permitted raw data and original reports for verification and reprocessing. Track revisions and avoid duplicate downloads. Respect retention and removal obligations.
 
 ## Verification and handoff

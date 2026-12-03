@@ -71,6 +71,38 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual((rows[0]["value"], rows[0]["page"]), ("17", "3"))
         self.assertEqual(self.values_on_disk()["2023"], "55")
 
+    def test_selected_parent_retries_its_dependents_and_preserves_unrelated_checkpoints(self):
+        calls = []
+        def read(series, first, last, get):
+            calls.append(series["code"])
+            return self.fetch(series, first, last, get)
+        child = {**spec("dependent"), "parent_code": self.fixture["code"]}
+        adapters = [(s, read) for s in (self.fixture, child, spec("unrelated"))]
+        self.assertFalse(macro.run("backfill", self.path, now=self.now, adapters=adapters))
+        state_path = self.path / "raw/macro/series_state.json"
+        snapshot = self.path / "processed/macro_observations.csv"
+        before = snapshot.read_bytes()
+        unrelated = json.loads(state_path.read_bytes())["unrelated"]
+        calls.clear()
+        def timeout(*args):
+            raise TimeoutError("Injected upstream outage")
+        selected = [self.fixture["code"]]
+        with self.assertLogs(level="ERROR"):
+            failure = macro.run("update", self.path, now=self.now, selected_codes=selected,
+                                adapters=[(self.fixture, timeout), *adapters[1:]])
+        self.assertEqual(set(failure), {"series", "dependent"})
+        self.assertEqual(calls, [])
+        self.assertEqual(snapshot.read_bytes(), before)
+        self.values["2024"] = 65
+        self.assertFalse(macro.run("update", self.path, now=self.now, adapters=adapters, selected_codes=selected))
+        self.assertEqual(calls, ["series", "dependent"])
+        state = json.loads(state_path.read_bytes())
+        self.assertEqual(state["unrelated"], unrelated)
+        self.assertEqual(state["series"]["consecutive_failed_updates"], 0)
+        old = list(macro.read_observations(self.path, code="unrelated"))
+        self.assertEqual(next(r["value"] for r in old if r["period"] == "2024"), "64")
+        self.assertEqual(self.values_on_disk()["2024"], "65")
+
     def test_period_domain_duplicates_and_gaps(self):
         for freq, period in [("A", "2021-01"), ("Q", "2021-Q5"), ("M", "2021-13"),
                              ("D", "2021-02-29"), ("event", "2021-1-1")]:

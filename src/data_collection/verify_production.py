@@ -35,7 +35,8 @@ def rebuild_from_originals(data):
     data = Path(data)
     raw = data / "raw/macro"
     state = json.loads((raw / "series_state.json").read_bytes())
-    as_of = max(v["history_extent"]["checked_at"] for v in state.values() if v.get("history_extent"))
+    as_of = max(proof["checked_at"] for entry in state.values()
+                for key in ("history_extent", "last_incremental") if (proof := entry.get(key)))
     engine = api_history.History(LocalArchive(raw), date.fromisoformat(as_of),
                                  discovery=LocalArchive(raw / "availability"))
     stored_rows = defaultdict(dict)
@@ -87,10 +88,7 @@ def rebuild_from_originals(data):
     return {"api_observations":compared, "pdf_observations":len(read_csv(data / "processed/report_extracted_facts.csv"))}
 
 
-def check(data, *, verify_queue=True):
-    specs = indicator_catalog()
-    index = json.loads((data / "raw/macro/requests.json").read_text("utf8"))
-    originals = {}
+def check(data, *, verify_queue=True, api=True, reports=True):
     observations = {}
     counts = Counter()
 
@@ -101,6 +99,17 @@ def check(data, *, verify_queue=True):
         observations[key] = (Decimal(row["value"]), row["frequency"], row["scope"], row["unit"], *signature)
         counts[row["extraction_method"]] += 1
 
+    if api:
+        check_api(data, record)
+    if reports:
+        check_reports(data, record, verify_queue)
+    return observations, counts
+
+
+def check_api(data, record):
+    specs = indicator_catalog()
+    index = json.loads((data / "raw/macro/requests.json").read_text("utf8"))
+    originals = {}
     for r in read_observations(data):
         spec = specs[r["code"]]
         cross = spec.get("extraction_method") == "api_cross_rate"
@@ -152,6 +161,9 @@ def check(data, *, verify_queue=True):
                 or r["extraction_method"] != method or r["field_reference"] != reference):
             raise ValueError(f"API value or lineage mismatch: {r['code']} {r['period']}")
         record(r, (series, r["field_reference"]))
+
+
+def check_reports(data, record, verify_queue):
     catalog = data / "metadata/document_catalog.csv"
     docs = read_csv(catalog) if verify_queue or catalog.is_file() else []
     latest = {}
@@ -185,7 +197,6 @@ def check(data, *, verify_queue=True):
         if not r["retrieved_at"] or not r["evidence"]:
             raise ValueError("Missing report evidence")
         record(r, (r["sha256"], r["page"], r["source_status"], r["evidence"]))
-    return observations, counts
 
 
 def main():
