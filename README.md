@@ -15,7 +15,7 @@ python -m pip install -r requirements-platform.txt
 .\scripts\platform.ps1 start --database offline
 ```
 
-Azure PostgreSQL lưu 5.229 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
+Azure PostgreSQL lưu 5.229 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. GitHub Actions đã kiểm tra snapshot Azure và ghi staging tỷ giá qua hai danh tính OIDC riêng. [Tiến độ và bằng chứng theo hạng mục](docs/COMPLETION_LEDGER.json). [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
 
 
 **Nền tảng dữ liệu kinh tế và tài chính Việt Nam**

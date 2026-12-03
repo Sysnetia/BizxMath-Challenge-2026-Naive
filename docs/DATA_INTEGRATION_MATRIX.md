@@ -23,3 +23,5 @@ Benchmark lưu số thành viên đủ dữ liệu, kỳ, phạm vi BCTC, địn
 Xem [hợp đồng benchmark](bank_benchmarks.md), [quyền truy cập](SECURITY_HANDOVER.md) và [hướng dẫn bàn giao](HANDOVER.md).
 
 Trên máy nghiên cứu, tài khoản đã đăng ký chạy `python -m scripts.private_coverage --data-dir <kho-van-hanh>`. Công cụ ghi bảng độ phủ theo mã, chỉ tiêu, kỳ, định nghĩa và lý do thiếu vào thư mục bảo vệ cạnh database. Số liệu ngày được nhóm theo quý quan sát. BCTC năm giữ nguyên năm tài chính. Chạy lại cùng phiên bản và checksum trả `NO_CHANGE`.
+
+Biên nhận v1 của gói bàn giao cho phép thành viên đã xác thực xem trên máy nghiên cứu. Đối chiếu 10 tệp đầu vào với hai manifest và 8 nhóm dữ liệu chưa tìm được quyền lưu trữ, xử lý hoặc backup trên Azure. Bảng chi tiết theo nguồn và phiên bản ở kho nội bộ, cạnh database nghiên cứu, trong tệp “financial_cloud_rights.md”. Danh mục PDF có 594 mục, trong đó 6 bản gốc có binary cần biên nhận theo phiên bản và 588 mục chưa có binary đã kiểm chứng.
