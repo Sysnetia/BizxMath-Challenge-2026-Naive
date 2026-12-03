@@ -6,6 +6,9 @@ BIZMATH giúp thành viên nghiên cứu kinh tế, nhóm phân tích ngân hàn
 
 ### Bàn giao cho thiết bị Designer
 
+Gói bàn giao hiện hành dùng commit `8bad4e7`, gồm 62 tệp, 3.652.902 byte. Đã đối chiếu SHA-256, khởi chạy bản độc lập và kiểm tra đủ năm màn hình bằng Chromium trên Windows. Với kho đã clone, dùng `python -m scripts.export_designer_workspace --revision 8bad4e7 --destination <thu-muc-moi>`, rồi chạy `BIZMATH.bat --design` trong thư mục đích. Trên máy nghiên cứu đã đăng ký, chạy `BIZMATH.bat --design --mode research` tại checkout của nhóm. [Hướng dẫn Designer](design/WORKSPACE.md)
+
+
 Repository nội bộ có chứa workbook tài chính của nhóm trong lịch sử. Trên máy vận hành, chọn commit đã duyệt ở main và xuất **thư mục public riêng** vào một thư mục đích mới, ngoài mọi checkout. Chỉ giao thư mục đã xuất qua kênh và người nhận đã được chấp thuận. Gửi digest `sha256sums_sha256` theo kênh bàn giao để đối chiếu. Người nhận chạy `.\BIZMATH.bat --design` từ thư mục đó. Các bước thiết kế, kiểm tra và liên kết ảnh nằm trong [hướng dẫn đi cùng workspace](design/WORKSPACE.md).
 
 ```powershell

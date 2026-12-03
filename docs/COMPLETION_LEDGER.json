@@ -291,13 +291,18 @@
       "description": "Cloud financial integration",
       "status": "BLOCKED",
       "acceptance_criteria": "Verify each version, cloud processing, storage, backups and authorized audience.",
-      "verified_commit": null,
+      "verified_commit": "0c00e8e967e4e5049d06b3dfcf5ae32b097df694",
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37",
+        "docs/database/centralization.json",
+        "scripts/team_finance_coverage.py",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41"
       ],
       "test_run_id": [
-        47180391019
+        47180391019,
+        47198673802,
+        47198673789
       ],
       "input_version": "Internal display grant v1 and handoff manifest for ten source files",
       "schema_version": null,
@@ -305,8 +310,8 @@
         "3a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "pending",
-      "remaining_blocker": "Infrastructure approved conditionally. Existing evidence for all eight financial groups covers local authenticated display. Version-specific Azure storage, processing, backup and permitted use must be supplied by the data owners.",
+      "merge_status": "Private coverage edition in main and verified on Azure. Source values remain local.",
+      "remaining_blocker": "All eight source-value packages still require source-specific cloud processing, storage and backup rights. Team-owned coverage counts are on Azure and readable through the authenticated team endpoint.",
       "cloud_eligible_financial_groups": 0,
       "financial_groups_reviewed": 8,
       "source_review": {
@@ -327,7 +332,16 @@
         "verified_commit": "7368f7acaa2488bfd22408de9661ddf29b27f7a8",
         "merge_commit": "d96cfe36951cbdc83b8ff62ed2356d15d5159d1b",
         "scope": "source mapping, rights review and operator-local coverage only"
-      }
+      },
+      "private_coverage_edition": {
+        "sha256": "e1023d392f2aa23779284aa44015a1323303e28096d44571f8a7582f5323d7ca",
+        "edition_rows": 3614,
+        "files": 9,
+        "bytes": 133948,
+        "new_files": 9,
+        "new_bytes": 133948
+      },
+      "deployed_windows_runtime": "8c154db4c79098416c9c5a155d15331ff3ccd172"
     },
     {
       "task_id": "4a",
@@ -355,19 +369,24 @@
       "description": "Cloud Drive automation",
       "status": "BLOCKED",
       "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
-      "verified_commit": "d973ab203b744c7b248db151ded067f599ffa97d",
+      "verified_commit": "0c00e8e967e4e5049d06b3dfcf5ae32b097df694",
       "evidence_location": [
         "docs/drive_scheduler.md",
         "docs/DATA_INTEGRATION_MATRIX.md",
         ".github/workflows/drive-metadata-admission.yml",
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47178879246",
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47179784298",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/34"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/34",
+        "docs/database/centralization.json",
+        "src/ingestion/drive_cloud_catalog.py",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41"
       ],
       "test_run_id": [
         47150483548,
         47178879246,
-        47179784298
+        47179784298,
+        47198673802,
+        47198673789
       ],
       "input_version": null,
       "schema_version": null,
@@ -375,8 +394,8 @@
         "4a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "Keyless Google root metadata admission deployed and verified on main. Recurring child inventory and transfer remain rights-blocked.",
-      "remaining_blocker": "Child inventory, RAW/OCR transfer, cloud storage and backup need source grants. The owner retained current Drive sharing settings.",
+      "merge_status": "Recursive directory ingestion and enrolled Windows stage in main. Private metadata edition published and read back.",
+      "remaining_blocker": "594 document versions lack content storage receipts. Directory metadata is on Azure. GitHub WIF is scoped to the two root metadata reads; unattended recursive ingestion currently uses the Windows scheduler.",
       "metadata_admission": {
         "state": "PRODUCTION_VERIFIED",
         "scope": "manual root metadata only",
@@ -396,18 +415,34 @@
         "anonymous_access_used_by_workflow": false,
         "content_downloads": 0,
         "evidence_limits": "OAuth limited to drive.metadata.readonly; the Viewer ACL and the two authenticated root reads were verified separately. Link access remains independently configurable by the folder owner."
-      }
+      },
+      "private_directory_edition": {
+        "sha256": "55f2a293569b63a022b5cd69bd7d1e4234154b56f924db7ff25588427bec3cba",
+        "edition_rows": 649,
+        "files": 1,
+        "bytes": 305559,
+        "new_files": 1,
+        "new_bytes": 305559,
+        "roots": 2,
+        "binary_references": 594,
+        "subfolders": 55,
+        "version_cleared_originals": 0,
+        "cached_binaries": 6,
+        "scan_requests": 61
+      },
+      "deployed_windows_runtime": "8c154db4c79098416c9c5a155d15331ff3ccd172"
     },
     {
       "task_id": "5",
       "description": "Macro and finance coverage",
-      "status": "VERIFIED",
+      "status": "MERGED",
       "acceptance_criteria": "17 P0 accounted for by released or research layer at native frequency; seven accepted benchmark definitions with periods, sample coverage, methods and rights.",
-      "verified_commit": null,
+      "verified_commit": "1cc40955ac23ab00ca97ca9d9b6f50b9187fb0c3",
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/39"
       ],
       "test_run_id": [
         47180391019
@@ -419,7 +454,7 @@
         "3a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "MVP coverage verified; scope decision pending merge",
+      "merge_status": "MVP scope decision merged in PR 39.",
       "remaining_blocker": null,
       "local_coverage": {
         "banks": 27,
@@ -680,25 +715,32 @@
       "description": "Clean Windows startup, five public UI screens and design handover",
       "status": "MERGED",
       "acceptance_criteria": "A clean Python profile opens the public release without credentials; five routes fit 390 and 1280 CSS pixels; images contain public views only.",
-      "verified_commit": "96ec424552d388beb12a4c9faa0f5b7a4b7c5b77",
+      "verified_commit": "0c00e8e967e4e5049d06b3dfcf5ae32b097df694",
       "evidence_location": [
         "docs/DESIGN_HANDOVER.md",
         "docs/design/",
         "frontend/tests/smoke.py",
         "docs/HANDOVER.md",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/36"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/36",
+        "docs/design/WORKSPACE.md",
+        "data/metadata/indicator_dictionary.json",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/41"
       ],
       "test_run_id": [
         47161649366,
         47162312387,
         47180321397,
-        47180321547
+        47180321547,
+        47198673802,
+        47198673789,
+        47197406983,
+        47197407078
       ],
       "input_version": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
       "schema_version": 3,
       "dependencies": [],
       "verification_date": "2026-12-04",
-      "merge_status": "main via PRs 29, 30, 33 and 36",
+      "merge_status": "Vietnamese dictionary and five screens merged in PR 40; authenticated catalog access and operator preflight merged in PR 41.",
       "remaining_blocker": null,
       "edition_access_20261204": {
         "public_editions": 118,
@@ -718,6 +760,17 @@
         "checked_on_designer_device": false,
         "external_transfer": false,
         "merge_commit": "d0c2c45bb5d8c9a338db6f7a23197192fd3ab0ab"
+      },
+      "latest_export": {
+        "source_commit": "8bad4e714f1c04fe769873eef41fbdc5245c8f22",
+        "files": 62,
+        "runtime_files": 54,
+        "bytes": 3652902,
+        "sha256sums_sha256": "b9042ebe6ec636a70247d75da3991ed96df10672f91714ee86e403bed367ad11",
+        "public_browser_routes": 5,
+        "javascript_errors": 0,
+        "private_operator_workspace_ready": true,
+        "tested_on_designer_device": false
       }
     },
     {
@@ -740,6 +793,60 @@
       "verification_date": "2026-12-04",
       "merge_status": "main via PR 31; executable SQL is not installed on Azure",
       "remaining_blocker": null
+    },
+    {
+      "task_id": "azure-catalogs-20261204",
+      "description": "Versioned economic catalogs and verified supplemental Blob archive",
+      "status": "MERGED",
+      "acceptance_criteria": "Verify reviewed originals, reconstruct records in PostgreSQL, compare values and order, gate scheduling on the published release, and rerun with no new rows.",
+      "verified_commit": "ec488983b251c48e7033fc82079d0583ca23ad6c",
+      "evidence_location": [
+        "docs/database/centralization.json",
+        "docs/RECOVERY_GUIDE.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/42"
+      ],
+      "test_run_id": [
+        47201907878
+      ],
+      "input_version": "1f4612a22251e7083df4fff212aef1a1f8b3ee7dc1c89a36b692893ee8e8fed8",
+      "schema_version": 1,
+      "dependencies": [
+        "DB",
+        "DB-20261203"
+      ],
+      "verification_date": "2026-12-04",
+      "merge_status": "main via PR 42, verified on the existing Azure resources",
+      "remaining_blocker": null,
+      "catalog_edition": "44c4db4062bf27aeabd262219dc63af3a066c8944810f2e09e9aed59da83527f",
+      "catalogs": 12,
+      "catalog_rows": 876,
+      "no_change": {
+        "rows_inserted": 0,
+        "source_payload_downloads": 0
+      },
+      "ci": {
+        "passed": 168,
+        "skipped": 14,
+        "failed": 0
+      },
+      "scheduled_acceptance": {
+        "trigger": "Windows Task Scheduler, operator-triggered",
+        "run_id": "e079bc67d7b446feb485dfe90b554b38",
+        "started_utc": "2026-12-03T21:04:24+00:00",
+        "ended_utc": "2026-12-03T21:04:58+00:00",
+        "overall": "PARTIAL",
+        "task_exit_code": 0,
+        "source_requests": 0,
+        "stages": {
+          "platform_postgres": "NO_CHANGE",
+          "drive_cloud_catalog": "NO_CHANGE",
+          "team_finance_coverage": "NO_CHANGE",
+          "postgres_catalog": "NO_CHANGE",
+          "financial_inbox": "REVIEW_REQUIRED",
+          "statement_tables": "BLOCKED"
+        },
+        "natural_trigger_for_this_revision_observed": false
+      }
     }
   ]
 }
