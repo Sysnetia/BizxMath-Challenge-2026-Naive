@@ -30,9 +30,20 @@ SELECT symbol, resource, code, scope, definition_version, unit,
             ELSE 'source_period' END AS period_basis,
        min(period) AS first_period, max(period) AS latest_period,
        min(published_at) AS first_publication, max(published_at) AS latest_publication,
+       CASE WHEN resource = 'actions' THEN 'event'
+            WHEN resource IN ('quotes','valuation-windows') THEN 'as_of_snapshot'
+            WHEN length(period) = 4 THEN 'annual'
+            WHEN resource IN ('prices','valuations','shares') AND length(period) = 10 THEN 'session'
+            ELSE 'unverified' END AS observation_frequency,
+       group_concat(DISTINCT s.id) AS source_ids,
+       group_concat(DISTINCT s.source_sha256) AS source_sha256s,
+       'LOCAL_ONLY' AS rights_status,
+       CASE WHEN count(value) = 0 THEN 'missing'
+            WHEN count(value) < count(*) THEN 'partial'
+            ELSE 'observed' END AS quality_status,
        COALESCE(missing_reason, '') AS reason, count(value) AS available,
        count(*) - count(value) AS missing
-FROM research_values
+FROM research_values v LEFT JOIN research_sources s ON s.id = v.source_id
 GROUP BY symbol, resource, code, scope, definition_version, unit, coverage_period,
          period_basis, missing_reason
 ORDER BY symbol, resource, code, scope, definition_version, unit, coverage_period,
@@ -84,6 +95,7 @@ def generate(data):
             fields = [column[0] for column in cursor.description]
             # Stream all groups. Keep temporary SQLite data and the pending CSV inside
             # the operator process or the access-controlled directory.
+            source_columns = [fields.index(name) for name in ("source_ids", "source_sha256s")]
             banks = set()
             available = missing = groups = 0
             pending = None
@@ -93,6 +105,11 @@ def generate(data):
                     writer = csv.writer(out, lineterminator="\n")
                     writer.writerow(fields)
                     for row in cursor:
+                        # Order all contributing local provenance pins deterministically.
+                        row = list(row)
+                        for column in source_columns:
+                            refs = row[column]
+                            row[column] = " ".join(sorted(refs.split(","))) if refs else ""
                         writer.writerow(row)
                         banks.add(row[0])
                         available += row[-2]
