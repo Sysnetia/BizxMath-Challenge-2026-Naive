@@ -10,13 +10,13 @@ from src.data_collection.macro_http import atomic_write
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "data/metadata/platform_release_manifest.json"
 SOFTWARE = (
-    "LICENSE", "requirements.txt", "requirements-platform.txt", "src/__init__.py",
+    "LICENSE", "BIZMATH.bat", "scripts/platform.ps1", "scripts/cloud_workflow.py", "scripts/db_session.ps1", "requirements-postgres.txt", "requirements.txt", "requirements-platform.txt", "src/__init__.py",
     "src/data_collection/__init__.py", "src/data_collection/pipeline_release.py",
     "src/data_collection/macro_http.py", "src/preprocessing/__init__.py",
     "src/preprocessing/bank_benchmarks.py",
     *("src/platform_data/" + name for name in (
         "__init__.py", "__main__.py", "api.py", "db.py", "etl.py", "financial_release.py",
-        "manifest.py", "migrations/001.sql", "migrations/002.sql", "migrations/003.sql")),
+        "manifest.py", "access.py", "private_store.py", "ops.py", "postgres.py", "research.py", "research_schema.sql", "migrations/001.sql", "migrations/002.sql", "migrations/003.sql")),
     *("frontend/" + name for name in (
         "index.html", "theme.css", "components.js", "api.js", "pages.js", "stock-reports.js", "app.js")),
 )

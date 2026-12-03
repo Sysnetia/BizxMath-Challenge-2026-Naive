@@ -75,6 +75,15 @@ function startEvents() {
   });
 }
 async function boot() {
+  try {
+    const health=await get("health"),mode=byId("audience");
+    const privateMode=health.audience==="authenticated_team";
+    mode.textContent=(privateMode?"Nội bộ nhóm":"Công khai")+(health.storage==="sqlite_snapshot"?" · Bản local "+health.snapshot_created_at?.slice(0,10):" · PostgreSQL");
+    if(privateMode){
+      const logout=el("button",{type:"button",onclick:async()=>{await fetch("/auth/logout",{method:"POST"});location.replace("/login");}},"Đăng xuất");
+      mode.append(" ",logout);
+    }
+  }catch{}
   try {const release=await get("release");releaseId=release.release_id||"";lastSeq=release.seq||0;} catch {}
   status();if(document.visibilityState!=="hidden")startEvents();
 }

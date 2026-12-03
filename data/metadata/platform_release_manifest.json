@@ -3,6 +3,11 @@
   "scope": "public offline platform runtime and released inputs",
   "azure_macro_snapshot": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
   "files": {
+    "BIZMATH.bat": {
+      "sha256": "df75fe3ce3b0be9327f91a3947925467a5e6c05de69097663f80f01c196470e9",
+      "bytes": 124,
+      "mode": "text-lf"
+    },
     "LICENSE": {
       "sha256": "3566d3a79e3b05345919532bc6cd26217c97861807496849ac2821da0d857408",
       "bytes": 1081,
@@ -54,13 +59,13 @@
       "mode": "exact"
     },
     "frontend/api.js": {
-      "sha256": "56aea5f46e4101005bee0acf200cf4923334f30ba2298f7c2575bd39d872d79c",
-      "bytes": 2411,
+      "sha256": "0ca22908e1d741c3642c43857638ed077f699d707ecdb3c3d88cad47ca0e0b5e",
+      "bytes": 2526,
       "mode": "text-lf"
     },
     "frontend/app.js": {
-      "sha256": "8e4148c54521306a88680fb25c56c623d2b0efe945e10b8c102aca486dd3e888",
-      "bytes": 4619,
+      "sha256": "4e9600ff4c747588ab9d100b8dabcd648cb1171090bd4837e9bc554c68c8cfa3",
+      "bytes": 5155,
       "mode": "text-lf"
     },
     "frontend/components.js": {
@@ -69,18 +74,18 @@
       "mode": "text-lf"
     },
     "frontend/index.html": {
-      "sha256": "ece5540ddd4d34fd4b2cd31816a1bb6aa02df06e96cc2cd772bcdeab0735d678",
-      "bytes": 1226,
+      "sha256": "d89d81874a9ea9858a1f1c88b4ebaeea8ec94371f6ae01f6ac3a6287a6eb3f30",
+      "bytes": 1255,
       "mode": "text-lf"
     },
     "frontend/pages.js": {
-      "sha256": "b49796e0a8a4b024e4d049314c81ea5aebd152295fa722797bb5910c839d3a15",
-      "bytes": 10049,
+      "sha256": "8eb58d81154f9151165cd729b8b3fff4144b8a0064ca14305d955a6d52ef321c",
+      "bytes": 11245,
       "mode": "text-lf"
     },
     "frontend/stock-reports.js": {
-      "sha256": "dc5a82465b1619ef75228a926c524af051a1baccdbabfb35d7b391425bdd02ca",
-      "bytes": 7285,
+      "sha256": "abece34da7440e306fab99666c6ea185e7e9240d177837e36158db90e8b76ae3",
+      "bytes": 8006,
       "mode": "text-lf"
     },
     "frontend/theme.css": {
@@ -93,9 +98,29 @@
       "bytes": 70,
       "mode": "text-lf"
     },
+    "requirements-postgres.txt": {
+      "sha256": "b33f416991d6ec702ab1320d08a5880fa6dadf0a1c61536a60c35fbd595b022d",
+      "bytes": 58,
+      "mode": "text-lf"
+    },
     "requirements.txt": {
       "sha256": "6b9d3af92e9bdb2317e9ac845c8349f4b6a44b7d05e628ea717938589b583fc2",
       "bytes": 14,
+      "mode": "text-lf"
+    },
+    "scripts/cloud_workflow.py": {
+      "sha256": "b19131e63273848e6e9ae944ce9fb089f97613a251946fe36512ac80c84e6820",
+      "bytes": 2576,
+      "mode": "text-lf"
+    },
+    "scripts/db_session.ps1": {
+      "sha256": "08bb157a29a42f591e5811a6639caf8d372be727f5c3706c57193d7270b28099",
+      "bytes": 2052,
+      "mode": "text-lf"
+    },
+    "scripts/platform.ps1": {
+      "sha256": "24037980bf921f4bbfb42e06b56d84a6f229f451c7f513b8a57e41e936605e1f",
+      "bytes": 1401,
       "mode": "text-lf"
     },
     "src/__init__.py": {
@@ -128,9 +153,14 @@
       "bytes": 1864,
       "mode": "text-lf"
     },
+    "src/platform_data/access.py": {
+      "sha256": "986f717c2690137c8bb0be69d42c085da6ea021eb82a7970574d5ac05ea2be2d",
+      "bytes": 8875,
+      "mode": "text-lf"
+    },
     "src/platform_data/api.py": {
-      "sha256": "9262a116827c15c98f6ed1d882ffa77ba201b23f5c499b10453bd40b6bffde73",
-      "bytes": 11450,
+      "sha256": "cc9d217995a1f5929b1dc4cfdcb23aa444fa2455086369ed19ef43a59ffd4d09",
+      "bytes": 20108,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {
@@ -149,8 +179,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/manifest.py": {
-      "sha256": "e2fa4401bb415cf0a1e2a9e58c15a5a1d25d140ad2f68783f796c904b0cd66b7",
-      "bytes": 3503,
+      "sha256": "547bba26f9d70efb26fac2c14a1288f2c07c95611e57d47ed31964dd3c09e1c2",
+      "bytes": 3722,
       "mode": "text-lf"
     },
     "src/platform_data/migrations/001.sql": {
@@ -166,6 +196,31 @@
     "src/platform_data/migrations/003.sql": {
       "sha256": "d9a1819753380943c93613cb913d46ad7a476adbf16c5cc9f83d5d1f49330964",
       "bytes": 950,
+      "mode": "text-lf"
+    },
+    "src/platform_data/ops.py": {
+      "sha256": "79ba74b4acbb02c76717b1d2e675941582410b17ab3b5ddd32f7cb18f8eb865b",
+      "bytes": 12583,
+      "mode": "text-lf"
+    },
+    "src/platform_data/postgres.py": {
+      "sha256": "c961b007e425f99f60cc414d91e77805865dc137c362d120e42e74a118257888",
+      "bytes": 4149,
+      "mode": "text-lf"
+    },
+    "src/platform_data/private_store.py": {
+      "sha256": "30286738d2b501d4a898964d8d9dfe9d47b10d67f80ba402a8cf4004a40d3f49",
+      "bytes": 1584,
+      "mode": "text-lf"
+    },
+    "src/platform_data/research.py": {
+      "sha256": "9323fe6253465d34466c567fd3fc9bdc1f08d4eee19d51322ab72bf37c3b0394",
+      "bytes": 30678,
+      "mode": "text-lf"
+    },
+    "src/platform_data/research_schema.sql": {
+      "sha256": "0391b756a8c69a2a44e0862055bb8ff7f5f79e44456324123a16aff8089e7a13",
+      "bytes": 3082,
       "mode": "text-lf"
     },
     "src/preprocessing/__init__.py": {

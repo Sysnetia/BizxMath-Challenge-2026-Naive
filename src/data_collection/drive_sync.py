@@ -123,11 +123,11 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result, selected
         request_count[0] += 1
     headers = _headers(charge)
 
-    def get(suffix="", **params):
+    def get(suffix="", *, byte_range=None, **params):
         charge("www.googleapis.com")
-        reply = requests.get(API + suffix, params=params, headers=headers, stream=True,
+        reply = requests.get(API + suffix, params=params, headers=({**headers, "Range": byte_range, "Accept-Encoding":"identity"} if byte_range else headers), stream=True,
                              timeout=(8, 30), allow_redirects=False)
-        if reply.status_code != 200:
+        if reply.status_code != (206 if byte_range else 200):
             status = reply.status_code
             wait = reply.headers.get("Retry-After")
             reply.close()
@@ -218,7 +218,14 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result, selected
         if expected < 0 or not (item.get("sha256Checksum") or item.get("md5Checksum")):
             result["held_files"] += 1
             continue
-        if expected > max_bytes - result["download_bytes"]:
+        available = max_bytes - result["download_bytes"]
+        partial_key = hashlib.sha256(json.dumps([file_id,item["version"],expected,item.get("sha256Checksum"),item.get("md5Checksum")]).encode()).hexdigest()
+        partial = root / "partial" / partial_key
+        offset = partial.stat().st_size if partial.is_file() else 0
+        if offset > expected:
+            raise ValueError("Drive partial exceeds its recorded size")
+        ranged = selected_ids is not None and (offset or expected > available)
+        if (not ranged and expected > available) or (expected > offset and not available):
             result["over_budget_files"] += 1
             continue
         tmp = None
@@ -263,32 +270,51 @@ def _scan(root, folder, max_requests, max_bytes, request_count, result, selected
                     "id", "parents", "mimeType", "version", "size", "md5Checksum", "sha256Checksum", "capabilities")):
                 progress.unlink(missing_ok=True)
                 raise Deferred("PARTIAL", "Drive file or scope changed; next call refreshes inventory.")
-            with get("/" + file_id, alt="media", supportsAllDrives="true") as reply:
-                size = 0
-                length = reply.headers.get("Content-Length")
-                if length is not None and int(length) != expected:
-                    progress.unlink(missing_ok=True)
-                    raise ValueError("Drive media length differs from its inventory record.")
-                if meter:
-                    meter.record("www.googleapis.com", cache_misses=1)
-                sha, md5 = hashlib.sha256(), hashlib.md5(usedforsecurity=False)
-                with NamedTemporaryFile(dir=objects, delete=False) as stream:
-                    tmp = Path(stream.name)
-                    for block in reply.iter_content(min(65536, max(1, expected))):
-                        size += len(block)
-                        result["download_bytes"] += len(block)
-                        if size > expected:
-                            raise ValueError("Drive media exceeds its listed size.")
-                        sha.update(block)
-                        md5.update(block)
-                        stream.write(block)
-                digest = sha.hexdigest()
-                if meter:
-                    meter.record("www.googleapis.com", response_bytes=size)
-                if (size != expected or (item.get("sha256Checksum") and digest != item["sha256Checksum"])
-                        or (item.get("md5Checksum") and md5.hexdigest() != item["md5Checksum"])):
-                    progress.unlink(missing_ok=True)
-                    raise ValueError("Drive media changed since listing; inventory must be rescanned.")
+            wanted = min(expected-offset, available) if ranged else expected
+            if wanted or not ranged:
+                requested = f"bytes={offset}-{offset+wanted-1}" if ranged else None
+                with get("/" + file_id, alt="media", supportsAllDrives="true",byte_range=requested) as reply:
+                    if ranged and reply.headers.get("Content-Range") != f"bytes {offset}-{offset+wanted-1}/{expected}":
+                        raise ValueError("Unexpected Drive range response")
+                    length = reply.headers.get("Content-Length")
+                    if length is not None and int(length) != wanted:
+                        raise ValueError("Drive media length differs from requested length")
+                    if meter:
+                        meter.record("www.googleapis.com", cache_misses=1)
+                    size = 0
+                    with NamedTemporaryFile(dir=objects, delete=False) as stream:
+                        tmp = Path(stream.name)
+                        for block in reply.iter_content(min(65536, max(1,wanted))):
+                            size += len(block)
+                            result["download_bytes"] += len(block)
+                            if size > wanted:
+                                raise ValueError("Drive media exceeds the bounded range")
+                            stream.write(block)
+                    if meter:
+                        meter.record("www.googleapis.com", response_bytes=size)
+                    if size != wanted:
+                        raise ValueError("Incomplete Drive transfer")
+                    if ranged:
+                        import shutil
+                        partial.parent.mkdir(exist_ok=True)
+                        with tmp.open("rb") as chunk, partial.open("ab") as target:
+                            shutil.copyfileobj(chunk,target)
+                        tmp.unlink()
+                        tmp = None
+                        if partial.stat().st_size < expected:
+                            result["over_budget_files"] += 1
+                            result["partial_bytes_saved"] = partial.stat().st_size
+                            continue
+            if ranged:
+                tmp = partial
+            with tmp.open("rb") as body:
+                digest = hashlib.file_digest(body,"sha256").hexdigest()
+                body.seek(0)
+                md5 = hashlib.file_digest(body,lambda: hashlib.md5(usedforsecurity=False)).hexdigest()
+            if ((item.get("sha256Checksum") and digest != item["sha256Checksum"])
+                    or (item.get("md5Checksum") and md5 != item["md5Checksum"])):
+                progress.unlink(missing_ok=True)
+                raise ValueError("Drive media changed since listing; inventory must be rescanned.")
             dest = objects / digest
             if not _verified(objects, digest):
                 os.replace(tmp, dest)

@@ -82,3 +82,10 @@ test-results/
 client_secret*.json
 application_default_credentials.json
 data/approved/financial/
+
+# Team sessions, OS-protected credentials and PostgreSQL recovery payloads
+*.clixml
+*.dump
+*.pgpass
+.pgpass
+team-access.json

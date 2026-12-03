@@ -56,7 +56,7 @@ export async function overview(ctx) {
   const source=industry?"industry":"observations";
   const [data,bench]=await Promise.all([
     code?get(source,{code,start:f.start,end:f.end,frequency:selected,offset,limit:step},signal):{items:[],total:0},
-    industry?get("benchmarks",{start:f.start,end:f.end,limit:100},signal):null
+    industry?listing("benchmarks",{start:f.start,end:f.end},signal,2000):null
   ]);
   const selectedMeta=filtered.find(i=>i.code===code)||{};
   const rows=data.items;
@@ -78,7 +78,7 @@ export async function overview(ctx) {
   }
   return out;
 }
-const metricNames={roe:"ROE",roa:"ROA",nim:"NIM",npl:"NPL",pe:"P/E",pb:"P/B",market_cap:"Vốn hóa"};
+const metricNames={roe:"ROE",roa:"ROA",nim:"NIM",nim_reported:"NIM công bố",npl:"NPL",casa:"CASA",cir:"CIR",credit_growth:"Tăng trưởng tín dụng",deposit_growth:"Tăng trưởng tiền gửi",pe:"P/E",pb:"P/B",market_cap:"Vốn hóa"};
 function valueOf(row,key){return row[key]??row.metrics?.[key]??null;}
 function symbolName(r){return r.symbol||r.bank_code||r.ticker;}
 function rowsForMetric(rows,metric,requestedDefinition) {
@@ -105,13 +105,19 @@ export async function screener(ctx) {
   const found=rowsForMetric(screen.items,metric,f.definition);
   const screenMap=new Map(found.rows.map(r=>[symbolName(r),r]));
   const definitions=found.definitions.length?[select("Kỳ, phạm vi và đơn vị","definition",found.definitions.map(d=>[d,d]),found.chosen)]:[];
+  const optional={period:"Kỳ",unit:"Đơn vị",scope:"Phạm vi",definition_version:"Định nghĩa",published_at:"Ngày công bố"};
+  const visible=(f.columns??"period,unit").split(",").filter(k=>Object.hasOwn(optional,k));
+  const columns=el("fieldset",{},el("legend",{},"Cột hiển thị"),Object.entries(optional).map(([k,v])=>{
+    const c=el("input",{type:"checkbox",name:"col",value:k});c.checked=visible.includes(k);return el("label",{},c,v);
+  }));
   ctx.controls(form(ctx,[input("Tìm ngân hàng","search",f.search||""),select("Chỉ số xếp hạng","metric",Object.entries(metricNames),metric),
-    input("Ngưỡng tối thiểu","min",f.min||"","number"),select("Thứ tự","order",[["desc","Giảm dần"],["asc","Tăng dần"]],f.order||"desc"),...definitions,checks],
-    node=>({symbols:new FormData(node).getAll("pick").join(","),pick:undefined})));
+    input("Ngưỡng tối thiểu","min",f.min||"","number"),input("Ngưỡng tối đa","max",f.max||"","number"),select("Thứ tự","order",[["desc","Giảm dần"],["asc","Tăng dần"]],f.order||"desc"),...definitions,checks,columns],
+    node=>({symbols:new FormData(node).getAll("pick").join(","),pick:undefined,columns:new FormData(node).getAll("col").join(",")||"none",col:undefined})));
   const needle=(f.search||"").toLocaleLowerCase("vi");
   const filtered=banks.map(row=>({...row,...screenMap.get(row.symbol)}))
     .filter(r=>[r.symbol,r.name].some(s=>String(s||"").toLocaleLowerCase("vi").includes(needle)))
-    .filter(r=>f.min==null||f.min===""||numeric(valueOf(r,metric))&&Number(valueOf(r,metric))>=Number(f.min));
+    .filter(r=>f.min==null||f.min===""||numeric(valueOf(r,metric))&&Number(valueOf(r,metric))>=Number(f.min))
+    .filter(r=>f.max==null||f.max===""||numeric(valueOf(r,metric))&&Number(valueOf(r,metric))<=Number(f.max));
   const dir=f.order==="asc"?1:-1;
   filtered.sort((a,b)=>{
     const av=valueOf(a,metric),bv=valueOf(b,metric);
@@ -120,10 +126,13 @@ export async function screener(ctx) {
   });
   const rank=new Map();
   let last=null,position=0;
-  filtered.forEach((r,i)=>{const v=valueOf(r,metric);if(numeric(v)){if(Number(v)!==last)position=i+1;last=Number(v);rank.set(r.symbol,position);}});
-  const out=[panel("Danh sách ngân hàng",paged(filtered,[["Hạng",r=>rank.get(r.symbol)],["Mã",r=>el("a",{href:"#/stock?symbol="+encodeURIComponent(r.symbol)},r.symbol)],["Ngân hàng","name"],[metricNames[metric],r=>fmt(valueOf(r,metric))],["Kỳ","period"]],"Không có ngân hàng đáp ứng bộ lọc."))];
+  const comparable=!found.rows.some(r=>r.scope==="scope_unverified");
+  if(comparable)filtered.forEach((r,i)=>{const v=valueOf(r,metric);if(numeric(v)){if(Number(v)!==last)position=i+1;last=Number(v);rank.set(r.symbol,position);}});
+  const out=[panel("Danh sách ngân hàng",paged(filtered,[["Hạng",r=>rank.get(r.symbol)],["Mã",r=>el("a",{href:"#/stock?symbol="+encodeURIComponent(r.symbol)},r.symbol)],["Ngân hàng","name"],[metricNames[metric],r=>fmt(valueOf(r,metric))],...visible.map(k=>[optional[k],k])],"Không có ngân hàng đáp ứng bộ lọc."))];
+  if(!comparable)out.push(state("Phạm vi BCTC chưa được xác minh. Giá trị từng ngân hàng được hiển thị riêng; xếp hạng và so sánh chờ xác nhận cùng phạm vi."));
   if(screen.total>screen.items.length)out.push(state("Một phần danh mục chưa được nạp. Xếp hạng áp dụng cho số liệu đang hiển thị."));
   if(!found.rows.length) out.push(state("Danh mục mã đã có. Các chỉ số xếp hạng đang chờ dữ liệu tài chính đủ điều kiện phát hành."));
+  if(!comparable && picks.length)return out;
   if(!picks.length){out.push(panel("So sánh",state("Chọn các mã ngân hàng rồi áp dụng để so sánh.")));return out;}
   const comparison=(await listing("compare",{symbols:picks.join(","),code:metric,metric},signal,1000)).items;
   const set=rowsForMetric(comparison,metric,found.chosen);

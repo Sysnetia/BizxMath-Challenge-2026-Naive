@@ -1,24 +1,30 @@
 # BIZMATH
 
+## Mở BIZMATH V7
+
+Trên máy vận hành, mở **BIZMATH.bat** để xem bản công khai từ Azure PostgreSQL. Với tài khoản nhóm đã đăng ký, dùng lệnh sau để mở dữ liệu nghiên cứu trên máy được phép lưu gói bàn giao.
+
+```powershell
+.\scripts\platform.ps1 start --mode research
+```
+
+Một checkout mới có thể dựng bản công khai từ dữ liệu đã phát hành bằng Python 3.12.
+
+```powershell
+python -m pip install -r requirements-platform.txt
+.\scripts\platform.ps1 start --database offline
+```
+
+Azure PostgreSQL lưu 5.229 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
+
+
 **Nền tảng dữ liệu kinh tế và tài chính Việt Nam**
 
 BIZMATH tập hợp dữ liệu kinh tế vĩ mô, dữ liệu ngành, báo cáo tài chính và dữ liệu thị trường chứng khoán để hỗ trợ nhà đầu tư cá nhân và nhà nghiên cứu tra cứu, so sánh và phân tích trên cùng một nền tảng.
 
 Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. MVP hướng đến 27 mã ngân hàng. Đợt thu thập mới bắt đầu từ 01/01/2015 hoặc kỳ công bố đầu tiên sau mốc này, đến kỳ mới nhất theo tần suất gốc. Dữ liệu trước 2015 đã kiểm định được bảo toàn. [Độ phủ từng chỉ tiêu](data/metadata/historical_coverage.csv)
 
-> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Đã nhận workbook của 27 ngân hàng cho phân tích riêng. Chín benchmark công khai chờ số liệu có truy xuất nguồn gốc và quyền phát hành. Pipeline đã chạy định giá và screener từ gói bàn giao của nhóm trong kho nghiên cứu local. Bản V5 có SQLite, FastAPI và năm trang tra cứu chạy local. API phát sự kiện SSE sau khi database ghi nhận bản phát hành mới.
-
-## Mở bản V5 trên máy local
-
-Từ thư mục gốc, dùng Python 3.12. Bước nạp tự áp dụng migration và kiểm tra checksum của hai bảng phát hành.
-
-```powershell
-python -m pip install -r requirements-platform.txt
-python -m src.pipeline platform --data-dir data
-python -m src.platform_data serve --port 8765
-```
-
-Mở [BIZMATH local](http://127.0.0.1:8765) hoặc [OpenAPI](http://127.0.0.1:8765/docs). Cả năm trang dùng chung API. Tác vụ Windows có thể nạp database từ kho vận hành riêng; khi đó truyền cùng `--data-dir` lúc khởi động API. [Vận hành](docs/HANDOVER.md) · [Database](docs/DATABASE_HANDOVER.md) · [Giao diện](docs/DESIGN_HANDOVER.md) · [Nghiệm thu V5](docs/FINAL_ACCEPTANCE_REPORT.md)
+> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Đã nhận workbook của 27 ngân hàng cho phân tích riêng. Chín benchmark công khai chờ số liệu có truy xuất nguồn gốc và quyền phát hành. Pipeline đã chạy định giá và screener từ gói bàn giao của nhóm trong kho nghiên cứu local. Bản V7 dùng Azure PostgreSQL, FastAPI và năm trang tra cứu, kèm SQLite cho bản offline và kho nội bộ. API phát sự kiện SSE sau khi database ghi nhận bản phát hành mới.
 
 ## Features
 
@@ -47,7 +53,11 @@ flowchart TD
     I --> V["Chuẩn hóa và kiểm định"]
     V -->|Đạt| S["CSV chuẩn hóa và metadata"]
     V -->|Lỗi| Q["Log lỗi, giữ dữ liệu trước đó"]
-    S -->|ETL có kiểm định| DB["SQLite"]
+    S -->|Replay và kiểm định| L["SQLite staging"]
+    L -->|Giao dịch phát hành| DB["Azure PostgreSQL"]
+    L -->|Bản offline| API
+    F["Bàn giao tài chính có biên nhận"] --> T["SQLite nghiên cứu"]
+    T -->|Đăng nhập nhóm| IAPI["FastAPI nội bộ"]
     DB --> API["FastAPI / SSE"] --> P["Năm trang BIZMATH"]
     PDF["Metadata báo cáo"] --> G{"Quyền của ấn bản"}
     G -->|Đủ quyền| O["PDF gốc theo SHA-256"]

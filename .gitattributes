@@ -22,3 +22,16 @@ data/legacy/phase2/processed/macro_coverage.csv -text whitespace=cr-at-eol
 data/legacy/phase2/processed/report_extracted_facts.csv -text whitespace=cr-at-eol
 data/metadata/bank_master.csv -text whitespace=cr-at-eol
 data/metadata/platform_release_manifest.json -text whitespace=cr-at-eol
+docs/DATABASE_SCHEMA.sql text eol=lf
+docs/DATABASE_ERD.md text eol=lf
+docs/DATA_DICTIONARY.md text eol=lf
+docs/database/dictionary.json text eol=lf
+docs/database/quality.json text eol=lf
+docs/database/lineage.json text eol=lf
+docs/database/source_registry.json text eol=lf
+docs/database/relationships.mmd text eol=lf
+docs/database/relationships.svg text eol=lf
+docs/database/relationships.png binary
+docs/database/dictionary.xlsx binary
+docs/database/manifest.json text eol=lf
+docs/database/blob_publication.json text eol=lf

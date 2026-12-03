@@ -1,5 +1,10 @@
 # Bàn giao giao diện BIZMATH
 
+Badge trên đầu trang cho biết bản công khai hoặc nội bộ, kiểu database và ngày snapshot khi chạy offline. Bảng trống trên bản công khai phản ánh quyền của bản phát hành. Đối chiếu độ phủ thực tế trước khi thiết kế trạng thái thiếu. [Ma trận dữ liệu, gồm ABB](DATA_INTEGRATION_MATRIX.md)
+
+Trang cổ phiếu nạp danh mục chuỗi từ API, lọc theo mã, phạm vi và phiên bản định nghĩa rồi lấy lịch sử của riêng chuỗi đã chọn. Giá cuối ngày hiển thị ngày quan sát. Screener hỗ trợ xếp hạng, cận dưới/cận trên, cột tùy chọn và so sánh các mã theo cùng định nghĩa. Thư viện hiện nút tải cho PDF có bằng chứng quyền và bản gốc trên máy phục vụ. API kiểm SHA trước khi trả tệp.
+
+
 Mở ứng dụng local tại [trang vĩ mô](http://127.0.0.1:8765/#/macro). Backend phục vụ HTML và ES modules cùng origin. Trình duyệt lấy dữ liệu đã phát hành từ SQLite thông qua API. Thư mục `frontend/` chạy trực tiếp, không cần bước biên dịch, npm hoặc CDN.
 
 ## Các trang

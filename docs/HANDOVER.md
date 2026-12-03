@@ -1,5 +1,32 @@
 # Bàn giao vận hành BIZMATH V5
 
+## Vận hành V7
+
+Trên máy vận hành đã cấu hình, mở **BIZMATH.bat**. Bản công khai dùng reader trên Azure. Bản nội bộ dùng snapshot công khai và database nghiên cứu cùng máy. Các lệnh bên dưới chạy từ thư mục repo. Dùng Python 3.12, cài `requirements-platform.txt`, `requirements-postgres.txt` cho PostgreSQL và `requirements-azure.txt` cho Blob. Công cụ sao lưu cần `pg_dump` và `pg_restore` tương thích PostgreSQL 16. `requirements-db-tools.txt` bổ sung công cụ tạo tài liệu.
+
+```powershell
+.\scripts\platform.ps1 start
+.\scripts\platform.ps1 status
+.\scripts\platform.ps1 start --mode research
+.\scripts\platform.ps1 status --mode research
+.\scripts\platform.ps1 source-health
+.\scripts\platform.ps1 update
+.\scripts\platform.ps1 cloud-status
+.\scripts\platform.ps1 cloud-check
+.\scripts\platform.ps1 backup
+.\scripts\platform.ps1 stop --mode research
+.\scripts\platform.ps1 stop
+```
+
+Mỗi mode giữ PID, cổng và biên nhận riêng dưới hồ sơ người chạy. Script nhận diện đúng tiến trình trước khi dừng. Mở trang công khai ở `http://localhost:8775/`. Với chế độ nội bộ, lệnh `start --mode research` mở trình duyệt bằng vé dùng một lần, có hiệu lực 90 giây cho tài khoản hệ điều hành đã đăng ký. Phiên nhóm hết hạn sau một giờ. Quản trị viên máy dùng `enroll-member --member <tên>` để đăng ký mật khẩu cho thành viên đã được chấp thuận. `enroll-local` dành cho tài khoản hệ điều hành của thành viên được chủ dự án xác nhận. Phiên nội bộ chỉ phục vụ trên loopback của máy nghiên cứu. [Quyền truy cập và thu hồi](SECURITY_HANDOVER.md)
+
+Dùng `configure --data-dir <kho-riêng>` khi đổi máy và `configure --pg-bin <thư-mục-bin>` khi công cụ PostgreSQL nằm ngoài PATH. Máy mới có thể mở ngay bản offline bằng `start --database offline`. Khi chuyển giữa cloud và offline, dừng instance công khai trước. `refresh-offline` dựng lại snapshot từ dữ liệu có biên nhận trong checkout. Trang hiển thị ngày tạo snapshot và độ mới riêng của từng chỉ tiêu.
+
+`cloud-trigger` gửi workflow dispatch sau khi workflow đã được duyệt trên nhánh mặc định. `sync-azure` lập kế hoạch trước. `publish-backup --manifest <biên-nhận>` tính SHA và lượng truyền của gói phục hồi. Áp dụng cần digest đã duyệt và `--apply --cost-reviewed`. [Phục hồi từ Blob](RECOVERY_GUIDE.md) · [Lịch chạy và chi phí](CLOUD_ARCHITECTURE.md) · [Nghiệm thu](FINAL_ACCEPTANCE_REPORT.md)
+
+## Công cụ pipeline và bản SQLite tương thích
+
+
 ## Mở ứng dụng
 
 Từ gốc checkout, chạy các lệnh sau trên Python 3.12. SQLite tự khởi tạo trong thư mục dữ liệu. FastAPI phục vụ cả HTML, biểu đồ và API trên cùng cổng.

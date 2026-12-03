@@ -1,0 +1,135 @@
+{
+  "checked_at": "2026-12-03T13:58:57+00:00",
+  "region": "malaysiawest",
+  "subscription": {
+    "name": "Azure for Students",
+    "state": "Enabled",
+    "offer": "AzureForStudents_2018-01-01",
+    "spending_limit": "On"
+  },
+  "resources": {
+    "Microsoft.Storage/storageAccounts": 1,
+    "Microsoft.DBforPostgreSQL/flexibleServers": 1
+  },
+  "providers": {
+    "Microsoft.DBforPostgreSQL": "Registered",
+    "Microsoft.App": "NotRegistered",
+    "Microsoft.Storage": "Registered",
+    "Microsoft.Network": "NotRegistered",
+    "Microsoft.OperationalInsights": "NotRegistered",
+    "Microsoft.ContainerRegistry": "NotRegistered"
+  },
+  "allowed_deployment_regions": [
+    "eastasia",
+    "indiasouthcentral",
+    "japaneast",
+    "koreacentral",
+    "malaysiawest"
+  ],
+  "postgres_quota": [
+    {
+      "meter": "cores",
+      "used": 1,
+      "limit": 24
+    },
+    {
+      "meter": "standardBSFamily",
+      "used": 1,
+      "limit": 8
+    },
+    {
+      "meter": "standardDDSv4Family",
+      "used": 0,
+      "limit": 4
+    },
+    {
+      "meter": "standardDSv3Family",
+      "used": 0,
+      "limit": 4
+    },
+    {
+      "meter": "standardEDSv4Family",
+      "used": 0,
+      "limit": 4
+    },
+    {
+      "meter": "standardESv3Family",
+      "used": 0,
+      "limit": 4
+    }
+  ],
+  "container_apps_quota": {
+    "ManagedEnvironmentCount": {
+      "used": 0,
+      "limit": 0
+    },
+    "SubscriptionDedicatedNCA100Gpus": {
+      "used": 0,
+      "limit": 0
+    },
+    "SessionPools": {
+      "used": 0,
+      "limit": 0
+    },
+    "ExpressEnvironmentCount": {
+      "used": 0,
+      "limit": 0
+    },
+    "SandboxCores": {
+      "used": 0,
+      "limit": 0
+    }
+  },
+  "budget_count": 0,
+  "actual_cost_month_to_date": {
+    "status": "NOT_REQUESTED",
+    "rows": null
+  },
+  "account_credit": null,
+  "account_grant_expiry": null,
+  "postgres": {
+    "name": "bizmath-postgres",
+    "database_exists": true,
+    "version": "16",
+    "state": "Ready",
+    "sku": "Standard_B1ms",
+    "storage_gib": 32,
+    "autogrow": "Disabled",
+    "backup_days": 7,
+    "geo_backup": "Disabled",
+    "ha": "Disabled",
+    "secure_transport": "on",
+    "firewall_rules": 1,
+    "single_ip_rules": 1
+  },
+  "retail_usd": {
+    "b1ms_hour": 0.0234,
+    "storage_gb_month": 0.1242,
+    "excess_backup_gb_month": 0.095,
+    "pg_730h_32gb_before_grants": 21.0564,
+    "aca_vcpu_second": 2.8e-05,
+    "aca_gib_second": 4e-06
+  },
+  "blob": {
+    "private_containers_checked": [
+      "raw-data",
+      "documents",
+      "processed",
+      "metadata"
+    ],
+    "tls": "TLS1_2",
+    "shared_key": false,
+    "public_containers": false,
+    "blob_soft_delete_days": 7,
+    "container_soft_delete_days": 7,
+    "native_versioning": null,
+    "release": {
+      "status": "VERIFIED",
+      "snapshot": "9ad4b472202b688c986d4d336a88f954dd20da7c635ed795f8e70f7ac6b75151",
+      "manifest_entries": 117,
+      "manifest_bytes_verified": 23996,
+      "view_properties_verified": 2,
+      "published_at": "2026-12-03T04:23:57.352110+00:00"
+    }
+  }
+}

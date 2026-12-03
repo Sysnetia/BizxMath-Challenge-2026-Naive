@@ -2,12 +2,14 @@
 [CmdletBinding()]
 param(
     [ValidateSet('admin','reader','writer')][string[]]$Roles = @('reader'),
-    [switch]$InitializeLogins
+    [switch]$InitializeLogins,
+    [string]$PythonBin = 'python',
+    [string]$CredentialDirectory = (Join-Path $env:USERPROFILE '.bizmath/cloud')
 )
 $ErrorActionPreference = 'Stop'
-$directory = Join-Path $env:LOCALAPPDATA 'BIZMATH/cloud'
+$directory = $CredentialDirectory
 $server = 'bizmath-postgres.postgres.database.azure.com'
-$ca = (python -c "import certifi; print(certifi.where())").Trim()
+$ca = (& $PythonBin -c "import certifi; print(certifi.where())").Trim()
 if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $ca)) { throw 'Install certifi for verified TLS.' }
 if ($InitializeLogins) { $Roles = @('admin','reader','writer') }
 foreach ($role in $Roles) {
@@ -29,7 +31,7 @@ foreach ($role in $Roles) {
     [Environment]::SetEnvironmentVariable("BIZMATH_POSTGRES_${key}_DSN",$dsn,'Process')
 }
 if ($InitializeLogins) {
-    python -m src.platform_data.postgres_logins
+    & $PythonBin -m src.platform_data.postgres_logins
     if ($LASTEXITCODE -ne 0) { throw 'Database login configuration failed.' }
 }
 Remove-Variable cred,escaped,dsn -ErrorAction SilentlyContinue

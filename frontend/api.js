@@ -14,6 +14,7 @@ export async function get(resource, params = {}, signal) {
   const headers = cached?.etag ? {"If-None-Match":cached.etag} : {};
   const reply = await fetch(key, {headers, signal});
   if (reply.status === 304 && cached) { cached.time = performance.now(); return cached.body; }
+  if (reply.status === 401) { location.replace("/login"); throw Error("Phiên đăng nhập đã hết hạn."); }
   if (!reply.ok) throw Error("API trả HTTP " + reply.status + " (" + resource + ")");
   const body = await reply.json();
   if (/\bno-store\b/i.test(reply.headers.get("cache-control") || "")) {

@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "timestamp": "2026-12-03T14:04:55.233518+00:00",
+    "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+    "server_version": "16.15",
+    "migrations": {
+      "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
+    }
+  },
+  "release_inputs": {
+    "finance_publication": "disabled",
+    "metadata/banks.json": "0280160aa468d8356d6c1a9346c1b392efcc699290693edca74538a965165cb7",
+    "metadata/bank_master.csv": "f0061484e28d8b42da8cda065ac89f37f17cd4d33bcb5009f109b2e1e9079fb4",
+    "metadata/source_review.json": "98f22da7a047b7d4fa9b16761ef6239cc686390e8e48c89f9ac6e3b873e2055d",
+    "metadata/document_catalog.csv": "e602014c0b77d26426da9140b6f0d2a578dac16722e272be027fc8f074e46bbc",
+    "metadata/series_freshness.csv": "ef5de083425b144476984ca54887b20c04eb12ee02c625f9b503dc0cf4028a1e",
+    "processed/mvp_observations.csv": "2f7f4cb392c0e50cf66b9cb2b416f6e28360cc86bad0b30b560c915cbbc77919",
+    "metadata/indicator_inventory.csv": "6e9374a5d1eb892a431660ac1ac4fbb33bfb944b6eaf4eb8cf4728feb69f9275",
+    "processed/supporting_observations.csv": "fc6c6f6ea1d8debf9b660e8b316c2989f58f3b18ec17e4086046c3424782d26f"
+  },
+  "validated": {
+    "banks": {
+      "rows": 27,
+      "sha256": "6489f3806d584d4100ace08483ac26da905c3c50ca20bede9accd7a655298302"
+    },
+    "indicators": {
+      "rows": 36,
+      "sha256": "6ac493483d45bdada9f935a66bfbcaea19b65fc9a9e9f7a0b3c81e24919715c2"
+    },
+    "observations": {
+      "rows": 5229,
+      "sha256": "d733c4d4990a5627cd686531bcb2c141ab31f9af69e8fc854464a24a749f5278"
+    },
+    "reports": {
+      "rows": 118,
+      "sha256": "398d49dc1b8382bc24f6da45d2d06b21c104e563794bc002d2d7fafc14c8a674"
+    },
+    "source_health": {
+      "rows": 23,
+      "sha256": "5ef4f11eb1098cd9ae3f813a3810ea70d9493aabf40cf6b1bbec4b0d966bda21"
+    },
+    "financial_facts": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "financial_quality": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "benchmarks": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "releases": {
+      "rows": 1,
+      "sha256": "f75d232736eb5fa6ebb40674297de9893a23e22db9cbb652e1b5d1fc57c18e22"
+    },
+    "revisions": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "schema_migrations": {
+      "rows": 1,
+      "sha256": "e154a17ea8677ada2a720860c88b2881ac7e147da0fcb50783e4b9c8d07953f5"
+    },
+    "import_receipts": {
+      "rows": 8,
+      "sha256": "83fb59bbfac71e142828e3a015e4564ab8ccb9500a066a5830c6d240adfd32d7"
+    }
+  }
+}
