@@ -986,18 +986,18 @@
         }
       },
       "bank_ocr": {
-        "provider": "TiniX AI / originating institutions",
-        "dataset": "Existing annual statement OCR",
-        "access": "https://huggingface.co/datasets/tinixai/ocr_annual_financials",
-        "connector": "src.ingestion.hf_ingestor",
+        "provider": "Issuing banks and receipted team deliveries",
+        "dataset": "Receipt-bound statements and OCR",
+        "access": "Private statement inbox and the two approved Drive folders",
+        "connector": "src.ingestion.financial_inbox",
         "mode": "local_research",
-        "role": "HISTORICAL_REFERENCE",
+        "role": "VALIDATION_SOURCE",
         "transport": "local",
         "symbol_scope": "banks",
         "observation_frequency": "A",
         "publication_schedule": "No verified recurring issuer release timetable for this collection.",
-        "incremental_method": "Reuse existing originals and OCR; selective acquisition in original ingestion tool.",
-        "usage_rights": "CC BY-NC 4.0; local research bootstrap. No automatic platform or cloud publication.",
+        "incremental_method": "Verify document version and SHA-256, cache field locators by parser version.",
+        "usage_rights": "Per-document local processing receipt. Historical TiniX AI OCR (CC BY-NC 4.0) is archived and excluded from calculations and publication.",
         "supported_fields": [
           "symbol",
           "reporting_year",
@@ -1041,7 +1041,7 @@
         "observation_frequency": "D",
         "publication_schedule": "Trading sessions. An approved recurring feed and trading calendar are required.",
         "incremental_method": "Compare sessions and input versions when handed over. Authenticated recurring feed pending.",
-        "usage_rights": "Historical prices available locally. Source rights for automated market-data use and redistribution unverified. Provider quotas: https://developers.dnse.com.vn/docs/guide/ratelimits/",
+        "usage_rights": "Historical prices available for private review. DNSE documents authenticated market WebSockets at https://developers.dnse.com.vn/docs/guide/market-data/connect/ . Platform display and API redistribution require product entitlement and rights evidence. Provider quotas: https://developers.dnse.com.vn/docs/guide/ratelimits/",
         "supported_fields": [
           "symbol",
           "date",
@@ -1077,7 +1077,7 @@
       "google_drive": {
         "provider": "Team Drive custodian",
         "dataset": "Scoped source file inventory",
-        "access": "Official Drive v3 files.list under an operator-configured shared folder; files.get for approved local binary downloads.",
+        "access": "Read-only Google Drive v3 files.list within the two approved RAW/OCR roots; files.get verifies and reads selected binaries.",
         "connector": "src.data_collection.drive_sync",
         "mode": "on_approval",
         "role": "LOCAL_HANDOVER",

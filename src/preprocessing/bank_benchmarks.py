@@ -63,7 +63,7 @@ def _number(value, column):
     return number
 
 
-def _parse(row):
+def _parse(row, local_research=False):
     for field in REQUIRED:
         if field not in row or (field != "value_pct" and not str(row[field] or "").strip()):
             raise ValueError(f"missing {field}")
@@ -71,7 +71,7 @@ def _parse(row):
     metric = row["indicator_code"]
     if bank not in BANKS or metric not in DENOMINATORS:
         raise ValueError(f"unknown bank or indicator: {bank}, {metric}")
-    if row["usage_status"] != "commercial_derivatives_cleared":
+    if row["usage_status"] != "commercial_derivatives_cleared" and not (local_research and row["usage_status"] == "local_research_only"):
         raise ValueError("commercial derivative and publication rights must be cleared upstream")
     period = row["period"]
     if not re.fullmatch(r"[0-9]{4}(?:-Q[1-4])?", period):
@@ -99,13 +99,13 @@ def _parse(row):
     return key, bank, BankValue(bank, value, weight, row["input_ref"])
 
 
-def aggregate_benchmarks(rows):
+def aggregate_benchmarks(rows, *, local_research=False):
     """Return long-format sample benchmarks. Input schema is in docs/bank_benchmarks.md."""
     groups = defaultdict(list)
     seen = set()
     for line, row in enumerate(rows, start=2):
         try:
-            key, bank, entry = _parse(row)
+            key, bank, entry = _parse(row, local_research)
             if (key, bank) in seen:
                 raise ValueError(f"duplicate bank observation for {bank}, {key}")
             seen.add((key, bank))
@@ -132,7 +132,7 @@ def aggregate_benchmarks(rows):
                 "unit": "%",
                 "method": method,
                 "value": value,
-                "validation_status": "validated",
+                "validation_status": "validated_local" if local_research else "validated",
                 "n_valid": len(sample),
                 "target_count": len(BANKS),
                 "sample_banks": [item.bank for item in sample],

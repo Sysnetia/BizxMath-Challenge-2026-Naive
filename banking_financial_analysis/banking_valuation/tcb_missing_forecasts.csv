@@ -1,7 +1,0 @@
-method,field,forecast_period,reason,source_needed
-target_pb,bvps_forecast_on_price_basis,2027,"Workbook dừng ở FY2025. Số cổ phiếu đã đổi sau FY2025. Thiếu cầu nối vốn phổ thông từ kỳ gần ngày định giá đến FY2027.","Vốn đầu kỳ thuộc cổ đông mẹ; LNST dự phóng; cổ tức tiền mặt/trích quỹ; phát hành và vốn thu về; OCI hay thay đổi lợi ích không kiểm soát nếu trọng yếu."
-target_pb,forward_peer_pb_and_roe,2027,"Mẫu đã xác minh chỉ có P/B và ROE quá khứ. Chưa chốt P/B mục tiêu hay mức cộng/trừ định giá theo ROE dự phóng.","BVPS và ROE FY2027 đồng nhất giữa TCB và nhóm tương đồng, căn cứ chọn hệ số mục tiêu."
-residual_income,common_eps_and_net_income_forecast,2027–2031,"Thiếu chuỗi EPS/thu nhập ròng thuộc cổ đông phổ thông trên cùng cơ sở cổ phiếu.","Dự phóng NII, thu nhập ngoài lãi, chi phí, dự phòng, thuế và phần lợi ích cổ đông không kiểm soát; cầu nối EPS."
-residual_income,beginning_common_book_value_and_clean_surplus,2027–2031,"Chưa xác minh cầu nối vốn phổ thông và các thay đổi vốn tách khỏi lợi nhuận.","Bảng vốn chủ đầu kỳ và cuối từng FY với cổ tức, trích quỹ, OCI, phát hành và giao dịch vốn."
-residual_income,cost_of_equity,2026-12-01,"Chưa ước tính chi phí vốn theo dữ liệu tại ngày định giá.","Lợi suất phi rủi ro VND cùng kỳ hạn, beta có cửa sổ quan sát kiểm tra được và phần bù rủi ro vốn chủ."
-residual_income,terminal_residual_income_growth_and_roe,2032 trở đi,"Chưa có cơ sở xác định ROE dài hạn, mức giữ lại vốn, tăng trưởng và ràng buộc vốn.","Giả định dài hạn về ROE, mức chi trả, tăng trưởng dư nợ và yêu cầu vốn, với g thấp hơn chi phí vốn."

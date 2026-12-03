@@ -12,7 +12,7 @@ from src.data_collection.macro_http import atomic_write, write_json, writer_lock
 from src.ingestion.storage import compute_sha256_file
 from . import bank_benchmarks, statement_audit
 
-VERSION = 2
+VERSION = 3
 # Only run this reviewed calculator; data directories can also contain untrusted Python files.
 ENGINE = "7a3de3382f3d705c8da2ad23e9b9a7efb99e6baf08d8990f4e07f78f666ee253"
 FILES = {
@@ -31,6 +31,20 @@ FILES = {
 
 def _digest(payload):
     return hashlib.sha256(payload).hexdigest()
+
+
+def _retired_origin(workbook):
+    """Inspect the issuer locator cells rather than guessing provenance from .md filenames."""
+    from openpyxl import load_workbook
+
+    source = load_workbook(workbook, read_only=True, data_only=True)
+    try:
+        for row in source["Tra cứu"].values:
+            if any(word in str(row[5]).casefold() for word in ("tinixai", "ocr_annual_financials")):
+                return True
+        return False
+    finally:
+        source.close()
 
 
 def _owners(path):
@@ -270,6 +284,9 @@ def run(data, *, state_dir, handoff_root=None):
                     "screen_rebuilt":False,"findings":prev["findings"],"facts":prev["facts"],
                     "review_queue":[prev["outputs"]["statement_findings"],prev["outputs"]["market_findings"]]}
         try:
+            if ("workbook" in changed or not prev) and _retired_origin(inputs["workbook"]):
+                return {"status": "REVIEW_REQUIRED", "reason": "RETIRED_SOURCE_QUARANTINE",
+                        "requests": 0, "last_good": prev.get("manifest_sha256")}
             engine = _owners(inputs["engine"])
             out = dict(prev.get("outputs",{}))
             previous = prev.get("ratio_inputs",{})
@@ -333,7 +350,9 @@ def run(data, *, state_dir, handoff_root=None):
                       "official_statement_poll":"BLOCKED","financial_publication":"BLOCKED"}
             market_issues = _read_json(directory,out["market_findings"])
             findings = Counter(v["rule"] for v in financial_issues + market_issues)
-            record = {"version":VERSION,"layer":"private_research","rights":"PUBLICATION_UNVERIFIED",
+            record = {"version":VERSION,"layer":"quarantined_team_handoff","rights":"PUBLICATION_UNVERIFIED",
+                      "source_lineage":"Workbook OCR locators have no matching issuer-original digest receipts.",
+                      "allowed_uses":["local_reconciliation"], "approved_for_platform":False,
                       "cutoff":cutoff,"last_fiscal_year":last_year,"screen_year":financial_year,
                       "input_sha256":hashes,"ratio_inputs":signatures,"outputs":out,"facts":facts,
                       "stages":stages,"findings":dict(findings)}

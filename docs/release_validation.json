@@ -1,0 +1,84 @@
+{
+  "manifest": {
+    "files": 35,
+    "sha256": "430dde4d8a7e588b915420004163c587ac690253054633e098c4f2379d824399",
+    "status": "VERIFIED"
+  },
+  "sync": {
+    "status": "UPDATED",
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "changed_rows": 5433,
+    "resources": {
+      "banks": 27,
+      "reports": 118,
+      "indicators": 36,
+      "observations": 5229,
+      "source_health": 23
+    }
+  },
+  "rerun": {
+    "status": "NO_CHANGE",
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "changed_rows": 0
+  },
+  "database": {
+    "schema": 3,
+    "integrity": "ok",
+    "rows": {
+      "observations": 5229,
+      "banks": 27,
+      "reports": 118,
+      "financial_facts": 0,
+      "benchmarks": 0,
+      "releases": 1,
+      "revisions": 0
+    }
+  },
+  "health": {
+    "status": "ok",
+    "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "schema_version": 3
+  },
+  "openapi_paths": 25,
+  "frontend": {
+    "tested_pages": 5,
+    "compared_symbols": [
+      "ABB",
+      "ACB"
+    ],
+    "matched_api_code": "broad_money_vnd_a",
+    "matched_reference_period": "2022",
+    "mobile_width": 390,
+    "filter_empty_state": true,
+    "connection_recovery": true,
+    "javascript_errors": []
+  },
+  "browser_replay": {
+    "historical_input": "79a2869",
+    "code": "usd_vnd_norges_cross_mid_d",
+    "before": "2026-11-27",
+    "after": "2026-12-02",
+    "old_release": "020708179afe33651c374c6e7cf1d02b985c9b6f6c577a1f7ece954c62eb8b8d",
+    "new_release": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+    "delta": {
+      "observations": 21
+    },
+    "live_clients": 2,
+    "reconnected_clients": 2,
+    "page_reloads": 0,
+    "filters_preserved": true,
+    "rerun": "NO_CHANGE",
+    "provider_requests": 0
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "distribution": {
+      "passed": 117,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 11,
+      "total": 128
+    },
+    "skip_reason": "Some replay and handoff tests require private originals."
+  }
+}

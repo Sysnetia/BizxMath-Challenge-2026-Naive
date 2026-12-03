@@ -1,0 +1,132 @@
+erDiagram
+    banks {
+        text symbol PK
+        text bank_id
+        text name
+        text source_url
+        jsonb metadata
+    }
+    benchmarks {
+        text code PK
+        text period PK
+        text scope PK
+        text method PK
+        text basis PK
+        text definition_version PK
+        text unit
+        numeric value
+        integer sample_size
+        jsonb members_json
+        timestamp_with_time_zone published_at
+        text source_sha256
+        jsonb rights_evidence
+        jsonb inputs_json
+    }
+    financial_facts {
+        text resource PK
+        text symbol PK,FK
+        text code PK
+        text period PK
+        text scope PK
+        numeric value
+        text unit
+        timestamp_with_time_zone published_at
+        text source_url
+        text source_sha256
+        text definition_version PK
+        jsonb rights_evidence
+        text record_sha
+        jsonb sources_json
+        timestamp_with_time_zone input_available_at
+    }
+    financial_quality {
+        text resource PK
+        text symbol PK,FK
+        text code PK
+        text period PK
+        text scope PK
+        text definition_version PK
+        text missing_reason
+        text source_sha256
+        timestamp_with_time_zone published_at
+        jsonb sources_json
+    }
+    import_receipts {
+        text resource PK
+        bigint release_seq FK
+        bigint row_count
+        text projection_sha256
+    }
+    indicators {
+        text code PK
+        text name
+        text category
+        text frequency
+        text unit
+        text freshness_status
+        text latest_reference_period
+        text source
+    }
+    observations {
+        text code PK,FK
+        text period PK
+        numeric value
+        text unit
+        text frequency
+        text scope
+        text source
+        text source_url
+        text validation_status
+        text layer
+        text published_at
+        timestamp_with_time_zone retrieved_at
+        text raw_sha256
+        text locator
+        text rights_url
+        text record_sha
+    }
+    releases {
+        bigint seq PK
+        text release_id
+        timestamp_with_time_zone created_at
+        jsonb inputs_json
+        jsonb changed_resources
+        integer changed_rows
+    }
+    reports {
+        text document_id PK
+        text version PK
+        text title
+        text publisher
+        text report_type
+        text reference_period
+        text publication_date
+        text source_url
+        text rights_status
+    }
+    revisions {
+        bigint revision_id PK
+        bigint release_seq FK
+        text resource
+        jsonb record_key
+        jsonb previous_record
+    }
+    schema_migrations {
+        integer version PK
+        text sha256
+        timestamp_with_time_zone applied_at
+    }
+    source_health {
+        text source_id PK
+        text provider
+        text mode
+        text role
+        text publication_schedule
+        timestamp_with_time_zone last_successful_check
+        text health
+    }
+    banks ||--o{ financial_facts : "symbol"
+    banks ||--o{ financial_quality : "symbol"
+    releases ||--o{ import_receipts : "release_seq"
+    indicators ||--o{ observations : "code"
+    releases ||--o{ revisions : "release_seq"

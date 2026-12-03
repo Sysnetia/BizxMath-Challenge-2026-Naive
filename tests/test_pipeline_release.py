@@ -64,12 +64,17 @@ class PipelineReleaseTests(unittest.TestCase):
     def test_drive_statement_requires_version_bound_receipt_and_reuses_ocr(self):
         with TemporaryDirectory() as tmp:
             data = Path(tmp).resolve()
-            root = data / "raw/team_drive/folder"
+            folder = "fixture-root"
+            digest = financial_inbox._sha(folder.encode())
+            scope = patch("src.data_collection.drive_sync.APPROVED_ROOT_HASHES", {digest})
+            scope.start()
+            self.addCleanup(scope.stop)
+            root = data / "raw/team_drive" / digest
             fixture = "Nợ nhóm 3 | dòng kiểm thử".encode()
             sha = financial_inbox._sha(fixture)
             (root / "objects").mkdir(parents=True)
             (root / "objects" / sha).write_bytes(fixture)
-            delivery = {"files": {"id": {"name": "fixture.md", "version": "1", "local_sha256": sha}}}
+            delivery = {"folder_id": folder, "files": {"id": {"name": "fixture.md", "version": "1", "local_sha256": sha}}}
             write_json(root / "manifest.json", delivery)
             payload = (root / "manifest.json").read_bytes()
             (root / "manifests").mkdir()

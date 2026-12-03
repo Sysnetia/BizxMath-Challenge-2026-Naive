@@ -1,20 +1,38 @@
 # BIZMATH
 
+## Mở BIZMATH V7
+
+Trên máy vận hành, mở **BIZMATH.bat** để xem bản công khai từ Azure PostgreSQL. Với tài khoản nhóm đã đăng ký, dùng lệnh sau để mở dữ liệu nghiên cứu trên máy được phép lưu gói bàn giao.
+
+```powershell
+.\scripts\platform.ps1 start --mode research
+```
+
+Một checkout mới có thể dựng bản công khai từ dữ liệu đã phát hành bằng Python 3.12.
+
+```powershell
+python -m pip install -r requirements-platform.txt
+.\scripts\platform.ps1 start --database offline
+```
+
+Azure PostgreSQL lưu 5.229 quan sát kinh tế, 36 chuỗi, 27 mã ngân hàng và 118 tham chiếu báo cáo. Màn hình nội bộ đọc các bảng tài chính riêng sau đăng nhập. Lịch Windows 22:15 ICT vẫn phụ trách cập nhật trên máy vận hành. [Hướng dẫn vận hành](docs/HANDOVER.md) · [Ma trận dữ liệu](docs/DATA_INTEGRATION_MATRIX.md) · [Nghiệm thu và giới hạn](docs/FINAL_ACCEPTANCE_REPORT.md) · [Sơ đồ PostgreSQL](docs/DATABASE_ERD.md)
+
+
 **Nền tảng dữ liệu kinh tế và tài chính Việt Nam**
 
 BIZMATH tập hợp dữ liệu kinh tế vĩ mô, dữ liệu ngành, báo cáo tài chính và dữ liệu thị trường chứng khoán để hỗ trợ nhà đầu tư cá nhân và nhà nghiên cứu tra cứu, so sánh và phân tích trên cùng một nền tảng.
 
 Dự án được phát triển bởi Team Economics trong khuôn khổ BizxMath Challenge 2026, với định hướng mở rộng thành sản phẩm dữ liệu đa ngành. MVP hướng đến 27 mã ngân hàng. Đợt thu thập mới bắt đầu từ 01/01/2015 hoặc kỳ công bố đầu tiên sau mốc này, đến kỳ mới nhất theo tần suất gốc. Dữ liệu trước 2015 đã kiểm định được bảo toàn. [Độ phủ từng chỉ tiêu](data/metadata/historical_coverage.csv)
 
-> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Benchmark của 27 ngân hàng ở trạng thái **DEFERRED — WAITING FOR INPUT**. Pipeline đã chạy định giá và screener từ gói bàn giao của nhóm trong kho nghiên cứu local. Dashboard và database ứng dụng thuộc roadmap.
+> **Trạng thái MVP.** Module dữ liệu vĩ mô và ngân hàng đã xuất bản CSV, danh mục báo cáo và kho PDF có kiểm định. Bộ đồng bộ Azure hỗ trợ bốn container private. Giao diện nhập tài liệu BCTC có thể lưu file gốc và kết quả OCR. Đã nhận workbook của 27 ngân hàng cho phân tích riêng. Chín benchmark công khai chờ số liệu có truy xuất nguồn gốc và quyền phát hành. Pipeline đã chạy định giá và screener từ gói bàn giao của nhóm trong kho nghiên cứu local. Bản V7 dùng Azure PostgreSQL, FastAPI và năm trang tra cứu, kèm SQLite cho bản offline và kho nội bộ. API phát sự kiện SSE sau khi database ghi nhận bản phát hành mới.
 
 ## Features
 
 - **Macroeconomic Overview.** Pipeline xuất GDP, CPI, tỷ giá và thương mại ở tần suất nguồn. Các chuỗi GEM trong MVP mang nhãn DELAYED. Hai lãi suất năm, broad money và tỷ giá bình quân năm của WDI đã quá ngưỡng vận hành và được lưu trong bảng lịch sử.
-- **Industry Overview.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Benchmark NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi chờ snapshot đã kiểm định từ nhóm phụ trách BCTC.
+- **Industry Overview.** NPL của nhóm tổ chức nhận tiền gửi theo IMF FSI có đến 2024, mang nhãn DELAYED. Niên giám thống kê cung cấp dư nợ và tăng trưởng tín dụng năm 2020–2025, khoảng lãi suất cho vay VND và lãi suất ngắn hạn lĩnh vực ưu tiên năm 2024–2025. Với M2 và tiền gửi, mốc của niên giám năm được ghi riêng với thay đổi phương pháp tháng 10/2025 trong chuỗi NHNN. Benchmark NIM, CASA, NPL, ROA, ROE, CIR, CAR, tăng trưởng tín dụng và tiền gửi chờ biên nhận nguồn và quyền phát hành theo phiên bản BCTC.
 - **Stock Analysis & Valuation.** Một lượt cập nhật đối chiếu phiên giá, ngày công bố BCTC và cơ sở cổ phiếu theo mã. Kết quả định giá nghiên cứu chờ xác minh nguồn và quyền phát hành.
-- **Stock Screener & Comparison.** Pipeline tạo bảng nghiên cứu cho 27 mã và ghi độ phủ của từng trung vị định giá. Giao diện lọc và so sánh thuộc roadmap.
-- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Giao diện tra cứu thuộc roadmap.
+- **Stock Screener & Comparison.** Pipeline tạo bảng nghiên cứu cho 27 mã và ghi độ phủ của từng trung vị định giá. Trang sàng lọc hỗ trợ chọn mã, lọc sàn và so sánh. Giá trị chưa đủ quyền phát hành có trạng thái thiếu.
+- **Reports Library.** Có [catalog theo ấn bản](data/metadata/document_catalog.csv), bản gốc World Bank và Niên giám thống kê có quyền sử dụng đã kiểm tra và kết quả trích xuất theo trang. Thư viện hỗ trợ tra cứu theo tiêu đề và nhà xuất bản, kèm đường dẫn về nguồn.
 - **Macro-to-Micro Analysis — mở rộng dự kiến:** Đối chiếu biến động vĩ mô với hoạt động ngành và từng ngân hàng chưa được triển khai.
 
 <details>
@@ -35,8 +53,12 @@ flowchart TD
     I --> V["Chuẩn hóa và kiểm định"]
     V -->|Đạt| S["CSV chuẩn hóa và metadata"]
     V -->|Lỗi| Q["Log lỗi, giữ dữ liệu trước đó"]
-    S -. định hướng .-> DB["Database phân tích"]
-    DB -. định hướng .-> P["Nền tảng BIZMATH"]
+    S -->|Replay và kiểm định| L["SQLite staging"]
+    L -->|Giao dịch phát hành| DB["Azure PostgreSQL"]
+    L -->|Bản offline| API
+    F["Bàn giao tài chính có biên nhận"] --> T["SQLite nghiên cứu"]
+    T -->|Đăng nhập nhóm| IAPI["FastAPI nội bộ"]
+    DB --> API["FastAPI / SSE"] --> P["Năm trang BIZMATH"]
     PDF["Metadata báo cáo"] --> G{"Quyền của ấn bản"}
     G -->|Đủ quyền| O["PDF gốc theo SHA-256"]
     G -->|Chỉ tra cứu| C["Document Catalog"]
@@ -76,7 +98,7 @@ Catalog có 94 tài liệu riêng biệt, gồm 19 PDF gốc đã lưu và 75 t�
 
 ### Document processing resources
 
-- [TiniX AI — OCR Annual Financials](https://huggingface.co/datasets/tinixai/ocr_annual_financials): đã tích hợp tải chọn lọc theo mã ngân hàng (27 mã trong [banks.json](data/metadata/banks.json)) và năm báo cáo vào `data/raw/financials/huggingface/`, giấy phép `CC BY-NC 4.0` (research-only, không chạy lại OCR, chưa nhập vào dữ liệu sản phẩm thương mại).
+- OCR tài chính tiếp nhận PDF có quyền và các bản bàn giao kèm biên nhận theo phiên bản.
 - [MinerU](https://github.com/opendatalab/MinerU) ([Extractor](https://mineru.net/OpenSourceTools/Extractor)): đã tích hợp OCR PDF local (MinerU 4.2.3, hỗ trợ nhận diện bảng biểu) qua giao diện `src/ingestion/`, lưu kết quả nguyên bản (`markdown.md`, `middle_json.json`, `structured_content.json`, assets và `metadata.json`) vào `data/raw/financials/pdf/`. Pipeline dừng tại Raw Data Storage.
 
 ## Development
@@ -109,14 +131,14 @@ Phiên bản đã phát hành trên Azure private có manifest và SHA-256 để
 
 ### Raw Data Ingestion UI (BCTC ngân hàng)
 
-Cài đặt dependencies cho luồng nhập liệu BCTC (Hugging Face + MinerU + FastAPI):
+Cài đặt dependencies cho luồng nhập liệu BCTC (MinerU + FastAPI):
 
 ```bash
 python -m pip install -r requirements-ingestion.txt
 python -m src.ingestion.app --host 127.0.0.1 --port 8501
 ```
 
-Mở `http://127.0.0.1:8501` để tải file OCR từ `tinixai/ocr_annual_financials` hoặc upload PDF chạy MinerU OCR. Kết quả được lưu nguyên bản dưới `data/raw/financials/` và lập chỉ mục tại `data/raw/financials/manifest.json` (dừng tại Raw Storage, không tự động phân tích chỉ tiêu tài chính).
+Mở http://127.0.0.1:8501 để xử lý PDF có quyền trên máy local. Biên nhận nằm tại data/raw/financials/manifest.json.
 
 ## Roadmap
 
@@ -125,7 +147,7 @@ Mở `http://127.0.0.1:8501` để tải file OCR từ `tinixai/ocr_annual_finan
 - [ ] Bổ sung nguồn tự động có quyền phù hợp cho các chỉ tiêu còn thiếu, gồm dữ liệu tháng/quý hệ thống ngân hàng và hoạt động kinh tế mở rộng.
 - [ ] Tích hợp snapshot BCTC ngân hàng do nhóm phụ trách vào benchmark, sau đó kiểm thử kết nối với platform.
 - [x] Lưu PDF có quyền sử dụng, lập catalog, xác minh file và hỗ trợ đồng bộ có giới hạn dung lượng.
-- [ ] Xây dựng database, dashboard, giao diện thư viện báo cáo và các tính năng phân tích.
+- [x] Database local, API, năm trang chức năng và sự kiện phát hành. Quyền phân phối báo giá, BCTC và dữ liệu dẫn xuất được nghiệm thu riêng.
 - [ ] Mở rộng dữ liệu lên 27 ngân hàng, đánh giá chất lượng và phát triển Macro-to-Micro Analysis.
 
 ## Data usage

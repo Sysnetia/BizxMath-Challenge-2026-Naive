@@ -120,6 +120,11 @@ def _drive_inputs(data, store, banks, documents, issues, files):
             issues.append({"store": store, "rule": "DRIVE_MANIFEST_CHECKSUM"})
             continue
         listing = json.loads(payload)
+        from src.data_collection.drive_sync import approved_root
+        folder = listing.get("folder_id")
+        if not approved_root(folder) or manifest.parent.name != _sha(folder.encode()):
+            issues.append({"store": store, "rule": "OUT_OF_SCOPE_DRIVE_FOLDER"})
+            continue
         for file_id, item in listing["files"].items():
             name = item["name"]
             suffix = Path(name).suffix.lower()
@@ -182,12 +187,10 @@ def _inputs(data_dirs):
                     or not re.fullmatch("[0-9a-f]{64}", expected)):
                 issues.append({**ref, "rule": "UNVERIFIED_DELIVERY_RECEIPT"})
                 continue
-            if origin == "huggingface":
-                permitted = (version["origin"].startswith("tinixai/ocr_annual_financials/")
-                             and version["rights"].upper().startswith("CC BY-NC 4.0"))
-                assets = [location]
-                original = location
-            elif origin == "pdf_mineru" and location.name == "ocr":
+            if origin == "huggingface" or "tinixai" in version["origin"].lower():
+                issues.append({**ref, "rule": "RETIRED_SOURCE_QUARANTINE"})
+                continue
+            if origin == "pdf_mineru" and location.name == "ocr":
                 permitted = bool(version["rights"])
                 assets = [p for p in paths if p.is_relative_to(location) and p.suffix.lower() in EXTENSIONS]
                 original = location.parent / "original.pdf"

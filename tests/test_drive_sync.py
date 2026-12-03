@@ -61,6 +61,16 @@ class FixtureDrive:
 
 
 class DriveTests(unittest.TestCase):
+    def setUp(self):
+        self.scope = patch.object(drive, "APPROVED_ROOT_HASHES", {hashlib.sha256(b"root").hexdigest()})
+        self.scope.start()
+        self.addCleanup(self.scope.stop)
+
+    def test_parent_is_rejected_before_auth(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(drive, "_headers", side_effect=AssertionError):
+            result = drive.sync(Path(temp), folder_id="parent")
+        self.assertEqual((result["status"], result["request_count"]), ("BLOCKED", 0))
+
     def test_nested_parent_moved_since_listing_blocks_media(self):
         fixture = FixtureDrive()
         folder = {"id": "nested", "mimeType": drive.FOLDER, "parents": ["root"]}
@@ -80,6 +90,22 @@ class DriveTests(unittest.TestCase):
             res = drive.sync(Path(temp), folder_id="root", max_requests=8, max_bytes=100)
             self.assertEqual((res["status"], res["download_bytes"], res["request_count"]), ("PARTIAL", 0, 4))
             self.assertEqual(list(Path(temp).rglob("progress.json")), [])
+
+    def test_scoped_watcher_delivers_revisions_without_downloading_historical_files(self):
+        api=FixtureDrive()
+        with tempfile.TemporaryDirectory() as temp, patch.object(drive, "_headers", return_value={}), patch(
+                "requests.get", side_effect=api), patch.dict(os.environ, {}, clear=True):
+            data=Path(temp)
+            # Existing metadata inventory was already accepted before enabling the watcher.
+            drive.sync(data,folder_id="root",max_requests=8,max_bytes=0)
+            first=drive.update_scoped(data,"root",16,100)
+            self.assertEqual((first["pending_downloads"],api.media_calls),(0,0))
+            api.version="2"
+            api.body=b"test-only revised binary"
+            diff=drive.update_scoped(data,"root",16,100)
+            self.assertEqual((diff["revised_files"],diff["pending_downloads"],api.media_calls),(2,0,1))
+            replay=drive.update_scoped(data,"root",16,100)
+            self.assertEqual((replay["status"],replay["download_bytes"],api.media_calls),("NO_CHANGE",0,1))
 
     def test_resume_revision_and_content_deduplication(self):
         api = FixtureDrive()

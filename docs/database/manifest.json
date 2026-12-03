@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "release_id": "e2a90c7e4f1019482c10dcce4e3673c1629a96647c405afdb7a9780201435d6f",
+  "timestamp": "2026-12-03T14:04:55.233518+00:00",
+  "source_commit": "387d85319b7b5459fa1ac5fa409fe3d83f396eef",
+  "server_version": "16.15",
+  "migrations": {
+    "001.sql": "17b1278256436fbacf5883fdac6f9e46e200b07764fdd3d964b521a133338c54"
+  },
+  "artifacts": {
+    "DATABASE_SCHEMA.sql": {
+      "sha256": "9abb70ca9ae97764a32553189b2f3c0b1d3752ed78681ee862317401c9b6b8f2",
+      "bytes": 13492
+    },
+    "DATABASE_ERD.md": {
+      "sha256": "ae15d3102613e11b49895bcae6cc8ed4ef0b1a1986e837fc9094207ce5037546",
+      "bytes": 387
+    },
+    "DATA_DICTIONARY.md": {
+      "sha256": "4da092df5686df6e76efa7b00baa619b7c9ec6dbc9ba503d309ff4ff11e429d2",
+      "bytes": 12951
+    },
+    "database/dictionary.json": {
+      "sha256": "935d6fa4391b46860bdb79a2550d0f1666fab9d62a6e47b8c5f3384b51cb07ae",
+      "bytes": 43663
+    },
+    "database/quality.json": {
+      "sha256": "9c3f886b6f5e4880d260750a290b07a4da2381396d31adc19ef7bbd894c996ac",
+      "bytes": 1965
+    },
+    "database/lineage.json": {
+      "sha256": "76d6750bad514b19c1d353b9e700d1f07b2652dd7ba0b4cc4efde41c073e011e",
+      "bytes": 2865
+    },
+    "database/source_registry.json": {
+      "sha256": "9b62acaff83e888e70d25c25dcdabfb99fc54df3e5ed43921ff081b8e6326561",
+      "bytes": 8222
+    },
+    "database/relationships.mmd": {
+      "sha256": "1df76f0abcaebe579fbfd761e3cb99480d5d18b4bd9e1040b22cb0b23fcf08a7",
+      "bytes": 3233
+    },
+    "database/relationships.svg": {
+      "sha256": "4ae85db9c61974cb647bf236a1c25df6eb80c650b40134fa6e865924e1af274b",
+      "bytes": 4129
+    },
+    "database/relationships.png": {
+      "sha256": "df85635b189ac912775e5371e31227eb102de42631df90faab9ce9c645367f6f",
+      "bytes": 62702
+    },
+    "database/dictionary.xlsx": {
+      "sha256": "29b127ab2d2cf66785e270989c1b1655fe9266c8ad640bf92b84b3ad29e20214",
+      "bytes": 11016
+    }
+  }
+}

@@ -1,0 +1,2 @@
+-r requirements-postgres.txt
+resvg-py>=0.5,<1

@@ -1,3 +1,0 @@
-fc69b85a20c253fabed09142f46bcab5ebefa1ad3fee601d00b92efab58381e9  Dữ liệu giá 27 mã cp.ipynb
-d9833cd54dc74d2fa91c3074590714f359a481f52507ffe9d17164dcde37214c  BCTC_27_ma_cap_nhat_3_4 (1).xlsx
-59fdcc88307740970708f51f54a6e8df63b4a0ff7289eeab5185925d4bd3321b  ALL_BANKS_daily_market_cap (1).csv
