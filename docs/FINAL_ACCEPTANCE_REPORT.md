@@ -34,7 +34,7 @@ Công cụ độ phủ trên máy nghiên cứu trả 22.996 nhóm mã, chỉ ti
 
 | Hạng mục | Điều kiện để nghiệm thu |
 |---|---|
-| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Writer Windows tiếp tục chạy lúc 22:15 ICT. Hai phương án dưới 6,37 USD/tháng đang chờ duyệt thử là GitHub Actions với firewall có thời hạn hoặc PostgreSQL đọc gói từ Blob. [Chi phí và điều kiện](COST_PERFORMANCE.md) |
+| Phát hành mới trên PostgreSQL từ cloud | Hai job Blob đã chạy qua workflow_dispatch. Chờ lần chạy do cron kích hoạt. Writer Windows tiếp tục chạy lúc 22:15 ICT. PostgreSQL đã tự đọc và kiểm định gói qua Blob. Cloud writer chờ gói đủ tám đầu vào và phép thử promote release kế tiếp. [Canary PostgreSQL](DATABASE_HANDOVER.md#canary-postgresql-đọc-trực-tiếp-azure-blob) [Chi phí và điều kiện](COST_PERFORMANCE.md) |
 | Tài chính và Drive | Biên nhận hiện có cho phép thành viên xác thực xem gói trên máy nghiên cứu. Chủ dự án phê duyệt hạ tầng có điều kiện. Tám nhóm tài chính còn thiếu quyền của chủ nguồn theo phiên bản cho Azure. Chủ dự án đã xác nhận thu hồi OAuth Desktop Client cũ tại Google. Client thay thế đã đọc được hai thư mục. Workflow kiểm metadata trên cloud chờ quản trị viên cấu hình WIF, quyền Viewer và bằng chứng quyền nguồn. [Bàn giao cho quản trị viên](drive_scheduler.md) [Phạm vi theo gói](DATA_INTEGRATION_MATRIX.md) |
 | Dữ liệu và chi phí | NIM và CAR thiếu thành phần tương thích. Giá thị trường có tần suất cuối ngày. Kiểm tra meter ưu đãi và số tiền thực thu khi Azure cập nhật hóa đơn. |
 

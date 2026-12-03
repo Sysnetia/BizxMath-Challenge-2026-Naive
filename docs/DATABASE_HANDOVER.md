@@ -77,3 +77,22 @@ python -m src.platform_data serve --db data/raw/platform/recovery.sqlite3 --port
 ```
 
 Đối chiếu `PRAGMA integrity_check`, release ID, số lượng quan sát và checksum bản phát hành trước khi cho người dùng truy cập bản phục hồi. Database vĩ mô có thể dựng lại từ checkout đã phát hành hoặc snapshot Azure được phép và chạy `sync`. Tiến trình lịch cần cùng đường dẫn store/DB với tiến trình phục vụ API. Nếu checksum sai, khôi phục đúng phiên bản từ nguồn phát hành rồi chạy lại. Không cập nhật CSV bằng tay để vượt kiểm định.
+
+## Canary PostgreSQL đọc trực tiếp Azure Blob
+
+Lúc 23:58 ICT ngày 03/12/2026, `pg_cron` trên server B1ms tự gọi hàm thử bằng role chuyên dụng. `azure_storage` dùng system-assigned managed identity để đọc 1 manifest và hai CSV kinh tế của đúng release. Gói có 2.448.907 byte, gồm 5.054 quan sát MVP và 176 supporting. Giá trị trả về và biên nhận chỉ xác nhận các byte của bản phát hành hiện hành. [Hàm kiểm tra](../scripts/postgres_blob_trial.sql) · [Biên nhận nghiệm thu](COMPLETION_LEDGER.json)
+
+- Cửa sổ bảo trì thực tế kéo dài từ 23:52 ngày 03/12 đến 00:01 ngày 04/12 ICT. Trước restart, tác vụ ETL Windows ở trạng thái Ready, không có giao dịch ứng dụng đang xử lý hoặc prepared transaction, khóa phát hành khả dụng. Bản sao lưu đã nghiệm thu khớp bản phát hành và phiên bản migration. Từ lúc yêu cầu restart đến khi kiểm lại SQL/ARM Ready là 62 giây theo đồng hồ máy vận hành. Khoảng mất kết nối của từng client chưa đo trực tiếp.
+- Hàm SQL cố định account, container và ba đường dẫn theo SHA-256. Quyền Blob dùng điều kiện khớp tên chính xác và loại thao tác List. Role SQL chỉ được đọc những cột production cần đối chiếu và ghi biên nhận ở schema thử. Mã SQL do người vận hành triển khai từ Git. Dữ liệu Blob chỉ đi qua decoder text, mã hóa lại UTF-8 và kiểm SHA-256 trước khi đọc manifest hay đếm dòng CSV. Bộ thử giới hạn statement 30 giây, lock 2 giây, work_mem 2 MiB và một kết nối cho role.
+- Lượt đầu kiểm checksum, provenance và số dòng, thấy một biên nhận trong giao dịch rồi rollback về 0. Lượt `pg_cron` ghi một biên nhận và gọi lại hàm trong cùng giao dịch. Nhánh `NO_CHANGE` kết thúc trước thao tác đọc Blob. Test PostgreSQL 16 local xác nhận nhánh này vẫn chạy khi gỡ hẳn transport giả lập. [Kiểm thử hồi quy](../tests/test_postgres_blob_trial.py)
+- Trong mẫu Azure Monitor một phút chứa job, CPU trung bình 8,68%, bộ nhớ 56,04% và 1,5 IOPS cho toàn server. Mẫu credit gần nhất trước job là 48. Đây là số đo cấp server, chưa tách được mức sử dụng riêng của job 2,31 giây.
+- Đã gỡ job thử, khóa đăng nhập role, thu hồi đăng ký account trong extension, xóa cả hai Azure role assignment và custom role của đợt thử. Cờ đọc Blob công khai ẩn danh đã tắt. Hai extension và managed identity còn sẵn trên server. Firewall giữ nguyên. Windows tiếp tục phát hành lúc 22:15 ICT.
+
+Để kiểm tra lại gói trên máy có manifest gốc đã lưu, chạy từ repository. Lệnh đầu lập bảng so sánh tám đầu vào. Lệnh thứ hai chỉ xuất SQL cho người vận hành xem xét.
+
+```powershell
+python -m scripts.postgres_blob_trial $manifest --promotion-plan
+python -m scripts.postgres_blob_trial $manifest
+```
+
+Writer cần gói đủ tám đầu vào đã khóa theo release. Hai CSV, document catalog, inventory và freshness khớp. Snapshot thiếu `metadata/banks.json`, `metadata/bank_master.csv` và chứa phiên bản `metadata/source_review.json` có checksum khác. Các file canonical có ở checkout phát hành. Đợt triển khai tiếp theo cần duyệt riêng danh sách object chính xác của gói, quyền đọc chúng, một release mới cùng SHA tiền nhiệm và giới hạn giao dịch. Nghiệm thu promote nguyên tử, phục hồi sau lỗi và lượt chạy lặp trước khi chuyển lịch Windows.
