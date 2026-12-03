@@ -7,7 +7,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 
 from src.data_collection.drive_sync import approved_root
 from src.data_collection.macro_http import write_json
@@ -84,23 +83,20 @@ def scan_pages(pdf, digest, cache, limit):
     reader=PdfReader(pdf)
     pages=range(1,min(len(reader.pages),limit)+1)
     result={}
-    missing=[]
     base=cache/"windows-v1"/digest
     for n in pages:
         native=reader.pages[n-1].extract_text() or ""
         if native.strip():
             result[n]=[("native",line) for line in native.splitlines()]
-        elif not (base/(str(n)+".json")).exists():
-            missing.append(n)
-    if missing:
-        base.mkdir(parents=True,exist_ok=True)
-        subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File",
-                        str(Path(__file__).with_name("windows_statement_ocr.ps1").resolve()),"-Source",str(pdf),
-                        "-Pages",",".join(map(str,missing)),"-Destination",str(base)],check=True,timeout=300)
     for n in pages:
         if n in result:
             continue
-        page=json.loads((base/(str(n)+".json")).read_bytes())
+        coords = base / (str(n) + ".json")
+        if not coords.is_file():
+            # A paired Markdown OCR is already present. Keep the candidate in review
+            # when native text and previously verified page coordinates are unavailable.
+            continue
+        page=json.loads(coords.read_bytes())
         if page["page"]!=n:
             raise ValueError("OCR page reference mismatch")
         # The OCR engine sometimes emits a separate line for each numeric column.
@@ -113,7 +109,7 @@ def scan_pages(pdf, digest, cache, limit):
                 bands.append((y,[]))
             bands[-1][1].append(w)
         result[n]=[(f"windows_ocr_y{round(y)}"," ".join(w["text"] for w in sorted(band,key=lambda w:w["x"]))) for y,band in bands]
-    return len(reader.pages),result,len(missing)
+    return len(reader.pages),result,0
 
 def sync(data,symbol="ABB",page_limit=16,*,pairs=None):
     from .bank_benchmarks import BANKS

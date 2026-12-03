@@ -1,0 +1,140 @@
+{
+  "code_commit": "f51842207c2c7b57a990397279f822154bbe0511",
+  "main_merge": "4f8738ed4c4900f7d59be7a124c66ab838978c85",
+  "pr": 44,
+  "linux_ci": {
+    "tests": 187,
+    "passed": 173,
+    "failed": 0,
+    "skipped": 14,
+    "run_id": 47211713791,
+    "runtime_isolation_run": 47211713753
+  },
+  "windows_unit": {
+    "tests": 187,
+    "passed": 170,
+    "failed": 0,
+    "skipped": 17
+  },
+  "backup_regression": {
+    "passed": 2
+  },
+  "research_browser": {
+    "pages_verified": 5,
+    "anonymous": 401,
+    "replayed_ticket": 401,
+    "after_logout": 401,
+    "javascript_errors": 0,
+    "cloud_readback": {
+      "matched": [
+        "prices",
+        "financials",
+        "benchmarks",
+        "sbv_exchange_rate"
+      ],
+      "originals": {
+        "pdf": {
+          "total": 298,
+          "verified_bytes": 417117,
+          "sha256": "d86539b955cec15ea365df51bdc48c2d0cc83dc22d72d2797f3e2f3050cdd0ec"
+        },
+        "ocr": {
+          "total": 296,
+          "verified_bytes": 14383,
+          "sha256": "d06065e388bf26b3193fcd0ec4bf31bcf29c3d1e73753a925ac2e6bc9ea80eb6"
+        }
+      },
+      "sbv_series": 59,
+      "sbv_rows": 42694
+    }
+  },
+  "blob_restore": {
+    "edition": "168304cc6fb76f658f19110631ec7bc3331114ad050ed20450cf9ca0a62a6239",
+    "manifest_sha256": "abf93e865477b2474216f77b4b216b5ceae5a1b6c3f3ad99c52dde1786c7737b",
+    "objects": {
+      "base": {
+        "bytes": 38121052,
+        "sha256": "5e23cdb920b15b52b7781b3853b1e1fa4821bc7daa3fe9a76f03fe0b613bfbb6"
+      },
+      "delta": {
+        "bytes": 746320,
+        "sha256": "79ed691d5da8cf0c3245d005d2a90b49e5ebc69fa4deaa3bb60fb0bbedd1c9b8"
+      },
+      "schema": {
+        "bytes": 42192,
+        "sha256": "f448360504faea1721cc893244058bcc2bafbd626b1faa716eb0b30d91b36b41"
+      }
+    },
+    "manifest_bytes": 10170,
+    "restored_table_count": 27,
+    "readback": {
+      "benchmark": 170,
+      "finance_available": 404273,
+      "finance_missing": 443364,
+      "sbv": 42694
+    },
+    "new_bytes_on_rerun": 0
+  },
+  "rerun": {
+    "drive": {
+      "status": "NO_CHANGE",
+      "uploaded": 0,
+      "uploaded_objects": 0,
+      "uploaded_bytes": 0,
+      "inserted": 0
+    },
+    "archive": {
+      "status": "NO_CHANGE",
+      "uploaded": 0,
+      "uploaded_objects": 0,
+      "uploaded_bytes": 0,
+      "inserted": 0
+    },
+    "supplements": {
+      "status": "NO_CHANGE",
+      "uploaded": 0,
+      "uploaded_objects": 0,
+      "uploaded_bytes": 0,
+      "inserted": 0
+    },
+    "sbv": {
+      "status": "NO_CHANGE",
+      "uploaded": 0,
+      "uploaded_objects": 0,
+      "uploaded_bytes": 0,
+      "inserted": 0
+    },
+    "finance": {
+      "status": "NO_CHANGE",
+      "uploaded": 0,
+      "uploaded_objects": 0,
+      "uploaded_bytes": 0,
+      "inserted": 0
+    }
+  },
+  "scheduler_recovery": {
+    "run_id": "147d2b447f4940898d3d99d381cef4ba",
+    "mode": "daily",
+    "attempt": 2,
+    "ended_at": "2026-12-03T22:02:53+00:00",
+    "status": "PARTIAL",
+    "stages": {
+      "drive_cloud_catalog": "NO_CHANGE",
+      "private_finance": "NO_CHANGE",
+      "private_sbv": "NO_CHANGE",
+      "private_data_archive": "UPDATED",
+      "private_supplements": "UPDATED",
+      "statement_pdf_replay": "UPDATED",
+      "financial_inbox": "REVIEW_REQUIRED",
+      "statement_tables": "BLOCKED"
+    },
+    "newly_ocr_pages_on_resume": 0,
+    "archive_delta_bytes": 2693341,
+    "supplement_new_records": 3,
+    "limitation": "The operator stopped the first scheduled replay after discovering a Windows OCR fallback on previously processed document pairs. Resume reused existing Markdown, page cache and native text."
+  },
+  "previous_backup": {
+    "edition": "7d840873482dc68ce36ee256a62fd4f228c873df6882349ed658d98ad5cd63d4",
+    "manifest_sha256": "67adec6ac9fbaa7717f0a671719429c511651a3cbbc29c4c1b46dfa1e8186d09"
+  }
+}

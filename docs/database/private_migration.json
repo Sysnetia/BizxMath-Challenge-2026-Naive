@@ -1,12 +1,12 @@
 {
-  "observed_at": "2026-12-03T21:54:16.147526+00:00",
+  "observed_at": "2026-12-03T22:06:37.834866+00:00",
   "policy_id": "owner-private-azure-20261204",
   "local_data_tree": {
-    "files": 2987,
-    "logical_bytes": 3627462533
+    "files": 3068,
+    "logical_bytes": 3629579731
   },
   "postgres": {
-    "logical_database_bytes": 378592279,
+    "logical_database_bytes": 378608663,
     "economic_observations": 5230,
     "finance_edition": "4c72999f24fa2a24c87bf68448217a13026fe280bbb3b8d8ed5c97c108d15c9c",
     "financial_groups": {
@@ -73,36 +73,67 @@
     "logical_bytes": 2595308568,
     "manifest_bytes": 366918
   },
+  "supplemental_edition": {
+    "archive": "381a2a53003eaa9b2d003103fa644c8471d0f9a1ba4030105c8b2306bb821c9f",
+    "edition": "c65294b293ce6e2a823043db2e711b87918d86aa8bf75dc44c5ce339e15b2efa",
+    "files": 30,
+    "policy": "7bf75f1e44dfee2a2aaef57fc19752fc9540c5beb70a596e8e449e62674e9a8c",
+    "records": 25646,
+    "unique_sources": 30,
+    "nonempty_files": 29
+  },
+  "physical_tables_by_schema": {
+    "bizmath": {
+      "tables": 12,
+      "rows": 5447
+    },
+    "bizmath_metadata": {
+      "tables": 5,
+      "rows": 1015
+    },
+    "bizmath_team_drive": {
+      "tables": 4,
+      "rows": 1241
+    },
+    "bizmath_team_finance": {
+      "tables": 15,
+      "rows": 860302
+    },
+    "bizmath_team_research": {
+      "tables": 8,
+      "rows": 68472
+    }
+  },
   "source_archive": {
-    "distinct_bytes": 303398116,
+    "distinct_bytes": 305426230,
     "excluded": {
       "non_payload_or_sensitive_path": 706
     },
-    "files": 1457,
-    "inputs": "1c8720173c674b1717fc5e0db83a76c2b9b43df08193962929ca9f567c77377b",
-    "manifest": "360c7b974b378e3407486952e163299490d5fd5464febafb9aaba08147198494",
-    "manifest_bytes": 547325,
+    "files": 1532,
+    "inputs": "de136a9a8cd91248846e1070f3ff28307975da39b4cb34ce7323b104f82e7e3b",
+    "manifest": "381a2a53003eaa9b2d003103fa644c8471d0f9a1ba4030105c8b2306bb821c9f",
+    "manifest_bytes": 579531,
     "policy_id": "owner-private-azure-20261204",
-    "unique_objects": 1209
+    "unique_objects": 1284
   },
   "azure_blob_current": {
     "raw-data": {
-      "blobs": 1071,
-      "bytes": 256897991
+      "blobs": 1152,
+      "bytes": 260180234
     },
     "documents": {
       "blobs": 335,
       "bytes": 2617755416
     },
     "processed": {
-      "blobs": 385,
-      "bytes": 46690357
+      "blobs": 387,
+      "bytes": 47015931
     },
     "metadata": {
-      "blobs": 74,
-      "bytes": 5012461
+      "blobs": 78,
+      "bytes": 5695111
     }
   },
-  "current_blob_count": 1865,
-  "current_blob_bytes": 2926356225
+  "current_blob_count": 1952,
+  "current_blob_bytes": 2930646692
 }

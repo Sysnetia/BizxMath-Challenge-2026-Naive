@@ -1,6 +1,41 @@
 # BIZMATH V7 · Nghiệm thu phiên bản bàn giao
 
-## Bản nghiệm thu hiện hành · 04/12/2026
+## Nghiệm thu migration nội bộ · 04/12/2026
+
+Nhóm đã chuyển đủ 12 nhóm dữ liệu được giao lên PostgreSQL private và nội dung của cả 594 tệp Drive lên Blob. Research Workspace đã đọc dữ liệu thật từ Azure trên cả năm màn hình bằng tài khoản thành viên. [Merge vào main](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/44) · [Đối chiếu PostgreSQL và Blob](database/private_migration.json) · [Biên nhận API, kiểm thử và khôi phục](database/private_migration_acceptance.json)
+
+| Dữ liệu | Bản local | Đã đọc lại trên Azure |
+|---|---:|---:|
+| Giá cổ phiếu | 251.967 | 251.967 |
+| Số lượng cổ phiếu | 62.116 | 62.116 |
+| Khối lượng giao dịch | 59.862 | 59.862 |
+| Vốn hóa | 14.632 | 14.632 |
+| Định giá | 8.555 | 8.555 |
+| Báo cáo tài chính | 4.011 | 4.011 |
+| Chỉ số tài chính | 2.916 | 2.916 |
+| Cửa sổ định giá | 180 | 180 |
+| Bản ghi báo giá | 27 | 27 |
+| Sự kiện doanh nghiệp | 7 | 7 |
+| Benchmark ngành | 170 | 170 |
+| Quan sát NHNN nghiên cứu | 42.694 | 42.694 |
+| Báo cáo PDF | 298 | 298 |
+| Tệp OCR | 296 | 296 |
+
+**Phạm vi số liệu.** PostgreSQL lưu 404.273 giá trị tài chính và 443.364 ô thiếu kèm nguyên nhân. 170 benchmark được lưu riêng. 59 chuỗi NHNN giữ trạng thái nguồn, gồm 42.449 quan sát cần rà soát ngữ nghĩa và 245 đã kiểm chứng bằng tái lập. Release kinh tế công khai tiếp tục phục vụ 5.230 quan sát. Bản dữ liệu bổ sung gồm 25.646 dòng từ 30 tệp lịch sử, phạm vi thống kê và hàng đợi rà soát, trong đó có một tệp nguồn rỗng hợp lệ.
+
+**Tệp gốc và khôi phục.** 594 tham chiếu Drive dùng 593 nội dung riêng biệt với 2.575.999.969 byte. Từng nội dung đã được tải lại, so khớp SHA-256, kích thước và giữ liên kết tới phiên bản Drive. Bản sao dữ liệu nguồn khác có manifest riêng. Tệp thông tin xác thực, khóa, WAL, SQLite đang hoạt động và liên kết tới bản gốc đã lưu được loại khỏi bản sao tệp. Gói sao lưu PostgreSQL riêng có 3 tệp cùng 1 manifest, tổng cộng 38.919.734 byte. Khôi phục trong PostgreSQL cô lập đã kiểm tra 27 bảng cùng checksum phân vùng tài chính và NHNN. Chạy lại với cùng đầu vào ghi thêm 0 byte.
+
+Kiểm kê tại thời điểm nghiệm thu ghi nhận 3.068 tệp trong cây dữ liệu local, gồm cache và tệp vận hành. Bốn container hiện có 1.952 blob, tổng 2.930.646.692 byte. Năm schema PostgreSQL có 44 bảng với 936.477 dòng vật lý, gồm dữ liệu, chỉ mục phiên bản ở cấp ứng dụng và metadata. Manifest của kho nguồn bổ sung liên kết 1.532 đường dẫn với 1.284 nội dung riêng biệt.
+
+**Kiểm thử giao diện.** Chromium mở đủ năm module, đối chiếu giá, BCTC, benchmark và tỷ giá với nguồn. Một PDF 417.117 byte và một bản OCR 14.383 byte tải qua API nội bộ khớp SHA-256. Trước đăng nhập, khi dùng lại vé và sau đăng xuất, API đều trả 401. Ba đường dẫn riêng trả 404 trên instance công khai. [Hướng dẫn Designer](design/WORKSPACE.md)
+
+**Vận hành.** Dữ liệu trên Azure được lưu độc lập với máy Windows. Lịch Windows 22:15 ICT phụ trách cập nhật nội dung Drive và kích hoạt phiên bản PostgreSQL. Dịch vụ web trên máy Designer hoặc máy vận hành cần hoạt động để phục vụ phiên truy cập. Danh tính GitHub dành cho Drive hiện chỉ kiểm tra metadata thư mục gốc.
+
+**Kết quả chạy lịch.** Lượt chạy khởi đầu bằng Windows Task Scheduler được dừng khi bước đối chiếu cũ gọi lại OCR. Lần chạy tiếp tục từ checkpoint xử lý các cặp báo cáo với 0 trang OCR mới. Drive, tài chính và NHNN đều trả `NO_CHANGE`. Kho phụ trợ ghi thêm 3 dòng phiên bản và bản gốc mới của đợt xử lý. Toàn pipeline trả `PARTIAL` vì một số ô BCTC còn chờ chứng cứ. Lần chạy lại trên cùng đầu vào ghi 0 object và 0 bản ghi mới ở cả năm luồng dữ liệu riêng.
+
+**Tái lập.** Operator dùng `python -m scripts.private_migration_readback --data-dir <kho-du-lieu> --count-all-tables` trong phiên có các profile read, teammetadata và admin để kiểm đếm bằng giao dịch chỉ đọc. Để khôi phục, dùng `python -m scripts.private_research_backup --directory <thu-muc-rieng> --public-dump <ban-sao-public-da-xac-minh> --restore-edition 168304cc6fb76f658f19110631ec7bc3331114ad050ed20450cf9ca0a62a6239`. [Biên nhận quyền nội bộ](../data/metadata/private_cloud_authorization.json)
+
+## Checkpoint trước migration · 04/12/2026
 
 **Platform phục vụ 5.230 quan sát kinh tế, từ điển 125 định nghĩa và hai danh mục riêng dành cho thành viên.** Reader và writer đã xác thực qua TLS vào database `bizmath`. API public đọc 125 định nghĩa từ PostgreSQL. Bản Designer chạy độc lập với cùng từ điển tiếng Việt. [CI giao diện và từ điển](https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47197406983) · [Bàn giao Designer](design/WORKSPACE.md)
 
