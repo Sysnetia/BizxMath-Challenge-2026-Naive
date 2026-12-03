@@ -111,12 +111,14 @@
       "verified_commit": "f9bd8ff146b9f353f53d703100a2310d5922ce33",
       "evidence_location": [
         "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47136461452",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47145608350"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47145608350",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/35"
       ],
       "test_run_id": [
         47134375456,
         47136461452,
-        47145608350
+        47145608350,
+        47179353971
       ],
       "input_version": "7fa6a509946c00253e7a32b7d8f804fea68d4210",
       "schema_version": null,
@@ -125,14 +127,19 @@
       ],
       "verification_date": "2026-12-03",
       "merge_status": "workflow on main",
-      "remaining_blocker": "Manual cloud verification succeeded. Await first event=schedule receipt after main deployment.",
-      "last_schedule_query_utc": "2026-12-03T16:35:33Z",
+      "remaining_blocker": "Next scheduled window 04 Dec at 22:15 ICT for FX and 22:53 ICT for snapshot verification; no qualifying event observed at the checkpoint.",
+      "last_schedule_query_utc": "2026-12-03T18:26:00Z",
       "main_schedule_runs_observed": 0,
       "last_event_query": {
-        "as_of": "2026-12-04T00:26:11+07:00",
+        "as_of": "2026-12-04T01:26:00+07:00",
         "branch": "main",
         "event": "schedule",
         "matching_runs": 0
+      },
+      "monitoring_change": {
+        "verified_commit": "1e14feb0d3134794fd1d728c0e4ba1a71a28b182",
+        "merge_commit": "c0106b18b97b4f53a0b81c21b68880ebf14dfe7e",
+        "scope": "resource measurement timestamp and cloud preflight only"
       }
     },
     {
@@ -143,9 +150,12 @@
       "verified_commit": null,
       "evidence_location": [
         "docs/COST_PERFORMANCE.md",
-        ".github/workflows/cloud-release.yml"
+        ".github/workflows/cloud-release.yml",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/35"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47179353971
+      ],
       "input_version": null,
       "schema_version": null,
       "dependencies": [
@@ -214,6 +224,22 @@
         "verified_commit": "b40e7b79ae67802717d9fae365bdc247c7060675",
         "merged_pr": 32,
         "ci_run_id": 47166033652
+      },
+      "freshness_check": {
+        "verified_ict": "2026-12-04 01:26",
+        "staged_through": "2026-12-03",
+        "latest_public_release": "a3e765a3",
+        "next_fixing_due": false,
+        "new_production_trial_executions": 0,
+        "cpu_percent": 7.09,
+        "memory_percent": 57.12,
+        "cpu_credits": 58,
+        "writer": "Windows"
+      },
+      "monitoring_change": {
+        "verified_commit": "1e14feb0d3134794fd1d728c0e4ba1a71a28b182",
+        "merge_commit": "c0106b18b97b4f53a0b81c21b68880ebf14dfe7e",
+        "scope": "resource measurement timestamp and cloud preflight only"
       }
     },
     {
@@ -267,19 +293,41 @@
       "acceptance_criteria": "Verify each version, cloud processing, storage, backups and authorized audience.",
       "verified_commit": null,
       "evidence_location": [
-        "docs/DATA_INTEGRATION_MATRIX.md"
+        "docs/DATA_INTEGRATION_MATRIX.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47180391019
+      ],
       "input_version": "Internal display grant v1 and handoff manifest for ten source files",
       "schema_version": null,
       "dependencies": [
         "3a"
       ],
-      "verification_date": "2026-12-03",
+      "verification_date": "2026-12-04",
       "merge_status": "pending",
       "remaining_blocker": "Infrastructure approved conditionally. Existing evidence for all eight financial groups covers local authenticated display. Version-specific Azure storage, processing, backup and permitted use must be supplied by the data owners.",
       "cloud_eligible_financial_groups": 0,
-      "financial_groups_reviewed": 8
+      "financial_groups_reviewed": 8,
+      "source_review": {
+        "version": "e44696968bbcc27cca49f450819db4fc6d375708",
+        "manifest_sha256": "5b75ea9e193ceeb4e0eda4183b1aa9c69f68fba3e1926879cb1cda0e3df7a01f",
+        "groups_reviewed": 8,
+        "cleared_for_cloud": 0,
+        "main_provenance": [
+          "bank-issued reports via Vietstock",
+          "DNSE OHLC",
+          "CafeF trading prices",
+          "VSDC and issuer notices",
+          "team-derived measures"
+        ],
+        "private_receipt": "raw/platform/team/financial_cloud_rights.md"
+      },
+      "local_receipt_verification": {
+        "verified_commit": "7368f7acaa2488bfd22408de9661ddf29b27f7a8",
+        "merge_commit": "d96cfe36951cbdc83b8ff62ed2356d15d5159d1b",
+        "scope": "source mapping, rights review and operator-local coverage only"
+      }
     },
     {
       "task_id": "4a",
@@ -305,18 +353,21 @@
     {
       "task_id": "4b",
       "description": "Cloud Drive automation",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "acceptance_criteria": "Restricted workload identity, two roots, source grants and persistent checkpoints.",
-      "verified_commit": "f88dc9be65921caafc57f925c7e5bc6d7ba9fe27",
+      "verified_commit": "d973ab203b744c7b248db151ded067f599ffa97d",
       "evidence_location": [
         "docs/drive_scheduler.md",
         "docs/DATA_INTEGRATION_MATRIX.md",
         ".github/workflows/drive-metadata-admission.yml",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47178879246"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47178879246",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/actions/runs/47179784298",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/34"
       ],
       "test_run_id": [
         47150483548,
-        47178879246
+        47178879246,
+        47179784298
       ],
       "input_version": null,
       "schema_version": null,
@@ -324,8 +375,8 @@
         "4a"
       ],
       "verification_date": "2026-12-04",
-      "merge_status": "Manual root metadata workflow deployed and verified on main. No cloud content job enabled.",
-      "remaining_blocker": "Confirm an attributable Viewer grant on both roots and purpose-specific permission for child metadata or content before enabling those workloads.",
+      "merge_status": "Keyless Google root metadata admission deployed and verified on main. Recurring child inventory and transfer remain rights-blocked.",
+      "remaining_blocker": "Root metadata successfully verified. Child inventory, RAW/OCR transfer, cloud storage and backup require separate source grants. Broader link access needs a separate owner review before long-term operation.",
       "metadata_admission": {
         "state": "PRODUCTION_VERIFIED",
         "scope": "manual root metadata only",
@@ -337,7 +388,14 @@
         "project_roles": 0,
         "wif_pool": "ACTIVE",
         "wif_provider": "ACTIVE",
-        "admission_enabled_after_test": false
+        "admission_enabled_after_test": false,
+        "dedicated_viewer_roots": 2,
+        "viewer_acl_observed_utc": "2026-12-03T18:58:52Z",
+        "post_viewer_run": 47179784298,
+        "root_reads_after_role_change": 2,
+        "anonymous_access_used_by_workflow": false,
+        "content_downloads": 0,
+        "evidence_limits": "OAuth limited to drive.metadata.readonly; the Viewer ACL and the two authenticated root reads were verified separately. Link access remains independently configurable by the folder owner."
       }
     },
     {
@@ -348,18 +406,40 @@
       "verified_commit": null,
       "evidence_location": [
         "docs/DATA_INTEGRATION_MATRIX.md",
-        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18"
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/18",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/37"
       ],
-      "test_run_id": [],
+      "test_run_id": [
+        47180391019
+      ],
       "input_version": null,
       "schema_version": null,
       "dependencies": [
         "DB",
         "3a"
       ],
-      "verification_date": "2026-12-03",
+      "verification_date": "2026-12-04",
       "merge_status": "pending",
-      "remaining_blocker": "All 17 P0 represented across research and production. Seven at target production frequency; three annual fallbacks. Local financial outputs cover seven of nine benchmark definitions. NIM and CAR require compatible inputs. NHNN lacks periodic cloud/publication grants."
+      "remaining_blocker": "All 17 P0 represented across research and production. Seven at target production frequency; three annual fallbacks. Local financial outputs cover seven of nine benchmark definitions. NIM and CAR require compatible inputs. NHNN lacks periodic cloud/publication grants.",
+      "local_coverage": {
+        "banks": 27,
+        "group_count": 22996,
+        "present_slots": 404273,
+        "missing_slots": 443364,
+        "coverage_sha256": "24f5f0badcc15a3089294dd9c358a5aa00c08353cf6d78d82fbaaceb3961cda9",
+        "p0_target": 7,
+        "p0_annual_fallback": 3,
+        "p0_total": 17,
+        "benchmark_definitions_with_results": 7,
+        "total_benchmark_definitions": 9,
+        "recomputed_nim_coverage": "0 of 297 bank-years",
+        "comparable_car_components_in_package": false
+      },
+      "local_receipt_verification": {
+        "verified_commit": "7368f7acaa2488bfd22408de9661ddf29b27f7a8",
+        "merge_commit": "d96cfe36951cbdc83b8ff62ed2356d15d5159d1b",
+        "scope": "source mapping, rights review and operator-local coverage only"
+      }
     },
     {
       "task_id": "6",
@@ -594,22 +674,25 @@
       "description": "Clean Windows startup, five public UI screens and design handover",
       "status": "MERGED",
       "acceptance_criteria": "A clean Python profile opens the public release without credentials; five routes fit 390 and 1280 CSS pixels; images contain public views only.",
-      "verified_commit": "8526992125585cc4d332072e76aebec4f37b0f5a",
+      "verified_commit": "96ec424552d388beb12a4c9faa0f5b7a4b7c5b77",
       "evidence_location": [
         "docs/DESIGN_HANDOVER.md",
         "docs/design/",
         "frontend/tests/smoke.py",
-        "docs/HANDOVER.md"
+        "docs/HANDOVER.md",
+        "https://github.com/Sysnetia/BizxMath-Challenge-2026-Naive/pull/36"
       ],
       "test_run_id": [
         47161649366,
-        47162312387
+        47162312387,
+        47180321397,
+        47180321547
       ],
       "input_version": "a3e765a33cd568d39aad365f7ebdec1a3394c59a9fc564c3030f36d4134aa1ba",
       "schema_version": 3,
       "dependencies": [],
       "verification_date": "2026-12-04",
-      "merge_status": "main via PRs 29 and 30",
+      "merge_status": "main via PRs 29, 30, 33 and 36",
       "remaining_blocker": null,
       "edition_access_20261204": {
         "public_editions": 118,
@@ -619,6 +702,16 @@
         "standalone_pdf_links_without_originals": 0,
         "platform_tests_passed": 3,
         "storage_tests_passed": 12
+      },
+      "clean_export": {
+        "files": 54,
+        "logical_bytes": 3579352,
+        "runtime_files": 46,
+        "sha256sums_sha256": "922184a0a95e2a39e626a942f528c79a16e5d3b39d79b59de463a0812121eb24",
+        "profile": "isolated Windows profile; 5 public routes; authorized local research verified separately",
+        "checked_on_designer_device": false,
+        "external_transfer": false,
+        "merge_commit": "d0c2c45bb5d8c9a338db6f7a23197192fd3ab0ab"
       }
     },
     {
