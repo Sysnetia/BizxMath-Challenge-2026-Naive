@@ -1222,6 +1222,31 @@ tbody tr.selected-row {
   border: 1px solid var(--border);
   flex-shrink: 0;
 }
+.footer-sep {
+  color: var(--muted);
+  font-weight: 400;
+}
+.footer-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.footer-github-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-tint);
+  text-decoration: none;
+}
 
 /* === Bottom-Left Dark/Light Theme Toggle === */
 .theme-toggle-btn {
