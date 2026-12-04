@@ -1,6 +1,6 @@
 # Vận hành dữ liệu vĩ mô và ngân hàng
 
-Chạy từ thư mục gốc với Python 3.12. Platform có thể đọc ngay CSV phát hành trong Git. Các lệnh thu thập, kiểm định nguyên bản và replay sau đây dành cho máy vận hành có kho raw và manifest hợp lệ. Cài `python -m pip install -r requirements.txt`. Cài `python -m pip install -r requirements-azure.txt` để kiểm thử hoặc dùng Azure.
+Chạy từ thư mục gốc với Python 3.12. Platform có thể đọc ngay CSV phát hành trong Git. Các lệnh thu thập, kiểm định nguyên bản và replay sau đây dành cho máy vận hành có kho raw và manifest hợp lệ. Cài `python -m pip install -r requirements/base.txt`. Cài `python -m pip install -r requirements/azure.txt` để kiểm thử hoặc dùng Azure.
 
 ```powershell
 python -m src.data_collection.macro_collector backfill
@@ -33,7 +33,7 @@ Các đường dẫn replay đã hợp nhất bằng hard link cùng trỏ tới
 
 ## Backfill NHNN
 
-Để chạy giao diện tải tự động, cài `python -m pip install -r requirements-sbv.txt` và `python -m playwright install chromium`. Chủ dự án duyệt tải lịch sử qua nút tải công khai của tám bộ cho nghiên cứu local. Chạy tuần tự `python -m src.data_collection.sbv_export backfill --local-research --dataset 404 --start 2015-01-01` hoặc `python -m src.data_collection.sbv_pdf --backfill --start 2015-01-01` cho PDF 23. Bộ 404 dùng khoảng ngày ngắn hơn khi file đạt 1.000 dòng. Python lưu bản gốc theo SHA-256, biên nhận từng khoảng và thông báo của cổng. Kiểm định kinh tế, quyền xuất bản và quyền Azure áp dụng riêng. [Hồ sơ quyền từng bộ](../data/metadata/source_review.json)
+Để chạy giao diện tải tự động, cài `python -m pip install -r requirements/sbv.txt` và `python -m playwright install chromium`. Chủ dự án duyệt tải lịch sử qua nút tải công khai của tám bộ cho nghiên cứu local. Chạy tuần tự `python -m src.data_collection.sbv_export backfill --local-research --dataset 404 --start 2015-01-01` hoặc `python -m src.data_collection.sbv_pdf --backfill --start 2015-01-01` cho PDF 23. Bộ 404 dùng khoảng ngày ngắn hơn khi file đạt 1.000 dòng. Python lưu bản gốc theo SHA-256, biên nhận từng khoảng và thông báo của cổng. Kiểm định kinh tế, quyền xuất bản và quyền Azure áp dụng riêng. [Hồ sơ quyền từng bộ](../data/metadata/source_review.json)
 
 ## Độ mới và tính liên tục
 

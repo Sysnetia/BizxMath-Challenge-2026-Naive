@@ -1,10 +1,10 @@
 # Closed build context. Only imports needed by the two one-shot workloads enter the image.
 **
 !Dockerfile
-!requirements.txt
-!requirements-azure.txt
-!requirements-platform.txt
-!requirements-postgres.txt
+!requirements/base.txt
+!requirements/azure.txt
+!requirements/platform.txt
+!requirements/postgres.txt
 !src/__init__.py
 !src/pipeline.py
 !src/data_collection/__init__.py

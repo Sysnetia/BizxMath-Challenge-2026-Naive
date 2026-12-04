@@ -457,9 +457,55 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
         return page
     for resource in RESOURCES:
         app.add_api_route(base+"/"+resource,route(resource),methods=["GET"],name=resource,response_model=Page)
+
+    @app.get(base+"/terminal/bootstrap")
+    def terminal_bootstrap(refresh: bool = Query(False)):
+        from .terminal_service import get_bootstrap_payload
+        with read() as db:
+            return JSONResponse(get_bootstrap_payload(db, refresh=refresh), headers={"Cache-Control": "no-store"})
+
+    @app.get(base+"/terminal/overview")
+    def terminal_overview(timeframe: str = Query("1Y", pattern="^(1D|1W|1M|3M|6M|1Y|YTD|All|ALL)$"),
+                          refresh: bool = Query(False)):
+        from .terminal_service import get_overview_payload
+        with read() as db:
+            return JSONResponse(get_overview_payload(db, timeframe=timeframe, refresh=refresh), headers={"Cache-Control": "no-cache"})
+
+    @app.get(base+"/terminal/macro")
+    def terminal_macro():
+        from .terminal_service import get_macro_payload
+        with read() as db:
+            return JSONResponse(get_macro_payload(db), headers={"Cache-Control": "no-cache"})
+
+    @app.get(base+"/terminal/industries")
+    def terminal_industries(fiscal_year: int | None = Query(None, ge=2015, le=2030)):
+        from .terminal_service import get_industries_payload
+        return JSONResponse(get_industries_payload(fiscal_year=fiscal_year), headers={"Cache-Control": "no-cache"})
+
+    @app.get(base+"/terminal/bank/{symbol}")
+    def terminal_bank_detail(symbol: str, years: int = Query(5, ge=0, le=15)):
+        from .terminal_service import get_bank_detail_payload
+        payload = get_bank_detail_payload(symbol, years=years)
+        if payload is None:
+            raise HTTPException(404, "Unknown bank symbol")
+        return JSONResponse(payload, headers={"Cache-Control": "no-cache"})
+
+    @app.get(base+"/terminal/news")
+    def terminal_news(source: str = Query("all", max_length=20), refresh: bool = Query(False)):
+        from .news_proxy import get_news
+        return JSONResponse(get_news(source=source, refresh=refresh), headers={"Cache-Control": "no-store"})
+
     if assets.is_dir():
+        @app.middleware("http")
+        async def _no_stale_frontend_cache(request: Request, call_next):
+            response = await call_next(request)
+            p = request.url.path
+            if p == "/" or (p.startswith("/assets/") and (p.endswith(".js") or p.endswith(".css"))):
+                response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            return response
         app.mount("/assets",StaticFiles(directory=str(assets)),name="assets")
         @app.get("/",include_in_schema=False)
         def index():
-            return FileResponse(assets/"index.html")
+            return FileResponse(assets/"index.html", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
     return app
+

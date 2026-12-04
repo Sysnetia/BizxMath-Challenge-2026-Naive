@@ -27,14 +27,14 @@ try {
         }
         & $pythonBin @pythonArgs -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
         if ($LASTEXITCODE -ne 0) { throw "Install Python 3.12 or set BIZMATH_PYTHON to its executable." }
-        $requirements = @("requirements-platform.txt")
+        $requirements = @("requirements/platform.txt")
         $modules = @("fastapi","uvicorn","httpx","pypdf")
         if (($Options -contains "research" -and $Options -notcontains "offline") -or $Options -contains "postgres") {
-            $requirements = @("requirements-postgres.txt")
+            $requirements = @("requirements/postgres.txt")
             $modules += @("psycopg","psycopg_pool")
         }
         if ($Options -contains "research" -and $Options -notcontains "offline") {
-            $requirements += "requirements-azure.txt"
+            $requirements += "requirements/azure.txt"
             $modules += @("azure.identity","azure.storage.blob")
         }
         & $pythonBin @pythonArgs -c "import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(m) for m in sys.argv[1:]) else 1)" @modules

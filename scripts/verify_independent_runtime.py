@@ -99,7 +99,7 @@ def dependency_closure():
     blocked = {"openai", "anthropic", "google-generativeai", "google-genai", "litellm",
                "langchain-openai", "azure-ai-openai", "cohere", "mistralai", "deepseek"}
     queue = []
-    for profile in ROOT.glob("requirements*.txt"):
+    for profile in (ROOT / "requirements").glob("*.txt"):
         for line in profile.read_text().splitlines():
             spec = line.split("#", 1)[0].strip()
             if spec and not spec.startswith("-r "):

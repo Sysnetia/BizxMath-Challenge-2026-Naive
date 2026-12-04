@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "source_file": "data/processed/financial_report_27.csv",
+    "source_sha256": "a912d1035a0af1703bd804ee965f66afb904330dc00c62074ef6e9957249bb83",
+    "row_count": 297,
+    "bank_count": 27,
+    "year_min": 2015,
+    "year_max": 2025,
+    "metric_count": 14,
+    "metrics": [
+      "assets",
+      "deposits",
+      "loans",
+      "equity",
+      "nii",
+      "opex",
+      "pat",
+      "toi",
+      "ppop",
+      "pbt",
+      "fees",
+      "provision",
+      "casa",
+      "npl"
+    ],
+    "unit": "million_VND",
+    "repairs_total": 0,
+    "repairs_unit_scale_1e6": 0,
+    "repairs_filled_audited": 0,
+    "repairs_workbook_adjusted": 0
+  },
+  "repairs": []
+}

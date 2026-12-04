@@ -9,7 +9,7 @@ on:
       - 'src/data_collection/inventory_workbook.py'
       - 'src/data_collection/export_inventory.mjs'
       - 'scripts/db_dictionary.mjs'
-      - 'requirements*.txt'
+      - 'requirements/*.txt'
       - 'src/ingestion/**'
       - 'frontend/*.js'
       - 'frontend/index.html'
@@ -30,7 +30,7 @@ jobs:
       - name: Install the release profiles
         run: |
           args=()
-          for file in requirements*.txt; do args+=(-r "$file"); done
+          for file in requirements/*.txt; do args+=(-r "$file"); done
           python -m pip install packaging "${args[@]}"
           python -m pip check
       - name: Build and query the real release with kernel egress disabled

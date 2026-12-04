@@ -2,9 +2,9 @@
 
 ## Vận hành V7
 
-Từ checkout Windows có Python 3.12, mở **BIZMATH.bat**. Máy mới dùng dữ liệu công khai trong checkout để dựng SQLite. Khi thiếu thư viện, launcher tạo `.venv` trong checkout và dùng pip cài `requirements-platform.txt`. Lần cài cần quyền ghi checkout và truy cập kho gói. Nếu dùng `BIZMATH_PYTHON`, người vận hành cài các phụ thuộc vào đúng interpreter đã chọn. Trên máy đã cấu hình, bản công khai dùng reader Azure; muốn dùng SQLite, chạy `.\BIZMATH.bat --database offline`. Bản nội bộ dùng snapshot công khai và database nghiên cứu cùng máy.
+Từ checkout Windows có Python 3.12, mở **BIZMATH.bat**. Máy mới dùng dữ liệu công khai trong checkout để dựng SQLite. Khi thiếu thư viện, launcher tạo `.venv` trong checkout và dùng pip cài `requirements/platform.txt`. Lần cài cần quyền ghi checkout và truy cập kho gói. Nếu dùng `BIZMATH_PYTHON`, người vận hành cài các phụ thuộc vào đúng interpreter đã chọn. Trên máy đã cấu hình, bản công khai dùng reader Azure; muốn dùng SQLite, chạy `.\BIZMATH.bat --database offline`. Bản nội bộ dùng snapshot công khai và database nghiên cứu cùng máy.
 
-Các lệnh bên dưới chạy từ thư mục repo. Cài thêm `requirements-postgres.txt` cho PostgreSQL và `requirements-azure.txt` cho Blob. Công cụ sao lưu cần `pg_dump` và `pg_restore` tương thích PostgreSQL 16. `requirements-db-tools.txt` bổ sung công cụ tạo tài liệu.
+Các lệnh bên dưới chạy từ thư mục repo. Cài thêm `requirements/postgres.txt` cho PostgreSQL và `requirements/azure.txt` cho Blob. Công cụ sao lưu cần `pg_dump` và `pg_restore` tương thích PostgreSQL 16. `requirements/db-tools.txt` bổ sung công cụ tạo tài liệu.
 
 ```powershell
 .\scripts\platform.ps1 start
@@ -34,7 +34,7 @@ Dùng `configure --data-dir <kho-riêng>` khi đổi máy và `configure --pg-bi
 Từ gốc checkout, chạy các lệnh sau trên Python 3.12. SQLite tự khởi tạo trong thư mục dữ liệu. FastAPI phục vụ cả HTML, biểu đồ và API trên cùng cổng.
 
 ```powershell
-python -m pip install -r requirements-platform.txt
+python -m pip install -r requirements/platform.txt
 python -m src.pipeline platform --data-dir data
 python -m src.platform_data serve --data-dir data --port 8765
 ```
@@ -45,7 +45,7 @@ Mở [trang vĩ mô](http://127.0.0.1:8765/#/macro), [ngành ngân hàng](http:/
 
 ## Vận hành trên máy giữ kho gốc
 
-Cài các bộ phụ thuộc theo connector cần vận hành. `requirements-drive.txt` dành cho OAuth; `requirements-financial.txt` dành cho xử lý workbook và bảng BCTC; `requirements-azure.txt` dành cho Azure CLI/SDK. Máy chỉ xem ứng dụng dùng `requirements-platform.txt`. Máy xử lý PDF dùng pdfplumber, Windows OCR hoặc Tesseract cục bộ cho trang scan. Kho kết quả MinerU cũ vẫn đọc được.
+Cài các bộ phụ thuộc theo connector cần vận hành. `requirements/drive.txt` dành cho OAuth; `requirements/financial.txt` dành cho xử lý workbook và bảng BCTC; `requirements/azure.txt` dành cho Azure CLI/SDK. Máy chỉ xem ứng dụng dùng `requirements/platform.txt`. Máy xử lý PDF dùng pdfplumber, Windows OCR hoặc Tesseract cục bộ cho trang scan. Kho kết quả MinerU cũ vẫn đọc được.
 
 ```powershell
 python -m src.pipeline status --data-dir $env:BIZMATH_DATA_DIR

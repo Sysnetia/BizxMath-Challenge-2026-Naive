@@ -42,7 +42,7 @@ def _headers(charge_auth, reuse_grant=None):
         from google.auth.exceptions import GoogleAuthError
         from google.oauth2.credentials import Credentials as UserCredentials
     except ImportError:
-        raise Deferred("BLOCKED", "Install requirements-drive.txt and supply read-only ADC.") from None
+        raise Deferred("BLOCKED", "Install requirements/drive.txt and supply read-only ADC.") from None
     if os.name == "nt" and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
         config = Path(os.environ.get("CLOUDSDK_CONFIG", Path(os.environ.get("APPDATA", "")) / "gcloud"))
         private_adc = Path.home() / ".bizmath/google/application_default_credentials.json"

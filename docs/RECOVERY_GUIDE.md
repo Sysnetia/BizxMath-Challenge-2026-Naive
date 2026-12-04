@@ -2,7 +2,7 @@
 
 Snapshot PostgreSQL công khai đã có logical backup trong container processed và các artifact, migration, manifest trong metadata. Mỗi đường dẫn gắn với release và SHA-256. Máy vận hành đã kiểm nội dung thực tế của 16 object và phục hồi 12 bảng trong database thử mới. Azure Flexible Server cũng giữ backup dịch vụ trong 7 ngày. Khôi phục PITR qua Azure tạo server khác và cần phê duyệt chi phí riêng.
 
-1. Cài Python 3.12, requirements-postgres.txt, requirements-azure.txt cùng PostgreSQL client 16. Đăng nhập Azure CLI dưới identity được quyền đọc hai container.
+1. Cài Python 3.12, requirements/postgres.txt, requirements/azure.txt cùng PostgreSQL client 16. Đăng nhập Azure CLI dưới identity được quyền đọc hai container.
 2. Chọn một thư mục đích mới. Lệnh dưới tra manifest đã pin trong repository, kiểm SHA, dung lượng, container và đường dẫn của từng object trước khi xuất cả gói.
 3. Dùng database rỗng riêng để diễn tập. Đặt BIZMATH_RESTORE_DSN trong môi trường tiến trình bằng trình quản lý secret. Dùng TLS xác minh đầy đủ cho server remote. Lệnh restore từ chối khi schema bizmath đã tồn tại.
 4. Đối chiếu release ID, checksum bảng, báo cáo và số dòng. Mở API bằng reader đã cấp role trên database phục hồi. Bản gốc vẫn phục vụ cho tới khi người vận hành duyệt chuyển kết nối.

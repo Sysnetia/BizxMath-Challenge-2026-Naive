@@ -13,15 +13,18 @@ SOFTWARE = (
     "data/metadata/indicator_dictionary.json", "src/platform_data/indicator_dictionary.py",
     "src/platform_data/presentation_metadata.py", "src/platform_data/team_cloud_metadata.py",
     "src/platform_data/team_finance_cloud.py", "src/platform_data/team_drive_content.py", "frontend/locale.js", "frontend/glossary.js",
-    "LICENSE", "BIZMATH.bat", "scripts/platform.ps1", "scripts/cloud_workflow.py", "scripts/db_session.ps1", "scripts/operator_ip.py", "requirements-postgres.txt", "requirements.txt", "requirements-platform.txt", "src/__init__.py",
+    "LICENSE", "BIZMATH.bat", "scripts/platform.ps1", "scripts/cloud_workflow.py", "scripts/db_session.ps1", "scripts/operator_ip.py", "requirements/postgres.txt", "requirements/base.txt", "requirements/platform.txt", "src/__init__.py",
     "src/data_collection/__init__.py", "src/data_collection/pipeline_release.py",
     "src/data_collection/macro_http.py", "src/preprocessing/__init__.py",
-    "src/preprocessing/bank_benchmarks.py",
+    "src/preprocessing/bank_benchmarks.py", "src/preprocessing/financial_report_27.py",
     *("src/platform_data/" + name for name in (
         "__init__.py", "__main__.py", "api.py", "db.py", "etl.py", "financial_release.py",
-        "manifest.py", "access.py", "private_store.py", "ops.py", "postgres.py", "research.py", "research_schema.sql", "migrations/001.sql", "migrations/002.sql", "migrations/003.sql")),
+        "manifest.py", "access.py", "private_store.py", "ops.py", "postgres.py", "research.py", "research_schema.sql",
+        "market_indices.py", "news_proxy.py", "terminal_service.py",
+        "migrations/001.sql", "migrations/002.sql", "migrations/003.sql")),
     *("frontend/" + name for name in (
-        "index.html", "theme.css", "components.js", "api.js", "pages.js", "stock-reports.js", "app.js")),
+        "index.html", "theme.css", "components.js", "api.js", "pages.js", "stock-reports.js",
+        "naive-charts.js", "naive-news.js", "naive-pages.js", "app.js")),
 )
 
 

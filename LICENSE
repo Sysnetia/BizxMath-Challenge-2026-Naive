@@ -19,3 +19,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Temporary Non-Profit Academic / Student Project Notice (Data & Research Scope)
+
+1. The MIT License above applies strictly to the original source code of this
+   repository (BIZMATH, Team Economics, BizxMath Challenge 2026).
+2. Because this repository is a non-profit student academic project, restricted
+   research datasets — including State Bank of Vietnam (NHNN/SBV) research
+   exports, market price feeds (DNSE / CafeF), and banking financial statements
+   from team handoffs — are used temporarily and solely for non-commercial,
+   non-profit academic research, verification, and educational evaluation inside
+   the authenticated Research mode.
+3. This notice does not grant any commercial license, public API/cloud
+   redistribution right, or third-party data license. Upstream publisher terms
+   and attribution requirements remain binding, and any public or commercial
+   deployment requires explicit authorization from each respective data owner.
+
