@@ -1,0 +1,60 @@
+name: Deploy static terminal to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'data/**'
+      - 'market-data/**'
+      - 'banking_financials/**'
+      - 'src/platform_data/**'
+      - 'scripts/export_static_site.py'
+      - 'scripts/static-shim.js'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '30 15 * * *'   # 22:30 ICT hằng ngày: làm mới chỉ số thị trường & tin tức
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/platform.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements/platform.txt
+          python -m pip install httpx
+      - name: Build SQLite snapshot from CSV
+        run: python -m src.platform_data sync
+      - name: Export static site
+        run: python scripts/export_static_site.py --out site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
