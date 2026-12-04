@@ -11,12 +11,6 @@ Dữ liệu tài chính – vĩ mô Việt Nam thường phân mảnh qua nhiề
 
 **NaiveLab - MARKET & MACRO TERMINAL** giải quyết bài toán này bằng cách xây dựng một pipeline chuẩn hóa khép kín từ thu thập, kiểm định, lưu trữ đến trực quan hóa — hợp nhất **5.229 quan sát vĩ mô**, **297 bản ghi BCTC kiểm định của 27 ngân hàng (2015–2025)**, **dữ liệu thị trường theo phiên** và **118 tài liệu tham chiếu** trong cùng một không gian làm việc phân tích.
 
-### Điểm nổi bật của sản phẩm
-- **Thiết kế chuẩn Institutional Financial Terminal:** Chia không gian làm việc theo tỷ lệ `72%` phân tích chuyên sâu và `28%` dòng tin tức tài chính thời gian thực; sử dụng hệ chữ `Plus Jakarta Sans` kết hợp `JetBrains Mono` (tabular numerals) cho độ chính xác thị giác cao và hỗ trợ **Light Mode / Dark Mode**.
-- **Minh bạch tuyệt đối về trạng thái dữ liệu:** Mọi chỉ số, KPI và chuỗi thời gian đều gắn nhãn rõ ràng `LIVE` (dữ liệu sàn qua `vnstock` 6.x / VNDirect Public API), `HISTORICAL` (chuỗi lịch sử đã kiểm định trong SQLite/PostgreSQL) hoặc `UNAVAILABLE` (chỉ tiêu chưa mở công khai / cần API key) — tuyệt đối không điền `0` hay mô phỏng dữ liệu giả.
-- **Phân tích liên kết Macro-to-Micro:** Kết nối trực tiếp biến động vĩ mô (GDP thực, CPI, cung tiền M2, tỷ giá USD/VND, tăng trưởng tín dụng, cán cân thương mại) với diễn biến chỉ số **Banking-27** (ma trận tương quan & scatter plots) và chi tiết hoạt động từng ngân hàng (P/B, P/E, ROE, ROA, CASA, CIR, NPL, tỷ lệ bao phủ nợ xấu).
-- **Kiểm định chất lượng & Tái lập dữ liệu (Data Lineage):** Toàn bộ BCTC 27 ngân hàng được chuẩn hóa về `14` chỉ tiêu cốt lõi theo đơn vị triệu VND, tự động phát hiện/hiệu chỉnh lỗi lệch hệ số `10^6`, bảo toàn phân loại nợ nhóm 3–5 và kiểm tra toàn vẹn phát hành bằng SHA-256 manifest.
-- **Kiến trúc linh hoạt Online / Offline / Research:** Vận hành độc lập trên máy cá nhân bằng SQLite cục bộ không cần API key, hoặc kết nối Azure PostgreSQL / Azure Blob Storage cho nhóm nghiên cứu có xác thực.
 
 ### Đối tượng hướng tới
 - **Nhà nghiên cứu & Phân tích định lượng:** Cần chuỗi dữ liệu vĩ mô – ngân hàng sạch, có từ điển chỉ tiêu, truy xuất nguồn gốc và khả năng đối chiếu Macro-to-Micro.
