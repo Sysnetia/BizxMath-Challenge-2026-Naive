@@ -286,4 +286,4 @@ Kiểm tra tính toàn vẹn manifest phát hành:
   </tr>
 </table>
 
-Mã nguồn của dự án phát hành theo [MIT License](LICENSE), kèm tuyên bố sử dụng dữ liệu nghiên cứu trong phạm vi **đồ án sinh viên phi lợi nhuận (BizxMath Challenge 2026)**. Với dữ liệu, tài liệu PDF và kết quả OCR, tuân thủ giấy phép gốc của từng nguồn và quy định ghi nhận nguồn trong [`data/metadata/source_review.json`](data/metadata/source_review.json).
+Mã nguồn của dự án phát hành theo [MIT License](LICENSE), kèm tuyên bố sử dụng dữ liệu nghiên cứu trong phạm vi cuộc thi BizXMath. Với dữ liệu, tài liệu PDF và kết quả OCR, tuân thủ giấy phép gốc của từng nguồn và quy định ghi nhận nguồn trong [`data/metadata/source_review.json`](data/metadata/source_review.json).
