@@ -191,22 +191,6 @@ Truy cập `http://127.0.0.1:8501` để xử lý PDF có quyền trên máy loc
 
 ---
 
-## API Endpoints
-
-| Nhóm | Endpoint | Mô tả |
-| --- | --- | --- |
-| **Terminal UI** | `GET /api/v1/terminal/bootstrap` | Dữ liệu khởi tạo header, ticker strip, telemetry hệ thống |
-| **Terminal UI** | `GET /api/v1/terminal/overview?timeframe=1Y` | KPI tổng quan, chuỗi chỉ số, độ rộng sàn, thanh khoản, top movers |
-| **Terminal UI** | `GET /api/v1/terminal/macro` | KPI vĩ mô, GDP, CPI/M2, tỷ giá/thương mại, tương quan, tăng trưởng tín dụng |
-| **Terminal UI** | `GET /api/v1/terminal/industries?fiscal_year=2025` | 14 nhóm ngành ICB, xu hướng ngành & bảng so sánh 27 ngân hàng |
-| **Terminal UI** | `GET /api/v1/terminal/bank/{symbol}?years=5` | Hồ sơ chi tiết, giá EOD, BCTC 2015–2025 và tỷ số của từng ngân hàng |
-| **Terminal UI** | `GET /api/v1/terminal/news?source=all` | Tin tức tài chính RSS (CafeF, VnExpress, Vietstock) |
-| **Platform Core** | `GET /api/v1/health`, `/api/v1/release`, `/api/v1/events` | Trạng thái hệ thống, thông tin release, luồng SSE cập nhật dữ liệu |
-| **Platform Core** | `GET /api/v1/observations`, `/api/v1/indicators`, `/api/v1/indicator-dictionary` | Truy vấn chuỗi quan sát và từ điển chỉ tiêu chuẩn hóa |
-| **Platform Core** | `GET /api/v1/reports`, `/api/v1/freshness`, `/api/v1/banks/{symbol}` | Danh mục 118 báo cáo, độ mới dữ liệu và hồ sơ ngân hàng |
-
----
-
 ## Dữ liệu & Quy ước minh bạch
 
 | Nhóm dữ liệu | Quy mô hiện tại | Nguồn chính |
