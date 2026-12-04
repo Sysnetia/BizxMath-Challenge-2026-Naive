@@ -12,6 +12,18 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - '.github/workflows/etl-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'frontend/**'
+      - 'docs/database/**'
+      - 'data/metadata/platform_release_manifest.json'
+      - 'requirements/*.txt'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/etl-ci.yml'
 permissions:
   contents: read
 jobs:

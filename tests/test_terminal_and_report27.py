@@ -331,7 +331,12 @@ class TerminalApiTests(unittest.TestCase):
         self.assertEqual(len(ind_data["bankingConstituents"]), 27)
         self.assertEqual(len(ind_data["sectorHistory"]), 11)
         vcb_row = next(b for b in ind_data["bankingConstituents"] if b["symbol"] == "VCB")
-        self.assertEqual(vcb_row["fiscalYearReportUrl"], "/api/v1/terminal/bank/VCB/reports/2025.pdf")
+        # Raw PDFs are git-ignored: locally the API serves them, a clean checkout (CI) falls back to Drive links.
+        has_local_pdfs = (ROOT / "data/raw/financial_report_raw/VCB").is_dir()
+        if has_local_pdfs:
+            self.assertEqual(vcb_row["fiscalYearReportUrl"], "/api/v1/terminal/bank/VCB/reports/2025.pdf")
+        else:
+            self.assertTrue(vcb_row["fiscalYearReportUrl"].startswith("https://drive.usercontent.google.com/download"))
 
         vcb = self.client.get("/api/v1/terminal/bank/VCB?years=5")
         self.assertEqual(vcb.status_code, 200)
@@ -349,17 +354,18 @@ class TerminalApiTests(unittest.TestCase):
         self.assertIn("drive.google.com/file/d/", drive_vcb[0]["previewUrl"])
         self.assertIn("drive.usercontent.google.com/download", drive_vcb[0]["downloadUrl"])
 
-        pdf_dl = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf")
-        self.assertEqual(pdf_dl.status_code, 200)
-        self.assertEqual(pdf_dl.headers["content-type"], "application/pdf")
-        self.assertIn("attachment", pdf_dl.headers.get("content-disposition", ""))
-        self.assertTrue(pdf_dl.content.startswith(b"%PDF-"))
+        if has_local_pdfs:
+            pdf_dl = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf")
+            self.assertEqual(pdf_dl.status_code, 200)
+            self.assertEqual(pdf_dl.headers["content-type"], "application/pdf")
+            self.assertIn("attachment", pdf_dl.headers.get("content-disposition", ""))
+            self.assertTrue(pdf_dl.content.startswith(b"%PDF-"))
 
-        pdf_pv = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf?preview=true")
-        self.assertEqual(pdf_pv.status_code, 200)
-        self.assertIn("inline", pdf_pv.headers.get("content-disposition", ""))
+            pdf_pv = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf?preview=true")
+            self.assertEqual(pdf_pv.status_code, 200)
+            self.assertIn("inline", pdf_pv.headers.get("content-disposition", ""))
 
-        self.assertEqual(self.client.get("/api/v1/terminal/bank/VCB/reports/1999.pdf").status_code, 404)
+            self.assertEqual(self.client.get("/api/v1/terminal/bank/VCB/reports/1999.pdf").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/terminal/bank/VCB/reports/..%2F..%2Fsecret.pdf").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/terminal/bank/NOPE").status_code, 404)
 
