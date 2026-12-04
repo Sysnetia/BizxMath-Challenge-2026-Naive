@@ -17,6 +17,8 @@ Dữ liệu tài chính – vĩ mô Việt Nam thường phân mảnh qua nhiề
 - **Nhà đầu tư cá nhân & Sinh viên Kinh tế – Tài chính:** Theo dõi diễn biến thị trường (VN-INDEX, VN30, HNX, UPCoM), so sánh xếp hạng 27 ngân hàng và tra cứu BCTC 11 năm trực quan.
 - **Đội ngũ phát triển dữ liệu học thuật:** Cần nền tảng ingestion PDF/OCR, kiểm thử tự động và quy trình phát hành dữ liệu có kiểm soát phiên bản.
 
+**TRUY CẬP NHANH**: https://youthuel.edu.vn/naivelabbizxmathuel
+
 ---
 
 ## Mục lục
