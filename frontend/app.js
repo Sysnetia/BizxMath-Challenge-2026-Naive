@@ -1,9 +1,9 @@
-import {el} from "./components.js?v=20261204j";
-import {loadDictionary, glossary} from "./glossary.js?v=20261204j";
-import {formatNum} from "./naive-charts.js?v=20261204j";
-import {mountNewsSidebar, statusBadge} from "./naive-news.js?v=20261204j";
-import {renderIntroduction, renderOverview, renderMacro, renderIndustries} from "./naive-pages.js?v=20261204j";
-import {reports} from "./stock-reports.js?v=20261204j";
+import {el} from "./components.js?v=20261204l";
+import {loadDictionary, glossary} from "./glossary.js?v=20261204l";
+import {formatNum} from "./naive-charts.js?v=20261204l";
+import {mountNewsSidebar, statusBadge} from "./naive-news.js?v=20261204l";
+import {renderIntroduction, renderOverview, renderMacro, renderIndustries} from "./naive-pages.js?v=20261204l";
+import {reports} from "./stock-reports.js?v=20261204l";
 
 const byId = id => document.getElementById(id);
 const PRIMARY_TABS = new Set(["introduction", "overview", "macro", "industries"]);

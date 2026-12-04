@@ -939,29 +939,61 @@ export async function renderIndustries({filters, update, signal}) {
         }, `${rf.label} (${rf.sizeMb} MB)`)
       ));
 
+      const driveFolderBtn = bankDetail.reportDriveFolderUrl
+        ? el("a", {
+            class: "btn-compact report-dl-btn",
+            href: bankDetail.reportDriveFolderUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            title: `Mở thư mục Google Drive BCTC ${bankDetail.symbol}`,
+          }, "Thư mục Drive ↗")
+        : null;
+      const isDriveSource = reportFiles.every(rf => rf.source === "google_drive");
+      const sourceNote = isDriveSource
+        ? `${reportFiles.length} tệp BCTC gốc · Kho Google Drive (PDF)`
+        : `${reportFiles.length} tệp BCTC gốc tại kho dữ liệu ngân hàng`;
+
       reportDownloadBox = el("div", {class: "report-download-box"},
         el("div", {class: "report-download-head"},
           el("div", {},
             el("h4", {style: "margin:0;font-size:12.5px"}, `Tải Báo cáo tài chính gốc · ${bankDetail.symbol} (PDF)`),
-            el("p", {class: "card-subtitle", style: "margin-top:2px"}, `${reportFiles.length} tệp BCTC gốc tại kho dữ liệu ngân hàng`)
+            el("p", {class: "card-subtitle", style: "margin-top:2px"}, sourceNote)
           ),
-          el("div", {class: "report-download-controls"}, yearPicker, previewLink, downloadLink)
+          el("div", {class: "report-download-controls"}, yearPicker, previewLink, downloadLink, driveFolderBtn)
         ),
         el("div", {class: "report-dl-chips"},
           ...reportFiles.map(rf => el("a", {
             class: "btn-compact report-dl-chip",
             href: rf.downloadUrl,
             download: `${bankDetail.symbol}_BCTC_${rf.year || rf.filename}.pdf`,
-            title: `Tải ${rf.label} (${rf.sizeMb} MB)`,
+            rel: "noopener noreferrer",
+            title: `Tải ${rf.label} (${rf.sizeMb ?? "—"} MB)`,
           },
             el("span", {}, `↓ ${rf.year || rf.filename}`),
-            el("span", {class: "report-dl-size mono"}, `${rf.sizeMb} MB`)
+            rf.sizeMb != null ? el("span", {class: "report-dl-size mono"}, `${rf.sizeMb} MB`) : null
           ))
+        )
+      );
+    } else if (lm.reportUrl) {
+      reportDownloadBox = el("div", {class: "report-download-box"},
+        el("div", {class: "report-download-head", style: "margin-bottom:0"},
+          el("div", {},
+            el("h4", {style: "margin:0;font-size:12.5px"}, `Báo cáo tài chính gốc · ${bankDetail.symbol} (PDF)`),
+            el("p", {class: "card-subtitle", style: "margin-top:2px"}, "Bản tĩnh GitHub Pages không đóng gói kho ~2.5 GB PDF (2015–2025); bấm để mở trực tiếp BCTC kiểm toán 2025 công bố trên sàn (chạy localhost để tải đủ 2015–2025).")
+          ),
+          el("div", {class: "report-download-controls"},
+            el("a", {
+              class: "btn-compact report-dl-btn report-dl-primary",
+              href: lm.reportUrl,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            }, "Mở BCTC 2025 (PDF) ↗")
+          )
         )
       );
     } else {
       reportDownloadBox = el("div", {class: "report-download-box is-empty"},
-        el("span", {class: "muted", style: "font-size:12px"}, `Chưa có tệp PDF BCTC gốc cho ${bankDetail.symbol} trong data/raw/financial_report_raw.`)
+        el("span", {class: "muted", style: "font-size:12px"}, `Kho BCTC gốc 2015–2025 của ${bankDetail.symbol} (~2.5 GB PDF) khả dụng khi chạy server cục bộ (localhost), không đóng gói trên bản tĩnh GitHub Pages.`)
       );
     }
 

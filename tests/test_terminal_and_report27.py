@@ -340,6 +340,14 @@ class TerminalApiTests(unittest.TestCase):
         self.assertEqual(len(vcb_data["statements"]), 11)
         self.assertEqual(len(vcb_data["reportFiles"]), 11)
         self.assertEqual(vcb_data["reportFiles"][0]["year"], 2025)
+        self.assertIn("drive.google.com/drive/folders/", vcb_data.get("reportDriveFolderUrl") or "")
+
+        from src.platform_data.terminal_service import list_bank_report_files
+        drive_vcb = list_bank_report_files("VCB", prefer_drive=True)
+        self.assertEqual(len(drive_vcb), 11)
+        self.assertEqual(drive_vcb[0]["source"], "google_drive")
+        self.assertIn("drive.google.com/file/d/", drive_vcb[0]["previewUrl"])
+        self.assertIn("drive.usercontent.google.com/download", drive_vcb[0]["downloadUrl"])
 
         pdf_dl = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf")
         self.assertEqual(pdf_dl.status_code, 200)

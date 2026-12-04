@@ -14,7 +14,9 @@ Enforces strict data transparency tags on every metric & chart:
 from __future__ import annotations
 
 import csv
+import json
 import math
+import os
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -33,6 +35,7 @@ DEFAULT_CHART_DAILY = ROOT / "banking_valuation/data/chart_daily.csv"
 DEFAULT_BENCHMARKS = ROOT / "banking_valuation/data/group_benchmarks.csv"
 DEFAULT_REPORT27 = ROOT / "data/processed/financial_report_27.csv"
 DEFAULT_FINANCIAL_REPORT_RAW = ROOT / "data/raw/financial_report_raw"
+DEFAULT_DRIVE_REPORT_MANIFEST = ROOT / "data/metadata/financial_report_drive_manifest.json"
 
 BANK_DIRECTORY: dict[str, dict[str, str]] = {
     "VCB": {"name": "Vietcombank", "full_name": "Ngân hàng TMCP Ngoại thương Việt Nam", "exchange": "HOSE", "tier": "SOE Big-4"},
@@ -983,32 +986,91 @@ def get_macro_payload(db: sqlite3.Connection) -> dict[str, Any]:
     }
 
 
-def list_bank_report_files(symbol: str, base_dir: Path = DEFAULT_FINANCIAL_REPORT_RAW) -> list[dict[str, Any]]:
+_DRIVE_MANIFEST_CACHE: dict[str, Any] | None = None
+
+
+def _get_drive_report_manifest_cached() -> dict[str, Any]:
+    global _DRIVE_MANIFEST_CACHE
+    if _DRIVE_MANIFEST_CACHE is None:
+        if DEFAULT_DRIVE_REPORT_MANIFEST.is_file():
+            try:
+                _DRIVE_MANIFEST_CACHE = json.loads(DEFAULT_DRIVE_REPORT_MANIFEST.read_text(encoding="utf-8"))
+            except Exception:
+                _DRIVE_MANIFEST_CACHE = {}
+        else:
+            _DRIVE_MANIFEST_CACHE = {}
+    return _DRIVE_MANIFEST_CACHE
+
+
+def get_bank_drive_folder_url(symbol: str) -> str | None:
+    sym = symbol.strip().upper()
+    manifest = _get_drive_report_manifest_cached()
+    entry = (manifest.get("banks") or {}).get(sym)
+    return entry.get("folderUrl") if isinstance(entry, dict) else None
+
+
+def list_bank_report_files(
+    symbol: str,
+    base_dir: Path = DEFAULT_FINANCIAL_REPORT_RAW,
+    *,
+    prefer_drive: bool | None = None,
+) -> list[dict[str, Any]]:
     sym = symbol.strip().upper()
     if sym not in BANK_DIRECTORY:
         return []
+    use_drive = (
+        prefer_drive
+        if prefer_drive is not None
+        else (base_dir == DEFAULT_FINANCIAL_REPORT_RAW and os.getenv("BIZMATH_PREFER_DRIVE_REPORTS") == "1")
+    )
     sym_dir = base_dir / sym
-    if not sym_dir.is_dir():
+    if not use_drive and sym_dir.is_dir():
+        files: list[dict[str, Any]] = []
+        for p in sym_dir.iterdir():
+            if not p.is_file() or p.suffix.lower() != ".pdf":
+                continue
+            stem = p.stem.strip()
+            year = int(stem) if stem.isdigit() and len(stem) == 4 else None
+            size_bytes = p.stat().st_size
+            files.append({
+                "symbol": sym,
+                "year": year,
+                "label": f"BCTC {year}" if year else stem,
+                "filename": p.name,
+                "sizeBytes": size_bytes,
+                "sizeMb": round(size_bytes / (1024 * 1024), 2),
+                "downloadUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}",
+                "previewUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}?preview=true",
+                "source": "local",
+            })
+        if files:
+            files.sort(key=lambda x: (x["year"] or 0, x["filename"]), reverse=True)
+            return files
+
+    if base_dir != DEFAULT_FINANCIAL_REPORT_RAW:
         return []
-    files: list[dict[str, Any]] = []
-    for p in sym_dir.iterdir():
-        if not p.is_file() or p.suffix.lower() != ".pdf":
+
+    manifest = _get_drive_report_manifest_cached()
+    bank_entry = (manifest.get("banks") or {}).get(sym) or {}
+    drive_files: list[dict[str, Any]] = []
+    for item in bank_entry.get("files") or []:
+        fname = item.get("filename")
+        if not fname:
             continue
-        stem = p.stem.strip()
-        year = int(stem) if stem.isdigit() and len(stem) == 4 else None
-        size_bytes = p.stat().st_size
-        files.append({
+        year = item.get("year")
+        drive_files.append({
             "symbol": sym,
             "year": year,
-            "label": f"BCTC {year}" if year else stem,
-            "filename": p.name,
-            "sizeBytes": size_bytes,
-            "sizeMb": round(size_bytes / (1024 * 1024), 2),
-            "downloadUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}",
-            "previewUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}?preview=true",
+            "label": f"BCTC {year}" if year else Path(fname).stem,
+            "filename": fname,
+            "sizeBytes": item.get("sizeBytes"),
+            "sizeMb": item.get("sizeMb"),
+            "downloadUrl": item.get("downloadUrl"),
+            "previewUrl": item.get("previewUrl"),
+            "source": "google_drive",
         })
-    files.sort(key=lambda x: (x["year"] or 0, x["filename"]), reverse=True)
-    return files
+    drive_files.sort(key=lambda x: (x["year"] or 0, x["filename"]), reverse=True)
+    return drive_files
 
 
 def resolve_bank_report_file(
@@ -1239,4 +1301,5 @@ def get_bank_detail_payload(symbol: str, years: int = 5) -> dict[str, Any] | Non
         "ratios": rats,
         "priceHistory": px_slice,
         "reportFiles": list_bank_report_files(sym),
+        "reportDriveFolderUrl": get_bank_drive_folder_url(sym),
     }
