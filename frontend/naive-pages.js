@@ -939,27 +939,13 @@ export async function renderIndustries({filters, update, signal}) {
         }, `${rf.label} (${rf.sizeMb} MB)`)
       ));
 
-      const driveFolderBtn = bankDetail.reportDriveFolderUrl
-        ? el("a", {
-            class: "btn-compact report-dl-btn",
-            href: bankDetail.reportDriveFolderUrl,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            title: `Mở thư mục Google Drive BCTC ${bankDetail.symbol}`,
-          }, "Thư mục Drive ↗")
-        : null;
-      const isDriveSource = reportFiles.every(rf => rf.source === "google_drive");
-      const sourceNote = isDriveSource
-        ? `${reportFiles.length} tệp BCTC gốc · Kho Google Drive (PDF)`
-        : `${reportFiles.length} tệp BCTC gốc tại kho dữ liệu ngân hàng`;
-
       reportDownloadBox = el("div", {class: "report-download-box"},
         el("div", {class: "report-download-head"},
           el("div", {},
             el("h4", {style: "margin:0;font-size:12.5px"}, `Tải Báo cáo tài chính gốc · ${bankDetail.symbol} (PDF)`),
-            el("p", {class: "card-subtitle", style: "margin-top:2px"}, sourceNote)
+            el("p", {class: "card-subtitle", style: "margin-top:2px"}, `${reportFiles.length} tệp BCTC gốc tại kho dữ liệu ngân hàng`)
           ),
-          el("div", {class: "report-download-controls"}, yearPicker, previewLink, downloadLink, driveFolderBtn)
+          el("div", {class: "report-download-controls"}, yearPicker, previewLink, downloadLink)
         ),
         el("div", {class: "report-dl-chips"},
           ...reportFiles.map(rf => el("a", {
