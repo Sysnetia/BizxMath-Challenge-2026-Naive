@@ -9,8 +9,8 @@
       "mode": "text-lf"
     },
     "LICENSE": {
-      "sha256": "3566d3a79e3b05345919532bc6cd26217c97861807496849ac2821da0d857408",
-      "bytes": 1081,
+      "sha256": "3ad4177a0061f071c8d6420442bb287ddc1c61635eab7d595fe6e45143494860",
+      "bytes": 2050,
       "mode": "text-lf"
     },
     "data/metadata/azure_publication.json": {
@@ -49,8 +49,8 @@
       "mode": "exact"
     },
     "data/metadata/source_review.json": {
-      "sha256": "98f22da7a047b7d4fa9b16761ef6239cc686390e8e48c89f9ac6e3b873e2055d",
-      "bytes": 61972,
+      "sha256": "44948fb626544535dce81648146fcff9d4277d0a3ace7fd9a5c2f47eb2b4b4bb",
+      "bytes": 62879,
       "mode": "exact"
     },
     "data/processed/mvp_observations.csv": {
@@ -69,8 +69,8 @@
       "mode": "text-lf"
     },
     "frontend/app.js": {
-      "sha256": "4f9f1230f32759036471eda03420f4606af350159d5fc25a9c8cf4753d9ddbad",
-      "bytes": 5808,
+      "sha256": "0149ea8d1a8c22ea264b12be9d33f273d232e752de0563de49ba400d12893507",
+      "bytes": 8466,
       "mode": "text-lf"
     },
     "frontend/components.js": {
@@ -84,13 +84,28 @@
       "mode": "text-lf"
     },
     "frontend/index.html": {
-      "sha256": "7108a39f9e5154c433d3d2f9509dd37784bfea14afeb54890cdcb7506e2e059e",
-      "bytes": 1306,
+      "sha256": "124f5c643386a51448fe3a723bc7f847b62d0db77792a161aea6ef56158b466c",
+      "bytes": 4940,
       "mode": "text-lf"
     },
     "frontend/locale.js": {
       "sha256": "6e5184ec9e5b232b4fb47291ed3e65cdb993476591f2a262b1a8d6ea54b9b49a",
       "bytes": 7484,
+      "mode": "text-lf"
+    },
+    "frontend/naive-charts.js": {
+      "sha256": "fdb98cfd24bf2b7e9808db22c67ced455afcacbf6d2ae99656045074f3bb22da",
+      "bytes": 16250,
+      "mode": "text-lf"
+    },
+    "frontend/naive-news.js": {
+      "sha256": "aaa7955131ca515f5c60ac3e27e82a29ada48d568e7fae33614b4460c1245edb",
+      "bytes": 4950,
+      "mode": "text-lf"
+    },
+    "frontend/naive-pages.js": {
+      "sha256": "ed80aa2797af1dfadef12209edc1ac8565e7c03418759ef27dbc521abb07b907",
+      "bytes": 41880,
       "mode": "text-lf"
     },
     "frontend/pages.js": {
@@ -104,23 +119,23 @@
       "mode": "text-lf"
     },
     "frontend/theme.css": {
-      "sha256": "b04f006ef1c906843325802c30d176860488c1b4cd7647272c4e48d5bec1a3c6",
-      "bytes": 3931,
+      "sha256": "d5cb58fd32f459000fc93116dad3342c7e6e590d20665870b0ba60d9207c079c",
+      "bytes": 26240,
       "mode": "text-lf"
     },
-    "requirements-platform.txt": {
-      "sha256": "5189a0c88e3973fcb8031fac305b26483fe4714c9c542fde0d35662793f17933",
-      "bytes": 70,
-      "mode": "text-lf"
-    },
-    "requirements-postgres.txt": {
-      "sha256": "b33f416991d6ec702ab1320d08a5880fa6dadf0a1c61536a60c35fbd595b022d",
-      "bytes": 58,
-      "mode": "text-lf"
-    },
-    "requirements.txt": {
+    "requirements/base.txt": {
       "sha256": "6b9d3af92e9bdb2317e9ac845c8349f4b6a44b7d05e628ea717938589b583fc2",
       "bytes": 14,
+      "mode": "text-lf"
+    },
+    "requirements/platform.txt": {
+      "sha256": "b9ebf20c6ae53177ee4276f1c9d0bf70d1766a21ac276aa7d01546f7ea40946e",
+      "bytes": 62,
+      "mode": "text-lf"
+    },
+    "requirements/postgres.txt": {
+      "sha256": "01120a569bba8187809d4b8337347ae8dfc6c1f3b3008ba5d7fbd0a4b03d1107",
+      "bytes": 45,
       "mode": "text-lf"
     },
     "scripts/cloud_workflow.py": {
@@ -139,7 +154,7 @@
       "mode": "text-lf"
     },
     "scripts/platform.ps1": {
-      "sha256": "d695ff78d29d077ca5324442a0fc8a4ef00aa14246e2fd585919c2f5e615aeed",
+      "sha256": "1c4cc5c7307cfb0825df8330beac6b4b4745d611f9478513da8ff8e99c16c894",
       "bytes": 4422,
       "mode": "text-lf"
     },
@@ -179,8 +194,8 @@
       "mode": "text-lf"
     },
     "src/platform_data/api.py": {
-      "sha256": "1e37202b0f997fd73ef0ff181e592a1321e1cbe8ef17310b16f71ac22a9b77d6",
-      "bytes": 25636,
+      "sha256": "9d1b0a5d63dccfe95d7acb01f6d3ea5c4be52d973bf8b335f9c1cd213e062cf1",
+      "bytes": 28075,
       "mode": "text-lf"
     },
     "src/platform_data/db.py": {
@@ -204,8 +219,13 @@
       "mode": "text-lf"
     },
     "src/platform_data/manifest.py": {
-      "sha256": "c6a0549efc2ec8536097268e45424dff1c966c1bc6dd2a56dea9c8b8a3f14385",
-      "bytes": 4070,
+      "sha256": "36fcebf600782254d4a4fa277edae970063e37ff24688a3dcc737fa5e38617fa",
+      "bytes": 4258,
+      "mode": "text-lf"
+    },
+    "src/platform_data/market_indices.py": {
+      "sha256": "927f3e9246af47a9a8497e5e8cbd7e4aa99c5fc5da3c743847c22a44b615c384",
+      "bytes": 10899,
       "mode": "text-lf"
     },
     "src/platform_data/migrations/001.sql": {
@@ -221,6 +241,11 @@
     "src/platform_data/migrations/003.sql": {
       "sha256": "d9a1819753380943c93613cb913d46ad7a476adbf16c5cc9f83d5d1f49330964",
       "bytes": 950,
+      "mode": "text-lf"
+    },
+    "src/platform_data/news_proxy.py": {
+      "sha256": "dc5ac1af8b84d712515ca508348744c53d298833671e71b5c2786cd025308be8",
+      "bytes": 7866,
       "mode": "text-lf"
     },
     "src/platform_data/ops.py": {
@@ -268,6 +293,11 @@
       "bytes": 1245,
       "mode": "text-lf"
     },
+    "src/platform_data/terminal_service.py": {
+      "sha256": "81073d08f7f6deec6fb49ce19f353d6e5df66c8b1003cd9d9dc8ba9c428e4c1d",
+      "bytes": 61271,
+      "mode": "text-lf"
+    },
     "src/preprocessing/__init__.py": {
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "bytes": 0,
@@ -276,6 +306,11 @@
     "src/preprocessing/bank_benchmarks.py": {
       "sha256": "65b8c6fcb263dc506503c0067aba3e89fca67702c2cfa37d31f5105297406b41",
       "bytes": 7338,
+      "mode": "text-lf"
+    },
+    "src/preprocessing/financial_report_27.py": {
+      "sha256": "9e24aeed783dbe26ebe0abce6dfa2cf1d908f26ebda263352e8c34865d80197f",
+      "bytes": 18569,
       "mode": "text-lf"
     }
   }

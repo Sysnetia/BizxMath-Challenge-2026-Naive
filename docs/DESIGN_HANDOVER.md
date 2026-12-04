@@ -22,7 +22,7 @@ Công cụ chỉ xuất 46 tệp runtime được duyệt, manifest, hướng d�
 | Nơi làm việc | Lệnh từ thư mục gốc trên Windows | Dữ liệu và quyền |
 |---|---|---|
 | Máy riêng của Designer | `.\BIZMATH.bat --design` | Hệ thống dựng SQLite từ release công khai của checkout. Có dữ liệu kinh tế, danh mục 27 mã và 118 tham chiếu báo cáo. Lần đầu cần Python 3.12, quyền ghi và kết nối kho package. |
-| Máy được cấp reader PostgreSQL | `.\BIZMATH.bat --design --database postgres` | Cùng API public, dùng PostgreSQL qua kết nối reader được cấp riêng và mạng đã cho phép. Cần `requirements-postgres.txt` cho môi trường Python. Chế độ này chỉ phục vụ dữ liệu đã phát hành. |
+| Máy được cấp reader PostgreSQL | `.\BIZMATH.bat --design --database postgres` | Cùng API public, dùng PostgreSQL qua kết nối reader được cấp riêng và mạng đã cho phép. Cần `requirements/postgres.txt` cho môi trường Python. Chế độ này chỉ phục vụ dữ liệu đã phát hành. |
 | Máy nghiên cứu đã pin đúng gói và có thành viên đăng ký | `.\BIZMATH.bat --design --mode research` | SQLite public của checkout cùng database nghiên cứu tại thư mục vận hành đã cấu hình. Phiên đăng nhập xác thực thành viên được xem các bảng cho phép. Hệ thống kiểm quyền theo từng request. |
 
 Chế độ `--design` mở FastAPI ở địa chỉ loopback mà launcher in ra, chọn cổng còn trống và dùng lại instance của đúng **checkout và chế độ**. Thay đổi `frontend/` trong checkout này rồi nạp lại trang để thấy kết quả. Giữ trang tài liệu OpenAPI ở `/docs`. Thanh đầu trang ghi chế độ, database và định danh release. Bản công khai và bản nghiên cứu có định danh release riêng. Kiểm tra `.\scripts\platform.ps1 status --design` hoặc thêm `--mode research`. Dừng đúng workspace bằng `.\scripts\platform.ps1 stop --design` hoặc `.\scripts\platform.ps1 stop --design --mode research`.
@@ -122,7 +122,7 @@ Mỗi quan sát có mã và kỳ dạng chuỗi, giá trị số, đơn vị, t�
 | [components.js](../frontend/components.js), [pages.js](../frontend/pages.js), [stock-reports.js](../frontend/stock-reports.js) | Thành phần dùng chung, bố cục trang và thứ tự panel. Đổi hình thức trong phạm vi props hiện có. Thay quy tắc kỳ, xếp hạng hay tính tương thích cần trao đổi với developer. |
 | [app.js](../frontend/app.js), [api.js](../frontend/api.js) | Hash router, bộ lọc, hủy request cũ, cache, ETag, SSE, nối lại và chuyển về login. Giữ tương thích URL, hành vi tab và phiên. |
 | [api.py](../src/platform_data/api.py), [access.py](../src/platform_data/access.py) | Routes, OpenAPI, quyền theo phiên, kiểm tra bản phát hành, ấn bản PDF và stream. Thay hợp đồng cần kế hoạch tương thích và ngày chuyển đổi. |
-| [platform.ps1](../scripts/platform.ps1), [requirements-platform.txt](../requirements-platform.txt) | Khởi chạy, cấu hình mode/port/database và runtime. Backend sở hữu việc áp quyền, provenance và chọn dữ liệu theo release. |
+| [platform.ps1](../scripts/platform.ps1), [requirements/platform.txt](../requirements/platform.txt) | Khởi chạy, cấu hình mode/port/database và runtime. Backend sở hữu việc áp quyền, provenance và chọn dữ liệu theo release. |
 
 ## I. Ảnh giao diện công khai và kiểm chứng
 

@@ -8,7 +8,7 @@ on:
       - 'frontend/**'
       - 'docs/database/**'
       - 'data/metadata/platform_release_manifest.json'
-      - 'requirements*.txt'
+      - 'requirements/*.txt'
       - 'Dockerfile'
       - '.dockerignore'
       - '.github/workflows/etl-ci.yml'
@@ -39,8 +39,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: >-
-          python -m pip install -r requirements-postgres.txt -r requirements-drive.txt
-          -r requirements-financial.txt -r requirements-azure.txt -r requirements-sbv.txt python-multipart
+          python -m pip install -r requirements/postgres.txt -r requirements/drive.txt
+          -r requirements/financial.txt -r requirements/azure.txt -r requirements/sbv.txt python-multipart
       - run: python -m pip check
       - run: python -m src.platform_data.manifest verify
       - run: python -m playwright install --with-deps chromium

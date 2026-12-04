@@ -64,7 +64,7 @@ Container Apps Jobs ở Malaysia West có quota thực tế **0/0 managed enviro
 
 ## Chạy lại khi workload hoặc release thay đổi
 
-Dùng Python với `requirements-postgres.txt`, `requirements-azure.txt` và Azure CLI được phép đọc Azure Monitor. Role đọc PostgreSQL của máy vận hành dùng TLS verify-full. Lệnh lấy metric, đọc catalog và thực hiện hai lượt đọc đồng thời có giới hạn. Kết quả JSON chứa số đếm tổng hợp và metadata bảng.
+Dùng Python với `requirements/postgres.txt`, `requirements/azure.txt` và Azure CLI được phép đọc Azure Monitor. Role đọc PostgreSQL của máy vận hành dùng TLS verify-full. Lệnh lấy metric, đọc catalog và thực hiện hai lượt đọc đồng thời có giới hạn. Kết quả JSON chứa số đếm tổng hợp và metadata bảng.
 
 ```powershell
 . ./scripts/db_session.ps1 -Roles reader

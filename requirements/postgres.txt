@@ -1,2 +1,2 @@
--r requirements-platform.txt
+-r platform.txt
 psycopg[binary,pool]>=3.2,<4

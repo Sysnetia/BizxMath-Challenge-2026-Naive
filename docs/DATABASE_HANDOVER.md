@@ -18,7 +18,7 @@ SQLite dùng giao dịch và WAL để một tiến trình cập nhật trong kh
 Chạy các lệnh từ gốc repository bằng Python 3.12. Lệnh `sync` tự chạy các migration còn thiếu, đối chiếu dữ liệu phát hành và nạp vào database.
 
 ```powershell
-python -m pip install -r requirements-platform.txt
+python -m pip install -r requirements/platform.txt
 python -m src.platform_data sync
 python -m src.platform_data status
 python -m src.platform_data serve --port 8765

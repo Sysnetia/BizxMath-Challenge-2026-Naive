@@ -5,7 +5,7 @@ Tác vụ đọc hai thư mục đã được duyệt, **0.RAW** và **OCR 27 M�
 Trên máy chạy tác vụ, mở PowerShell bằng cùng tài khoản Windows mà scheduler sử dụng. Giữ tệp OAuth Desktop Client ở thư mục riêng ngoài Git. Lệnh dưới mở trình duyệt để người vận hành xác nhận quyền `drive.readonly` một lần. Sau khi xác nhận, công cụ kiểm thử refresh và lưu Application Default Credentials dưới `%USERPROFILE%/.bizmath/google/application_default_credentials.json` trên Windows. Connector tự đọc tệp này dưới cùng tài khoản scheduler. [Hướng dẫn ADC của Google](https://cloud.google.com/docs/authentication/set-up-adc-local-dev-environment)
 
 ```powershell
-python -m pip install -r requirements-drive.txt
+python -m pip install -r requirements/drive.txt
 python -B -m src.data_collection.drive_auth --client-file "<đường-dẫn-Desktop-Client-JSON>"
 ```
 

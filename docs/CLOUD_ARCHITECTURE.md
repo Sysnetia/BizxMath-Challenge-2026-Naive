@@ -56,7 +56,7 @@ GitHub Actions phù hợp cho kiểm chứng nhẹ trên repo private. Mức mi�
 Chạy từ gốc checkout, dùng Python 3.12 và Azure CLI đã đăng nhập cho thao tác local. Lệnh kiểm tra snapshot đọc 23.996 byte manifest v3, xác minh SHA-256 và kiểm properties của hai object CSV. Bản restore trước đó có 117 object đã kiểm chứng, 106 object tái sử dụng và 11 tải mới. [Biên nhận restore](../data/metadata/azure_publication.json)
 
 ```powershell
-python -m pip install -r requirements-platform.txt -r requirements-azure.txt
+python -m pip install -r requirements/platform.txt -r requirements/azure.txt
 python scripts/cloud_status.py
 python scripts/cloud_workflow.py status
 python -m src.pipeline cloud-check

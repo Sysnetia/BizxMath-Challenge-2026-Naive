@@ -1138,5 +1138,24 @@
         "selector": {}
       }
     }
+  },
+  "academic_nonprofit_notice": {
+    "recorded_on": "2026-12-04",
+    "project": "BIZMATH — BizxMath Challenge 2026 (Team Economics)",
+    "nature": "non_profit_student_academic_project",
+    "temporary_licence_scope": "Non-profit academic research and educational evaluation only",
+    "covered_research_datasets": [
+      "sbv_public_export_research_only",
+      "sbv_periodic_pdf_research_only",
+      "market_dnse_cafef_handoff",
+      "banking_financials_team_handoff"
+    ],
+    "controls": {
+      "authenticated_research_required": true,
+      "public_cloud_publication": false,
+      "commercial_reuse": false,
+      "upstream_publisher_terms_preserved": true
+    },
+    "note": "Temporary non-profit student project declaration. Does not replace or grant upstream publisher commercial/public redistribution licenses; restricted datasets remain isolated behind authenticated Research mode."
   }
 }
