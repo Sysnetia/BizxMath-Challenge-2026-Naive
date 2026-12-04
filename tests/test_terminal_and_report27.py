@@ -81,12 +81,19 @@ class NewsProxyTests(unittest.TestCase):
     def test_xml_sanitization_and_offline_fallback(self):
         from datetime import datetime, timezone
         xml = """<?xml version="1.0" encoding="utf-8"?>
-        <rss version="2.0"><channel>
+        <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
           <item>
             <title>&lt;b&gt;VN-Index&lt;/b&gt; tăng điểm</title>
             <link>https://cafef.vn/tin-1.chn</link>
-            <description>&lt;p&gt;Thanh khoản cải thiện.&lt;/p&gt;</description>
+            <description><![CDATA[<a href="https://cafef.vn/tin-1.chn"><img src="https://cafefcdn.com/thumb/1.webp"></a><p>Thanh khoản cải thiện.</p>]]></description>
             <pubDate>Thu, 03 Dec 2026 08:00:00 GMT</pubDate>
+          </item>
+          <item>
+            <title>Tỷ giá USD</title>
+            <link>https://vnexpress.net/tin-2.html</link>
+            <description>&lt;img src='javascript:alert(1)'/&gt; Diễn biến tỷ giá.</description>
+            <enclosure type="image/jpeg" url="https://i1-kinhdoanh.vnecdn.net/usd.jpg?w=600&amp;h=0"/>
+            <pubDate>Thu, 03 Dec 2026 07:30:00 GMT</pubDate>
           </item>
           <item>
             <title>Bad link</title>
@@ -95,11 +102,13 @@ class NewsProxyTests(unittest.TestCase):
         </channel></rss>"""
         cfg = {"sourceId": "cafef", "source": "CafeF", "category": "Chứng khoán"}
         items = _parse_feed_xml(xml, cfg, datetime(2026, 12, 3, 9, 0, tzinfo=timezone.utc))
-        self.assertEqual(len(items), 1)
+        self.assertEqual(len(items), 2)
         self.assertEqual(items[0]["title"], "VN-Index tăng điểm")
         self.assertEqual(items[0]["summary"], "Thanh khoản cải thiện.")
+        self.assertEqual(items[0]["imageUrl"], "https://cafefcdn.com/thumb/1.webp")
         self.assertEqual(items[0]["relativeTime"], "1 giờ trước")
         self.assertEqual(items[0]["dataStatus"], "LIVE")
+        self.assertEqual(items[1]["imageUrl"], "https://i1-kinhdoanh.vnecdn.net/usd.jpg?w=600&h=0")
 
         with patch("src.platform_data.news_proxy.httpx.get", side_effect=OSError("offline")):
             res = get_news(refresh=True)
@@ -209,6 +218,31 @@ class MarketIndicesTests(unittest.TestCase):
             self.assertEqual(res["latest"]["UPCOM"]["close"], 120.34)
             self.assertEqual(res["latest"]["VNINDEX"]["advances"], 70)
 
+        from src.platform_data.market_indices import CAFEF_GOLD_URL, _fetch_sjc_gold_public
+        sample_gold = {
+            "Data": {
+                "goldPriceWorldHistories": [
+                    {"name": "SJC", "buyPrice": 131.5, "sellPrice": 135.5, "createdAt": "2026-12-04T08:40:09.762Z"},
+                    {"name": "SJC", "buyPrice": 132.0, "sellPrice": 136.0, "createdAt": "2026-12-03T16:59:51.981Z"},
+                ]
+            }
+        }
+
+        class GoldClient(FakeClient):
+            def get(self, url, params=None):
+                if url == CAFEF_GOLD_URL:
+                    return FakeResp(sample_gold)
+                return super().get(url, params=params)
+
+        with patch("src.platform_data.market_indices.httpx.Client", GoldClient):
+            gold = _fetch_sjc_gold_public()
+            self.assertIsNotNone(gold)
+            self.assertEqual(gold["value"], 135.5)
+            self.assertEqual(gold["buy"], 131.5)
+            self.assertEqual(gold["change"], -0.5)
+            self.assertEqual(gold["changePct"], -0.37)
+            self.assertEqual(gold["dataStatus"], "LIVE")
+
         _CACHE.clear()
         with patch("src.platform_data.market_indices._detect_vnstock_source", return_value=None), \
              patch("src.platform_data.market_indices.httpx.Client", side_effect=OSError("offline")):
@@ -249,7 +283,7 @@ class TerminalApiTests(unittest.TestCase):
                 "HNX": {"code": "HNX", "date": "2026-12-03", "close": 224.84, "change": -0.52, "pctChange": -0.23, "volume": 33822009.0, "value": 457572531600.0, "advances": 39, "declines": 76, "noChange": 47},
                 "UPCOM": {"code": "UPCOM", "date": "2026-12-03", "close": 120.34, "change": 0.59, "pctChange": 0.49, "volume": 19615394.0, "value": 340528499000.0, "advances": 80, "declines": 90, "noChange": 68},
             },
-            "sjcGold": None,
+            "sjcGold": {"value": 135.5, "buy": 131.5, "change": -0.5, "changePct": -0.37, "asOf": "2026-12-04", "provider": "CafeF SJC Public API", "dataStatus": "LIVE"},
             "dataStatus": "LIVE",
             "provider": "vnstock 6.0.2 + VNDirect Public API",
         }
@@ -258,7 +292,11 @@ class TerminalApiTests(unittest.TestCase):
             self.assertEqual(boot.status_code, 200)
             b = boot.json()
             self.assertEqual(b["brand"]["title"], "NaiveLab - MARKET & MACRO TERMINAL")
-            self.assertEqual(len(b["tickerStrip"]), 6)
+            self.assertEqual(len(b["tickerStrip"]), 5)
+            self.assertFalse(any(x["id"] == "interbank_on" for x in b["tickerStrip"]))
+            sjc = next(x for x in b["tickerStrip"] if x["id"] == "sjc_gold")
+            self.assertEqual(sjc["value"], 135.5)
+            self.assertEqual(sjc["dataStatus"], "LIVE")
             self.assertEqual(b["telemetry"]["financialReport27"]["row_count"], 297)
             vni = next(x for x in b["tickerStrip"] if x["id"] == "vnindex")
             self.assertEqual(vni["dataStatus"], "LIVE")
@@ -274,11 +312,16 @@ class TerminalApiTests(unittest.TestCase):
             self.assertEqual(ov_data["marketBreadth"]["hose"]["advancing"], 70)
             self.assertEqual(ov_data["tradingActivity"]["dataStatus"], "LIVE")
             self.assertGreater(len(ov_data["performanceChart"]["points"]), 100)
+            self.assertFalse(any("khối ngoại/tự doanh" in item.get("body", "") for item in ov_data.get("insights", [])))
 
         mac = self.client.get("/api/v1/terminal/macro")
         self.assertEqual(mac.status_code, 200)
         mac_data = mac.json()
         self.assertEqual(len(mac_data["kpis"]), 8)
+        self.assertFalse(any(k["id"] == "core_cpi" for k in mac_data["kpis"]))
+        cpi_a = next(k for k in mac_data["kpis"] if k["id"] == "cpi_a")
+        self.assertEqual(cpi_a["dataStatus"], "HISTORICAL")
+        self.assertIsNotNone(cpi_a["value"])
         self.assertEqual(len(mac_data["relationships"]["correlationMatrix"]), 5)
 
         ind = self.client.get("/api/v1/terminal/industries?fiscal_year=2025")
@@ -287,13 +330,29 @@ class TerminalApiTests(unittest.TestCase):
         self.assertEqual(len(ind_data["sectors"]), 14)
         self.assertEqual(len(ind_data["bankingConstituents"]), 27)
         self.assertEqual(len(ind_data["sectorHistory"]), 11)
+        vcb_row = next(b for b in ind_data["bankingConstituents"] if b["symbol"] == "VCB")
+        self.assertEqual(vcb_row["fiscalYearReportUrl"], "/api/v1/terminal/bank/VCB/reports/2025.pdf")
 
         vcb = self.client.get("/api/v1/terminal/bank/VCB?years=5")
         self.assertEqual(vcb.status_code, 200)
         vcb_data = vcb.json()
         self.assertEqual(vcb_data["symbol"], "VCB")
         self.assertEqual(len(vcb_data["statements"]), 11)
+        self.assertEqual(len(vcb_data["reportFiles"]), 11)
+        self.assertEqual(vcb_data["reportFiles"][0]["year"], 2025)
 
+        pdf_dl = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf")
+        self.assertEqual(pdf_dl.status_code, 200)
+        self.assertEqual(pdf_dl.headers["content-type"], "application/pdf")
+        self.assertIn("attachment", pdf_dl.headers.get("content-disposition", ""))
+        self.assertTrue(pdf_dl.content.startswith(b"%PDF-"))
+
+        pdf_pv = self.client.get("/api/v1/terminal/bank/VCB/reports/2025.pdf?preview=true")
+        self.assertEqual(pdf_pv.status_code, 200)
+        self.assertIn("inline", pdf_pv.headers.get("content-disposition", ""))
+
+        self.assertEqual(self.client.get("/api/v1/terminal/bank/VCB/reports/1999.pdf").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/terminal/bank/VCB/reports/..%2F..%2Fsecret.pdf").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/terminal/bank/NOPE").status_code, 404)
 
         rep = self.client.get("/api/v1/reports?limit=5")

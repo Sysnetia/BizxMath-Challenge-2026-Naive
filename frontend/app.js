@@ -1,9 +1,9 @@
-import {el} from "./components.js?v=20261204c";
-import {loadDictionary, glossary} from "./glossary.js?v=20261204c";
-import {formatNum} from "./naive-charts.js?v=20261204c";
-import {mountNewsSidebar, statusBadge} from "./naive-news.js?v=20261204c";
-import {renderIntroduction, renderOverview, renderMacro, renderIndustries} from "./naive-pages.js?v=20261204c";
-import {reports} from "./stock-reports.js?v=20261204c";
+import {el} from "./components.js?v=20261204j";
+import {loadDictionary, glossary} from "./glossary.js?v=20261204j";
+import {formatNum} from "./naive-charts.js?v=20261204j";
+import {mountNewsSidebar, statusBadge} from "./naive-news.js?v=20261204j";
+import {renderIntroduction, renderOverview, renderMacro, renderIndustries} from "./naive-pages.js?v=20261204j";
+import {reports} from "./stock-reports.js?v=20261204j";
 
 const byId = id => document.getElementById(id);
 const PRIMARY_TABS = new Set(["introduction", "overview", "macro", "industries"]);
@@ -52,12 +52,38 @@ function update(next) {
   render();
 }
 
+function buildTickerItem(it) {
+  const isNa = it.value == null;
+  const digits = it.id === "usd_vnd" ? 0 : 2;
+  const unitSuffix = it.id === "sjc_gold" && !isNa ? " tr" : "";
+  const valStr = isNa ? "—" : formatNum(it.value, digits) + unitSuffix;
+  const chgCls = it.changePct > 0 ? "pos" : it.changePct < 0 ? "neg" : "neu";
+  let chgStr = "";
+  if (it.change != null && it.changePct != null) {
+    const sign = it.change > 0 ? "+" : "";
+    const pSign = it.changePct > 0 ? "+" : "";
+    chgStr = `${sign}${formatNum(it.change, digits)} (${pSign}${formatNum(it.changePct, 2)}%)`;
+  } else if (it.changePct != null) {
+    chgStr = `${it.changePct > 0 ? "+" : ""}${formatNum(it.changePct, 2)}%`;
+  }
+
+  return el("div", {
+    class: "ticker-item" + (isNa ? " is-na" : ""),
+    title: `${it.label}${it.unit ? " (" + it.unit + ")" : ""}${it.asOf ? " · " + it.asOf : ""}${it.note ? " · " + it.note : ""}`,
+  },
+    el("span", {class: "ticker-symbol"}, it.label),
+    el("span", {class: "ticker-val" + (isNa ? " muted" : "")}, valStr),
+    chgStr ? el("span", {class: `ticker-chg ${chgCls}`}, chgStr) : null,
+    statusBadge(it.dataStatus, true)
+  );
+}
+
 function renderTickerStrip(data) {
   const strip = byId("ticker-strip");
   const updated = byId("ticker-updated");
   if (!strip || !data) return;
 
-  const items = [...(data.tickerStrip || [])];
+  const items = (data.tickerStrip || []).filter(it => it.id !== "interbank_on");
   if (data.upcomIndex) {
     items.splice(3, 0, data.upcomIndex);
   }
@@ -66,30 +92,9 @@ function renderTickerStrip(data) {
   const rank = it => (it.dataStatus === "LIVE" ? 0 : it.dataStatus === "HISTORICAL" ? 1 : 2);
   items.sort((a, b) => rank(a) - rank(b));
 
-  strip.replaceChildren(...items.map(it => {
-    const isNa = it.value == null;
-    const digits = it.id === "usd_vnd" ? 0 : 2;
-    const valStr = isNa ? "—" : formatNum(it.value, digits);
-    const chgCls = it.changePct > 0 ? "pos" : it.changePct < 0 ? "neg" : "neu";
-    let chgStr = "";
-    if (it.change != null && it.changePct != null) {
-      const sign = it.change > 0 ? "+" : "";
-      const pSign = it.changePct > 0 ? "+" : "";
-      chgStr = `${sign}${formatNum(it.change, digits)} (${pSign}${formatNum(it.changePct, 2)}%)`;
-    } else if (it.changePct != null) {
-      chgStr = `${it.changePct > 0 ? "+" : ""}${formatNum(it.changePct, 2)}%`;
-    }
-
-    return el("div", {
-      class: "ticker-item" + (isNa ? " is-na" : ""),
-      title: `${it.label}${it.asOf ? " · " + it.asOf : ""}${it.note ? " · " + it.note : ""}`,
-    },
-      el("span", {class: "ticker-symbol"}, it.label),
-      el("span", {class: "ticker-val" + (isNa ? " muted" : "")}, valStr),
-      chgStr ? el("span", {class: `ticker-chg ${chgCls}`}, chgStr) : null,
-      statusBadge(it.dataStatus, true)
-    );
-  }));
+  const primaryGroup = el("div", {class: "ticker-group"}, ...items.map(buildTickerItem));
+  const cloneGroup = el("div", {class: "ticker-group", "aria-hidden": "true"}, ...items.map(buildTickerItem));
+  strip.replaceChildren(el("div", {class: "ticker-track"}, primaryGroup, cloneGroup));
 
   if (updated) {
     const mktTs = data.telemetry?.marketIndexLatestDate;

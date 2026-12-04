@@ -490,6 +490,24 @@ def create_app(db_path, frontend=None, *, mode="public", data_dir=None, team=Non
             raise HTTPException(404, "Unknown bank symbol")
         return JSONResponse(payload, headers={"Cache-Control": "no-cache"})
 
+    @app.get(base+"/terminal/bank/{symbol}/reports/{filename}")
+    def terminal_bank_report_pdf(symbol: str, filename: str, preview: bool = Query(False)):
+        from .terminal_service import resolve_bank_report_file
+        path = resolve_bank_report_file(symbol, filename)
+        if path is None:
+            raise HTTPException(404, "Financial report PDF not found")
+        sym = symbol.strip().upper()
+        disposition = "inline" if preview else "attachment"
+        return FileResponse(
+            path,
+            media_type="application/pdf",
+            headers={
+                "Cache-Control": "no-cache",
+                "Content-Disposition": f'{disposition}; filename="{sym}_BCTC_{path.name}"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
     @app.get(base+"/terminal/news")
     def terminal_news(source: str = Query("all", max_length=20), refresh: bool = Query(False)):
         from .news_proxy import get_news

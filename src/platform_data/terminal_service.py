@@ -25,13 +25,14 @@ from src.preprocessing.financial_report_27 import (
     FIELD_LABELS_VI,
     load_financial_report_27,
 )
-from .market_indices import fetch_core_cpi_via_vnstock, get_market_indices
+from .market_indices import get_market_indices
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCREENER = ROOT / "banking_valuation/data/screener.csv"
 DEFAULT_CHART_DAILY = ROOT / "banking_valuation/data/chart_daily.csv"
 DEFAULT_BENCHMARKS = ROOT / "banking_valuation/data/group_benchmarks.csv"
 DEFAULT_REPORT27 = ROOT / "data/processed/financial_report_27.csv"
+DEFAULT_FINANCIAL_REPORT_RAW = ROOT / "data/raw/financial_report_raw"
 
 BANK_DIRECTORY: dict[str, dict[str, str]] = {
     "VCB": {"name": "Vietcombank", "full_name": "Ngân hàng TMCP Ngoại thương Việt Nam", "exchange": "HOSE", "tier": "SOE Big-4"},
@@ -344,29 +345,22 @@ def get_bootstrap_payload(db: sqlite3.Connection, refresh: bool = False) -> dict
             "note": "Tỷ giá tham khảo Norges Bank cross-mid (SQLite)",
         },
         {
-            "id": "interbank_on",
-            "label": "Interbank O/N",
-            "value": None,
-            "change": None,
-            "changePct": None,
-            "unit": "%",
-            "asOf": None,
-            "dataStatus": "UNAVAILABLE",
-            "note": "Chưa có chuỗi lãi suất liên ngân hàng công khai (thuộc gói SBV nghiên cứu có xác thực)",
-        },
-        {
             "id": "sjc_gold",
             "label": "SJC Gold",
             "value": sjc.get("value") if sjc_available else None,
-            "change": None,
-            "changePct": None,
+            "change": sjc.get("change") if sjc_available else None,
+            "changePct": sjc.get("changePct") if sjc_available else None,
             "unit": "triệu đ/lượng",
             "asOf": sjc.get("asOf") if sjc_available else None,
             "dataStatus": "LIVE" if sjc_available else "UNAVAILABLE",
             "note": (
-                f"Giá vàng SJC qua {sjc.get('provider')}"
+                (
+                    f"SJC Mua: {sjc['buy']:.2f} · Bán: {sjc['value']:.2f} triệu đ/lượng ({sjc.get('provider')})"
+                    if sjc.get("buy") is not None
+                    else f"Giá vàng SJC qua {sjc.get('provider')}"
+                )
                 if sjc_available
-                else "Cần cấu hình FHSC_API_KEY cho vnstock.Retail('fhsc') để nạp giá vàng SJC"
+                else "Chưa kết nối được API giá vàng SJC công khai"
             ),
         },
     ]
@@ -691,8 +685,7 @@ def get_overview_payload(db: sqlite3.Connection, timeframe: str = "1Y", refresh:
             "title": "Quy mô vốn hóa & Định giá trung vị ngành Ngân hàng",
             "body": (
                 f"Tổng vốn hóa 27 ngân hàng đạt {total_mcap_trillion:,.2f} nghìn tỷ VND. "
-                f"Nhóm 7 mã xác minh số cổ phiếu (ACB, HDB, MBB, SHB, STB, TCB, VCB) có trung vị P/B = {float(pb_bench['group_median']):.2f}x và P/E = {float(pe_bench['group_median']):.2f}x. "
-                "Lưu ý: giao dịch khối ngoại/tự doanh được giữ ở trạng thái UNAVAILABLE khi chưa cấu hình API Key công ty chứng khoán."
+                f"Nhóm 7 mã xác minh số cổ phiếu (ACB, HDB, MBB, SHB, STB, TCB, VCB) có trung vị P/B = {float(pb_bench['group_median']):.2f}x và P/E = {float(pe_bench['group_median']):.2f}x."
                 if total_mcap_trillion and pb_bench and pe_bench else "Chưa đủ mẫu trung vị."
             ),
             "dataStatus": "HISTORICAL",
@@ -791,6 +784,7 @@ def get_macro_payload(db: sqlite3.Connection) -> dict[str, Any]:
     gdp_q = _query_series(db, "gdp_real_growth_yoy_sa_q", limit=80)
     gdp_a = _query_series(db, "gdp_real_growth_yoy_a", limit=30)
     cpi_yoy_m = _query_series(db, "cpi_growth_yoy_nsa_m", limit=120)
+    cpi_a = _query_series(db, "inflation_cpi_annual_a", limit=30)
     cpi_mom_m = _query_series(db, "cpi_growth_mom_nsa_m", limit=120)
     cpi_yoy_sa_m = _query_series(db, "cpi_growth_yoy_sa_m", limit=120)
     usd_d = _query_series(db, "usd_vnd_norges_cross_mid_d", limit=360)
@@ -828,6 +822,7 @@ def get_macro_payload(db: sqlite3.Connection) -> dict[str, Any]:
     gq_last, gq_d, _ = _last_prev(gdp_q)
     ga_last, ga_d, _ = _last_prev(gdp_a)
     cpi_last, cpi_d, _ = _last_prev(cpi_yoy_m)
+    cpi_a_last, cpi_a_d, _ = _last_prev(cpi_a)
     usd_last, usd_d_val, usd_pct = _last_prev(usd_d)
     cred_last, cred_d, _ = _last_prev(credit_a)
     lend_last, lend_d, _ = _last_prev(lending_a)
@@ -835,26 +830,12 @@ def get_macro_payload(db: sqlite3.Connection) -> dict[str, Any]:
     high_last = loan_high_a[-1] if loan_high_a else None
     tb_last = trade_m[-1] if trade_m else None
     tb_prev = trade_m[-2] if len(trade_m) >= 2 else None
-    core_cpi_live = fetch_core_cpi_via_vnstock()
 
     kpis = [
         {"id": "gdp_q", "title": "Tăng trưởng GDP (Quý YoY, SA)", "value": gq_last["value"] if gq_last else None, "delta": gq_d, "unit": "%", "asOf": gq_last["period"] if gq_last else None, "source": "WB GEM / BIZMATH", "dataStatus": "HISTORICAL"},
         {"id": "gdp_a", "title": "Tăng trưởng GDP (Năm)", "value": ga_last["value"] if ga_last else None, "delta": ga_d, "unit": "%", "asOf": ga_last["period"] if ga_last else None, "source": "World Bank WDI", "dataStatus": "HISTORICAL"},
         {"id": "cpi_yoy", "title": "Lạm phát CPI (Tháng YoY)", "value": cpi_last["value"] if cpi_last else None, "delta": cpi_d, "unit": "%", "asOf": cpi_last["period"] if cpi_last else None, "source": "WB GEM / BIZMATH", "dataStatus": "HISTORICAL"},
-        {
-            "id": "core_cpi",
-            "title": "Lạm phát cơ bản (Core CPI)",
-            "value": core_cpi_live["value"] if core_cpi_live else None,
-            "delta": core_cpi_live.get("delta") if core_cpi_live else None,
-            "unit": core_cpi_live.get("unit", "%") if core_cpi_live else "%",
-            "asOf": core_cpi_live.get("asOf") if core_cpi_live else None,
-            "source": (
-                f"vnstock ({core_cpi_live['provider']})"
-                if core_cpi_live
-                else "Cần FHSC_API_KEY (vnstock Macro('fhsc').economy.cpi)"
-            ),
-            "dataStatus": "LIVE" if core_cpi_live else "UNAVAILABLE",
-        },
+        {"id": "cpi_a", "title": "Lạm phát CPI (Năm)", "value": cpi_a_last["value"] if cpi_a_last else None, "delta": cpi_a_d, "unit": "%", "asOf": cpi_a_last["period"] if cpi_a_last else None, "source": "World Bank WDI", "dataStatus": "HISTORICAL" if cpi_a_last else "UNAVAILABLE"},
         {
             "id": "policy_lending",
             "title": "Lãi suất cho vay BQ (NSO/NHNN)",
@@ -996,18 +977,58 @@ def get_macro_payload(db: sqlite3.Connection) -> dict[str, Any]:
             },
         },
         "unavailableSeries": [
-            {
-                "name": "Lạm phát cơ bản (Core CPI)",
-                "reason": (
-                    "Đã kết nối qua vnstock Macro('fhsc').economy.cpi"
-                    if core_cpi_live
-                    else "Không có trong gói SQLite công khai; vnstock Macro('fhsc').economy.cpi yêu cầu FHSC_API_KEY"
-                ),
-            },
             {"name": "Lãi suất điều hành & OMO / Liên ngân hàng O/N", "reason": "Thuộc bộ dữ liệu NHNN nghiên cứu có xác thực, chưa mở public"},
             {"name": "IIP, Doanh số bán lẻ & FDI giải ngân", "reason": "Chưa được nạp vào snapshot public SQLite hiện tại"},
         ],
     }
+
+
+def list_bank_report_files(symbol: str, base_dir: Path = DEFAULT_FINANCIAL_REPORT_RAW) -> list[dict[str, Any]]:
+    sym = symbol.strip().upper()
+    if sym not in BANK_DIRECTORY:
+        return []
+    sym_dir = base_dir / sym
+    if not sym_dir.is_dir():
+        return []
+    files: list[dict[str, Any]] = []
+    for p in sym_dir.iterdir():
+        if not p.is_file() or p.suffix.lower() != ".pdf":
+            continue
+        stem = p.stem.strip()
+        year = int(stem) if stem.isdigit() and len(stem) == 4 else None
+        size_bytes = p.stat().st_size
+        files.append({
+            "symbol": sym,
+            "year": year,
+            "label": f"BCTC {year}" if year else stem,
+            "filename": p.name,
+            "sizeBytes": size_bytes,
+            "sizeMb": round(size_bytes / (1024 * 1024), 2),
+            "downloadUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}",
+            "previewUrl": f"/api/v1/terminal/bank/{sym}/reports/{p.name}?preview=true",
+        })
+    files.sort(key=lambda x: (x["year"] or 0, x["filename"]), reverse=True)
+    return files
+
+
+def resolve_bank_report_file(
+    symbol: str,
+    filename: str,
+    base_dir: Path = DEFAULT_FINANCIAL_REPORT_RAW,
+) -> Path | None:
+    sym = symbol.strip().upper()
+    if sym not in BANK_DIRECTORY:
+        return None
+    clean_name = Path(filename).name
+    if clean_name != filename or not clean_name.lower().endswith(".pdf"):
+        return None
+    sym_dir = (base_dir / sym).resolve()
+    if not sym_dir.is_dir():
+        return None
+    candidate = (sym_dir / clean_name).resolve()
+    if candidate.parent != sym_dir or not candidate.is_file():
+        return None
+    return candidate
 
 
 def get_industries_payload(fiscal_year: int | None = None) -> dict[str, Any]:
@@ -1075,6 +1096,8 @@ def get_industries_payload(fiscal_year: int | None = None) -> dict[str, Any]:
         p_px = prev_px.get(sym, (None,))[0]
         _, chg_pct = _pct_delta(c_px, p_px)
         mcap = _num(scr.get("market_cap_vnd"))
+        raw_files = list_bank_report_files(sym)
+        yr_file = next((rf for rf in raw_files if rf["year"] == target_year), None)
         banks_table.append({
             "symbol": sym,
             "name": meta["name"],
@@ -1104,6 +1127,9 @@ def get_industries_payload(fiscal_year: int | None = None) -> dict[str, Any]:
             "pb": round(_num(scr.get("pb")), 2) if _num(scr.get("pb")) is not None else None,
             "pe": round(_num(scr.get("pe")), 2) if _num(scr.get("pe")) is not None else None,
             "valuationStatus": scr.get("data_status") or "partial_valuation",
+            "reportCount": len(raw_files),
+            "fiscalYearReportUrl": yr_file["downloadUrl"] if yr_file else None,
+            "fiscalYearReportSizeMb": yr_file["sizeMb"] if yr_file else None,
             "dataStatus": "HISTORICAL",
         })
 
@@ -1212,4 +1238,5 @@ def get_bank_detail_payload(symbol: str, years: int = 5) -> dict[str, Any] | Non
         "statements": stmts,
         "ratios": rats,
         "priceHistory": px_slice,
+        "reportFiles": list_bank_report_files(sym),
     }

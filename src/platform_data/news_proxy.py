@@ -44,6 +44,9 @@ REQUEST_TIMEOUT_SECONDS = 6.0
 MAX_ITEMS_PER_FEED = 12
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
+IMG_SRC_RE = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))", re.IGNORECASE)
+MEDIA_NS = "http://search.yahoo.com/mrss/"
+CONTENT_NS = "http://purl.org/rss/1.0/modules/content/"
 
 _LOCK = threading.Lock()
 _CACHE: dict[str, tuple[float, dict]] = {}
@@ -56,6 +59,31 @@ def _safe_url(value: str | None) -> str | None:
     if parts.scheme not in {"https", "http"} or not parts.hostname:
         return None
     return value.strip()
+
+
+def _extract_image_url(node: ET.Element, raw_html: str | None) -> str | None:
+    for enc in node.findall("enclosure"):
+        enc_type = (enc.attrib.get("type") or "").lower()
+        candidate = _safe_url(html.unescape(enc.attrib.get("url") or ""))
+        if candidate and (not enc_type or enc_type.startswith("image/")):
+            return candidate
+    for tag in (f"{{{MEDIA_NS}}}content", f"{{{MEDIA_NS}}}thumbnail"):
+        for media_el in node.findall(tag):
+            medium = (media_el.attrib.get("medium") or "").lower()
+            m_type = (media_el.attrib.get("type") or "").lower()
+            candidate = _safe_url(html.unescape(media_el.attrib.get("url") or ""))
+            if candidate and (not medium or medium == "image") and (not m_type or m_type.startswith("image/")):
+                return candidate
+    for html_chunk in (raw_html, node.findtext(f"{{{CONTENT_NS}}}encoded")):
+        if not html_chunk:
+            continue
+        match = IMG_SRC_RE.search(html.unescape(html_chunk))
+        if match:
+            src = match.group(1) or match.group(2) or match.group(3)
+            candidate = _safe_url(html.unescape(src))
+            if candidate:
+                return candidate
+    return None
 
 
 def _clean_text(value: str | None, limit: int = 240) -> str:
@@ -133,15 +161,18 @@ def _parse_feed_xml(xml_text: str, cfg: dict, now: datetime) -> list[dict]:
         url = _safe_url(link)
         if not title or not url:
             continue
-        summary = _clean_text(sum_el.text if sum_el is not None else "", 220)
+        raw_summary = sum_el.text if sum_el is not None else ""
+        summary = _clean_text(raw_summary, 220)
         if summary == title:
             summary = ""
+        image_url = _extract_image_url(node, raw_summary)
         dt = _parse_date(pub_el.text if pub_el is not None else None)
         aid = hashlib.sha256(f"{cfg['sourceId']}|{url}".encode()).hexdigest()[:16]
         items.append({
             "id": aid,
             "title": title,
             "summary": summary,
+            "imageUrl": image_url,
             "source": cfg["source"],
             "sourceId": cfg["sourceId"],
             "originalUrl": url,

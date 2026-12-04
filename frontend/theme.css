@@ -160,10 +160,13 @@ button, input, select {
   background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: 3px;
-  transition: border-color 0.14s ease;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease;
 }
 .brand-chip:hover {
   border-color: var(--accent);
+  text-decoration: none;
 }
 .brand-chip img {
   display: block;
@@ -277,32 +280,62 @@ button, input, select {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0;
-  overflow-x: auto;
+  overflow: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent 100%);
-  padding-right: 14px;
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
 }
 .ticker-strip::-webkit-scrollbar {
   display: none;
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: ticker-marquee 42s linear infinite;
+}
+.ticker-strip:hover .ticker-track,
+.ticker-strip:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+@keyframes ticker-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-strip {
+    overflow-x: auto;
+  }
+  .ticker-track {
+    animation: none;
+  }
+  .ticker-group[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 .ticker-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px 4px 0;
-  margin-right: 10px;
+  padding: 4px 12px 4px 0;
+  margin-right: 12px;
   border-right: 1px solid var(--border);
   white-space: nowrap;
   flex-shrink: 0;
   font-size: 11px;
-}
-.ticker-item:last-child {
-  border-right: none;
-  margin-right: 0;
 }
 .ticker-item.is-na {
   opacity: 0.72;
@@ -1045,6 +1078,42 @@ tbody tr.selected-row {
   font-weight: 700;
   color: var(--accent);
 }
+.news-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.news-text {
+  flex: 1;
+  min-width: 0;
+}
+.news-thumb {
+  width: 66px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  margin-top: 2px;
+}
+.news-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.news-thumb.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.news-thumb-fallback {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
 .news-headline {
   font-size: 12.5px;
   font-weight: 600;
@@ -1213,6 +1282,80 @@ html[data-theme="dark"] .theme-icon--sun {
   gap: 10px;
   margin-top: 12px;
   font-size: 12.5px;
+}
+
+/* Raw Financial Report PDF Downloads (Industries) */
+a.report-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.report-dl-table {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+a.report-dl-btn:hover {
+  text-decoration: none;
+}
+a.report-dl-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+a.report-dl-primary:hover {
+  background: #BE185D;
+  border-color: #BE185D;
+  color: #FFFFFF;
+}
+.report-download-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.report-download-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.report-download-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.report-download-controls select {
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+.report-dl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+a.report-dl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+a.report-dl-chip:hover {
+  text-decoration: none;
+}
+.report-dl-size {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+a.report-dl-chip:hover .report-dl-size {
+  color: var(--accent);
 }
 
 /* === Responsive === */

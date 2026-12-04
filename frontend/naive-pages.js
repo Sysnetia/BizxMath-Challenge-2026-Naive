@@ -128,7 +128,7 @@ export async function renderIntroduction({bootstrap}) {
     {
       num: "04",
       title: "DATA TRANSPARENCY",
-      desc: "Ghi nhãn rõ dữ liệu thực tế LIVE, chuỗi lịch sử HISTORICAL và chỉ tiêu chưa kết nối UNAVAILABLE kèm kho 118 tài liệu.",
+      desc: "118 tài liệu tham khảo về vĩ mô và vi mô.",
       href: "#/reports",
       cta: "Xem 118 Báo cáo →",
     },
@@ -909,6 +909,62 @@ export async function renderIndustries({filters, update, signal}) {
       }, lbl))
     );
 
+    const reportFiles = bankDetail.reportFiles || [];
+    let reportDownloadBox = null;
+    if (reportFiles.length) {
+      const initialReport = reportFiles.find(rf => rf.year === ind.fiscalYear) || reportFiles[0];
+      const previewLink = el("a", {
+        class: "btn-compact report-dl-btn",
+        href: initialReport.previewUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      }, "Xem PDF");
+      const downloadLink = el("a", {
+        class: "btn-compact report-dl-btn report-dl-primary",
+        href: initialReport.downloadUrl,
+        download: `${bankDetail.symbol}_BCTC_${initialReport.year || initialReport.filename}.pdf`,
+      }, "↓ Tải PDF");
+      const yearPicker = el("select", {
+        "aria-label": `Chọn năm BCTC gốc ${bankDetail.symbol}`,
+        onchange: e => {
+          const picked = reportFiles.find(rf => rf.filename === e.target.value) || reportFiles[0];
+          previewLink.href = picked.previewUrl;
+          downloadLink.href = picked.downloadUrl;
+          downloadLink.download = `${bankDetail.symbol}_BCTC_${picked.year || picked.filename}.pdf`;
+        },
+      }, ...reportFiles.map(rf =>
+        el("option", {
+          value: rf.filename,
+          selected: rf.filename === initialReport.filename ? "selected" : null,
+        }, `${rf.label} (${rf.sizeMb} MB)`)
+      ));
+
+      reportDownloadBox = el("div", {class: "report-download-box"},
+        el("div", {class: "report-download-head"},
+          el("div", {},
+            el("h4", {style: "margin:0;font-size:12.5px"}, `Tải Báo cáo tài chính gốc · ${bankDetail.symbol} (PDF)`),
+            el("p", {class: "card-subtitle", style: "margin-top:2px"}, `${reportFiles.length} tệp BCTC gốc tại kho dữ liệu ngân hàng`)
+          ),
+          el("div", {class: "report-download-controls"}, yearPicker, previewLink, downloadLink)
+        ),
+        el("div", {class: "report-dl-chips"},
+          ...reportFiles.map(rf => el("a", {
+            class: "btn-compact report-dl-chip",
+            href: rf.downloadUrl,
+            download: `${bankDetail.symbol}_BCTC_${rf.year || rf.filename}.pdf`,
+            title: `Tải ${rf.label} (${rf.sizeMb} MB)`,
+          },
+            el("span", {}, `↓ ${rf.year || rf.filename}`),
+            el("span", {class: "report-dl-size mono"}, `${rf.sizeMb} MB`)
+          ))
+        )
+      );
+    } else {
+      reportDownloadBox = el("div", {class: "report-download-box is-empty"},
+        el("span", {class: "muted", style: "font-size:12px"}, `Chưa có tệp PDF BCTC gốc cho ${bankDetail.symbol} trong data/raw/financial_report_raw.`)
+      );
+    }
+
     deepDiveCard = el("section", {class: "card", style: "border-top:2px solid var(--accent)"},
       el("div", {class: "card-header"},
         el("div", {},
@@ -936,6 +992,7 @@ export async function renderIndustries({filters, update, signal}) {
           height: 220,
         })
       ),
+      reportDownloadBox,
       el("h4", {style: "margin:0 0 8px;font-size:12.5px"}, `Bảng Báo cáo tài chính lịch sử 2015–2025 (${unitLabel})`),
       el("div", {class: "table-scroll", style: "margin-bottom:14px"},
         el("table", {},

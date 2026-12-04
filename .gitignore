@@ -49,6 +49,7 @@ Thumbs.db
 
 # Large Data files (Keep schemas & samples, ignore raw large downloads if needed)
 data/raw/*
+data/raw/financial_report_raw/
 !data/raw/.gitkeep
 # Candidate excerpts may still require attribution or third-party rights review.
 data/metadata/report_review_queue.csv

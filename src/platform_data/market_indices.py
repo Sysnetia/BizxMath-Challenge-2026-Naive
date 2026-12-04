@@ -106,6 +106,10 @@ def _fetch_via_vnstock(source: str, days: int = 420) -> dict[str, list[dict[str,
         return None
 
 
+CAFEF_GOLD_URL = "https://cafef.vn/du-lieu/Ajax/ajaxgoldpricehistory.ashx?index=all"
+PNJ_GOLD_URL = "https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00"
+
+
 def _fetch_sjc_gold_via_vnstock() -> dict[str, Any] | None:
     if not VNSTOCK_AVAILABLE or Retail is None or not os.getenv("FHSC_API_KEY"):
         return None
@@ -115,14 +119,78 @@ def _fetch_sjc_gold_via_vnstock() -> dict[str, Any] | None:
             return None
         row = df.iloc[0]
         sell = row.get("sell") or row.get("price")
+        buy = row.get("buy")
         return {
-            "value": float(sell) if sell is not None else None,
+            "value": round(float(sell), 2) if sell is not None else None,
+            "buy": round(float(buy), 2) if buy is not None else None,
+            "change": None,
+            "changePct": None,
             "asOf": datetime.now(timezone.utc).date().isoformat(),
             "provider": "vnstock:fhsc",
             "dataStatus": "LIVE",
         }
     except Exception:  # noqa: BLE001
         return None
+
+
+def _fetch_sjc_gold_public() -> dict[str, Any] | None:
+    headers = {"User-Agent": "NaiveLab-Market-Macro-Terminal/1.0"}
+    try:
+        with httpx.Client(timeout=REQUEST_TIMEOUT_SECONDS, headers=headers) as client:
+            try:
+                resp = client.get(CAFEF_GOLD_URL)
+                resp.raise_for_status()
+                histories = (resp.json().get("Data") or {}).get("goldPriceWorldHistories") or []
+                sjc_rows = [
+                    r for r in histories
+                    if str(r.get("name") or "").strip().upper() == "SJC" and r.get("sellPrice") is not None
+                ]
+                if sjc_rows:
+                    sjc_rows.sort(key=lambda r: str(r.get("createdAt") or ""), reverse=True)
+                    cur = sjc_rows[0]
+                    sell = float(cur["sellPrice"])
+                    buy = float(cur["buyPrice"]) if cur.get("buyPrice") is not None else None
+                    cur_date = str(cur.get("createdAt") or "")[:10]
+                    prev = next((r for r in sjc_rows[1:] if str(r.get("createdAt") or "")[:10] != cur_date), None)
+                    if prev is None and len(sjc_rows) >= 2:
+                        prev = sjc_rows[1]
+                    prev_sell = float(prev["sellPrice"]) if prev and prev.get("sellPrice") is not None else None
+                    chg = round(sell - prev_sell, 2) if prev_sell is not None else None
+                    pct = round((100.0 * (sell - prev_sell) / prev_sell), 2) if prev_sell else None
+                    return {
+                        "value": round(sell, 2),
+                        "buy": round(buy, 2) if buy is not None else None,
+                        "change": chg,
+                        "changePct": pct,
+                        "asOf": cur_date or datetime.now(timezone.utc).date().isoformat(),
+                        "provider": "CafeF SJC Public API",
+                        "dataStatus": "LIVE",
+                    }
+            except Exception:  # noqa: BLE001
+                pass
+
+            try:
+                resp = client.get(PNJ_GOLD_URL)
+                resp.raise_for_status()
+                rows = resp.json().get("data") or []
+                sjc = next((r for r in rows if str(r.get("masp") or "").strip().upper() == "SJC"), None)
+                if sjc and sjc.get("giaban") is not None:
+                    sell = float(sjc["giaban"]) / 100.0
+                    buy = float(sjc["giamua"]) / 100.0 if sjc.get("giamua") is not None else None
+                    return {
+                        "value": round(sell, 2),
+                        "buy": round(buy, 2) if buy is not None else None,
+                        "change": None,
+                        "changePct": None,
+                        "asOf": datetime.now(timezone.utc).date().isoformat(),
+                        "provider": "PNJ SJC Public API",
+                        "dataStatus": "LIVE",
+                    }
+            except Exception:  # noqa: BLE001
+                pass
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def fetch_core_cpi_via_vnstock(refresh: bool = False) -> dict[str, Any] | None:
@@ -250,7 +318,7 @@ def get_market_indices(refresh: bool = False) -> dict[str, Any]:
             series_by_code = {c: [] for c in INDEX_CODES}
             error_msg = type(exc).__name__
 
-    sjc_gold = _fetch_sjc_gold_via_vnstock()
+    sjc_gold = _fetch_sjc_gold_via_vnstock() or _fetch_sjc_gold_public()
     latest: dict[str, dict[str, Any]] = {}
     for code, rows in (series_by_code or {}).items():
         if rows:

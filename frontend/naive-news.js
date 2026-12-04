@@ -41,8 +41,7 @@ export function mountNewsSidebar(container) {
   const tabsRow = el("div", {class: "news-tabs"});
   const listHost = el("div", {class: "news-list"});
   const footRow = el("div", {class: "news-foot"},
-    el("span", {id: "news-foot-info"}, "Đang tải tin..."),
-    el("span", {id: "news-foot-time", class: "mono"}, "—")
+    el("span", {id: "news-foot-info"}, "Đang tải tin...")
   );
 
   container.replaceChildren(titleRow, tabsRow, listHost, footRow);
@@ -71,19 +70,34 @@ export function mountNewsSidebar(container) {
     listHost.replaceChildren(...blocks);
   }
 
+  function buildThumb(item) {
+    const box = el("div", {class: "news-thumb"});
+    const fallback = () => {
+      box.classList.add("is-empty");
+      box.replaceChildren(el("span", {class: "news-thumb-fallback mono"}, "RSS"));
+    };
+    if (!item.imageUrl) {
+      fallback();
+      return box;
+    }
+    const img = el("img", {
+      src: item.imageUrl,
+      alt: item.title || "",
+      loading: "lazy",
+      decoding: "async",
+      referrerpolicy: "no-referrer",
+      onerror: fallback,
+    });
+    box.append(img);
+    return box;
+  }
+
   function renderArticles(data) {
     const slot = document.getElementById("news-status-slot");
     if (slot) slot.replaceChildren(statusBadge(data.dataStatus));
 
     const footInfo = document.getElementById("news-foot-info");
-    const footTime = document.getElementById("news-foot-time");
     if (footInfo) footInfo.textContent = `${data.total || 0} bản tin`;
-    if (footTime && data.updatedAt) {
-      const dt = new Date(data.updatedAt);
-      footTime.textContent = Number.isFinite(dt.getTime())
-        ? dt.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"})
-        : "—";
-    }
 
     const items = data.items || [];
     if (!items.length) {
@@ -111,8 +125,13 @@ export function mountNewsSidebar(container) {
           el("span", {class: "news-source"}, item.source),
           el("span", {class: "mono"}, item.relativeTime || "—")
         ),
-        el("h3", {class: "news-headline"}, item.title),
-        item.summary ? el("p", {class: "news-summary"}, item.summary) : null
+        el("div", {class: "news-body"},
+          buildThumb(item),
+          el("div", {class: "news-text"},
+            el("h3", {class: "news-headline"}, item.title),
+            item.summary ? el("p", {class: "news-summary"}, item.summary) : null
+          )
+        )
       )
     ));
   }
