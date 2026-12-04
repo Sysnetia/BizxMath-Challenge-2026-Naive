@@ -1247,6 +1247,15 @@ tbody tr.selected-row {
   background: var(--accent-tint);
   text-decoration: none;
 }
+.footer-github-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .footer-github-logo {
+  filter: invert(1);
+}
 
 /* === Bottom-Left Dark/Light Theme Toggle === */
 .theme-toggle-btn {
