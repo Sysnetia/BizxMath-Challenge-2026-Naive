@@ -16,7 +16,7 @@
     status, headers: {"Content-Type": "application/json", "Cache-Control": "no-cache"}
   });
   const load = async file => {
-    const r = await realFetch(new URL(file, BASE));
+    const r = await realFetch(new URL(file, BASE), {cache: "no-store"});
     return r.ok ? r.json() : null;
   };
 

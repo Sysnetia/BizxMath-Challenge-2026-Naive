@@ -21,7 +21,9 @@ on:
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   schedule:
-    - cron: '30 15 * * *'   # 22:30 ICT
+    - cron: '17 8 * * 1-5'  # 15:17 ICT (Mon-Fri): sau giờ đóng cửa HOSE/HNX
+    - cron: '17 12 * * *'   # 19:17 ICT hằng ngày: cập nhật giá vàng & tin tối
+    - cron: '17 15 * * *'   # 22:17 ICT hằng ngày: chốt dữ liệu cuối ngày
 
 permissions:
   contents: read
